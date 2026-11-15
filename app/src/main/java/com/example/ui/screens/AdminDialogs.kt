@@ -1,0 +1,589 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.data.model.Contingent
+import com.example.data.model.FestEvent
+import com.example.data.model.Notice
+import com.example.data.model.Performer
+import com.example.data.model.StaffMember
+import com.example.data.model.Venue
+import com.example.ui.components.BhuCampusMapWithPin
+import java.util.Locale
+
+@Composable
+fun EventEditorDialog(
+    initial: FestEvent?,
+    venues: List<Venue>,
+    onDismiss: () -> Unit,
+    onSave: (FestEvent) -> Unit
+) {
+    var title by remember { mutableStateOf(initial?.title.orEmpty()) }
+    var description by remember { mutableStateOf(initial?.description.orEmpty()) }
+    var category by remember { mutableStateOf(initial?.category ?: "Music") }
+    var dayText by remember { mutableStateOf((initial?.day ?: 1).toString()) }
+    var startTime by remember { mutableStateOf(initial?.startTime ?: "10:00 AM") }
+    var durationText by remember { mutableStateOf((initial?.durationMin ?: 90).toString()) }
+    var venueId by remember { mutableStateOf(initial?.venueId ?: venues.firstOrNull()?.id.orEmpty()) }
+    var rules by remember { mutableStateOf(initial?.rules.orEmpty()) }
+    var judging by remember { mutableStateOf(initial?.judgingCriteria.orEmpty()) }
+    var coordName by remember { mutableStateOf(initial?.coordinatorName.orEmpty()) }
+    var coordPhone by remember { mutableStateOf(initial?.coordinatorPhone.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) "Add Event" else "Edit Event") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .height(400.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") })
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("About this event") },
+                    minLines = 2
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Music", "Dance", "Theatre").forEach { cat ->
+                        FilterChip(selected = category == cat, onClick = { category = cat }, label = { Text(cat) })
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Literary", "Fine Arts").forEach { cat ->
+                        FilterChip(selected = category == cat, onClick = { category = cat }, label = { Text(cat) })
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = dayText, onValueChange = { dayText = it }, label = { Text("Day (1-4)") }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = durationText, onValueChange = { durationText = it }, label = { Text("Duration (m)") }, modifier = Modifier.weight(1f))
+                }
+                OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text("Start Time (e.g. 10:00 AM)") })
+                OutlinedTextField(value = venueId, onValueChange = { venueId = it }, label = { Text("Venue ID") })
+                OutlinedTextField(value = rules, onValueChange = { rules = it }, label = { Text("Rules") }, minLines = 2)
+                OutlinedTextField(value = judging, onValueChange = { judging = it }, label = { Text("Judging Criteria") }, minLines = 2)
+                OutlinedTextField(value = coordName, onValueChange = { coordName = it }, label = { Text("Coordinator Name") })
+                OutlinedTextField(value = coordPhone, onValueChange = { coordPhone = it }, label = { Text("Coordinator Phone") })
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = title.isNotBlank() && venueId.isNotBlank() && rules.isNotBlank(),
+                onClick = {
+                    onSave(
+                        (initial ?: FestEvent()).copy(
+                            title = title.trim(),
+                            description = description.trim(),
+                            category = category,
+                            day = dayText.toIntOrNull()?.coerceIn(1, 10) ?: 1,
+                            startTime = startTime.trim(),
+                            durationMin = durationText.toIntOrNull()?.coerceIn(10, 600) ?: 60,
+                            venueId = venueId.trim(),
+                            rules = rules.trim(),
+                            judgingCriteria = judging.ifBlank { "Standard AIU rubric" },
+                            coordinatorName = coordName.ifBlank { "Stage Coordinator" },
+                            coordinatorPhone = coordPhone.ifBlank { "+919415200108" }
+                        )
+                    )
+                }
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+fun PerformerScheduleManagerDialog(
+    event: FestEvent,
+    performers: List<Performer>,
+    onDismiss: () -> Unit,
+    onSavePerformer: (Performer) -> Unit,
+    onDeletePerformer: (String) -> Unit,
+    onReorderPerformers: (List<Performer>) -> Unit
+) {
+    val sorted = remember(performers) { performers.sortedBy { it.order } }
+    var editingPerformer by remember { mutableStateOf<Performer?>(null) }
+    var showAddPerformer by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Program Schedule • ${event.title}") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(min = 180.dp, max = 440.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { showAddPerformer = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("admin_add_performer_button")
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Add Performer / Team Slot")
+                }
+
+                if (sorted.isEmpty()) {
+                    Text(
+                        text = "No performer slots yet. Tap Add above to build the program schedule.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    sorted.forEachIndexed { index, performer ->
+                        Card(
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "#${performer.order} • ${performer.name}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = "${performer.university} • ${performer.startTime}–${performer.endTime}",
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
+                                    Row {
+                                        IconButton(
+                                            enabled = index > 0,
+                                            onClick = {
+                                                val mutable = sorted.toMutableList()
+                                                val moved = mutable.removeAt(index)
+                                                mutable.add(index - 1, moved)
+                                                onReorderPerformers(mutable)
+                                            }
+                                        ) {
+                                            Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up", modifier = Modifier.size(18.dp))
+                                        }
+                                        IconButton(
+                                            enabled = index < sorted.lastIndex,
+                                            onClick = {
+                                                val mutable = sorted.toMutableList()
+                                                val moved = mutable.removeAt(index)
+                                                mutable.add(index + 1, moved)
+                                                onReorderPerformers(mutable)
+                                            }
+                                        ) {
+                                            Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down", modifier = Modifier.size(18.dp))
+                                        }
+                                        IconButton(onClick = { editingPerformer = performer }) {
+                                            Icon(Icons.Rounded.Edit, contentDescription = "Edit performer", modifier = Modifier.size(18.dp))
+                                        }
+                                        IconButton(onClick = { onDeletePerformer(performer.id) }) {
+                                            Icon(Icons.Rounded.Delete, contentDescription = "Delete performer", modifier = Modifier.size(18.dp))
+                                        }
+                                    }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(
+                                        "upcoming" to "Upcoming",
+                                        "live" to "Performing now",
+                                        "done" to "Done"
+                                    ).forEach { (wire, label) ->
+                                        FilterChip(
+                                            selected = performer.status.equals(wire, ignoreCase = true),
+                                            onClick = { onSavePerformer(performer.copy(status = wire)) },
+                                            label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Done") }
+        }
+    )
+
+    if (showAddPerformer || editingPerformer != null) {
+        PerformerEditorDialog(
+            initial = editingPerformer,
+            defaultOrder = (sorted.maxOfOrNull { it.order } ?: 0) + 1,
+            onDismiss = {
+                showAddPerformer = false
+                editingPerformer = null
+            },
+            onSave = { saved ->
+                onSavePerformer(saved)
+                showAddPerformer = false
+                editingPerformer = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun PerformerEditorDialog(
+    initial: Performer?,
+    defaultOrder: Int,
+    onDismiss: () -> Unit,
+    onSave: (Performer) -> Unit
+) {
+    var orderText by remember { mutableStateOf((initial?.order ?: defaultOrder).toString()) }
+    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
+    var university by remember { mutableStateOf(initial?.university.orEmpty()) }
+    var startTime by remember { mutableStateOf(initial?.startTime ?: "10:00 AM") }
+    var endTime by remember { mutableStateOf(initial?.endTime ?: "10:15 AM") }
+    var status by remember { mutableStateOf(initial?.status ?: "upcoming") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) "Add Performer" else "Edit Performer") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 380.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(value = orderText, onValueChange = { orderText = it }, label = { Text("Order #") })
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Performer / Team Name") })
+                OutlinedTextField(value = university, onValueChange = { university = it }, label = { Text("University") })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text("Start") }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = endTime, onValueChange = { endTime = it }, label = { Text("End") }, modifier = Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("upcoming" to "Upcoming", "live" to "Live", "done" to "Done").forEach { (wire, label) ->
+                        FilterChip(selected = status == wire, onClick = { status = wire }, label = { Text(label) })
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank() && university.isNotBlank(),
+                onClick = {
+                    onSave(
+                        (initial ?: Performer()).copy(
+                            order = orderText.toIntOrNull()?.coerceAtLeast(1) ?: defaultOrder,
+                            name = name.trim(),
+                            university = university.trim(),
+                            startTime = startTime.trim(),
+                            endTime = endTime.trim(),
+                            status = status,
+                            notes = initial?.notes.orEmpty()
+                        )
+                    )
+                }
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+fun VenueEditorDialog(
+    initial: Venue?,
+    onDismiss: () -> Unit,
+    onSave: (Venue) -> Unit
+) {
+    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
+    var description by remember { mutableStateOf(initial?.description.orEmpty()) }
+    var capacityText by remember { mutableStateOf((initial?.capacity ?: 500).toString()) }
+    var liveStatus by remember { mutableStateOf(initial?.liveStatus ?: "Open") }
+    var latText by remember { mutableStateOf((initial?.lat ?: 25.2677).toString()) }
+    var lngText by remember { mutableStateOf((initial?.lng ?: 82.9913).toString()) }
+    var howToReach by remember { mutableStateOf(initial?.howToReach.orEmpty()) }
+    var mapX by remember { mutableDoubleStateOf(initial?.mapX ?: 0.5) }
+    var mapY by remember { mutableDoubleStateOf(initial?.mapY ?: 0.5) }
+
+    val previewVenue = remember(initial, name, mapX, mapY) {
+        (initial ?: Venue()).copy(
+            id = initial?.id?.ifBlank { "preview" } ?: "preview",
+            name = name.ifBlank { "Venue Pin" },
+            mapX = mapX,
+            mapY = mapY
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) "Add Venue & Pin" else "Edit Venue & Pin") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .height(430.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Venue Name") })
+                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, minLines = 2)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = capacityText, onValueChange = { capacityText = it }, label = { Text("Capacity") }, modifier = Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Open", "In Progress", "Crowded", "Closed").forEach { s ->
+                        FilterChip(selected = liveStatus == s, onClick = { liveStatus = s }, label = { Text(s) })
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = latText, onValueChange = { latText = it }, label = { Text("Latitude") }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = lngText, onValueChange = { lngText = it }, label = { Text("Longitude") }, modifier = Modifier.weight(1f))
+                }
+                OutlinedTextField(value = howToReach, onValueChange = { howToReach = it }, label = { Text("How to reach") }, minLines = 2)
+
+                Text(
+                    text = "Tap on map to place pin (${String.format(Locale.US, "%.2f", mapX)}, ${String.format(Locale.US, "%.2f", mapY)})",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                BhuCampusMapWithPin(
+                    focusedVenue = previewVenue,
+                    allVenues = emptyList(),
+                    onMapTap = { x, y ->
+                        mapX = x
+                        mapY = y
+                    },
+                    showVenueChips = false
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank(),
+                onClick = {
+                    onSave(
+                        (initial ?: Venue()).copy(
+                            name = name.trim(),
+                            description = description.ifBlank { "AIU Youth Fest Campus Venue at BHU" },
+                            capacity = capacityText.toIntOrNull()?.coerceAtLeast(1) ?: 200,
+                            liveStatus = liveStatus,
+                            lat = latText.toDoubleOrNull() ?: 25.2677,
+                            lng = lngText.toDoubleOrNull() ?: 82.9913,
+                            howToReach = howToReach.trim(),
+                            mapX = mapX.coerceIn(0.0, 1.0),
+                            mapY = mapY.coerceIn(0.0, 1.0)
+                        )
+                    )
+                }
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+fun NoticeComposerDialog(
+    events: List<FestEvent>,
+    onDismiss: () -> Unit,
+    onPublish: (Notice, String) -> Unit
+) {
+    var title by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf("general") }
+    var audience by remember { mutableStateOf("all") }
+    var eventId by remember { mutableStateOf(events.firstOrNull()?.id.orEmpty()) }
+    var pinned by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Publish Notice / Push Alert") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") })
+                OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Message Body") }, minLines = 3)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("general", "event", "alert").forEach { t ->
+                        FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.uppercase()) })
+                    }
+                }
+                Text("Push Audience Topic:")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("all", "event", "contingent").forEach { a ->
+                        FilterChip(selected = audience == a, onClick = { audience = a }, label = { Text(a) })
+                    }
+                }
+                if (type == "event" || audience == "event") {
+                    OutlinedTextField(value = eventId, onValueChange = { eventId = it }, label = { Text("Linked Event ID") })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = pinned, onCheckedChange = { pinned = it })
+                    Text("Pin to top of Notice Board")
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = title.trim().length >= 2 && body.trim().length >= 2,
+                onClick = {
+                    onPublish(
+                        Notice(
+                            title = title,
+                            body = body,
+                            type = type,
+                            eventId = if (type == "event") eventId.takeIf { it.isNotBlank() } else null,
+                            pinned = pinned
+                        ),
+                        audience
+                    )
+                }
+            ) { Text("Publish") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+fun ContingentEditorDialog(
+    onDismiss: () -> Unit,
+    onSave: (Contingent) -> Unit
+) {
+    var university by remember { mutableStateOf("") }
+    var state by remember { mutableStateOf("") }
+    var contact by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add Contingent") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = university, onValueChange = { university = it }, label = { Text("University Name") })
+                OutlinedTextField(value = state, onValueChange = { state = it }, label = { Text("State") })
+                OutlinedTextField(value = contact, onValueChange = { contact = it }, label = { Text("Contact Person & Phone") })
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = university.isNotBlank() && state.isNotBlank() && contact.isNotBlank(),
+                onClick = {
+                    onSave(Contingent(universityName = university, state = state, contactPerson = contact))
+                }
+            ) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}
+
+@Composable
+fun StaffEditorDialog(
+    initial: StaffMember?,
+    onDismiss: () -> Unit,
+    onSave: (StaffMember) -> Unit
+) {
+    var uid by remember { mutableStateOf(initial?.id.orEmpty()) }
+    var userId by remember { mutableStateOf(initial?.userId.orEmpty()) }
+    var displayName by remember { mutableStateOf(initial?.displayName.orEmpty()) }
+    var email by remember { mutableStateOf(initial?.email.orEmpty()) }
+    var role by remember { mutableStateOf(initial?.role ?: "organiser") }
+    var disabled by remember { mutableStateOf(initial?.disabled ?: false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) "Register Staff Member" else "Edit Staff Role") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = uid,
+                    onValueChange = { uid = it },
+                    label = { Text("Firebase Auth UID") },
+                    enabled = initial == null
+                )
+                OutlinedTextField(value = userId, onValueChange = { userId = it }, label = { Text("Staff User ID") })
+                OutlinedTextField(value = displayName, onValueChange = { displayName = it }, label = { Text("Display Name") })
+                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Google Email (optional)") })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("organiser", "developer").forEach { r ->
+                        FilterChip(selected = role == r, onClick = { role = r }, label = { Text(r) })
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = disabled, onCheckedChange = { disabled = it })
+                    Text("Account Disabled")
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = userId.trim().length >= 2 && displayName.trim().length >= 2 && (initial != null || uid.trim().isNotBlank()),
+                onClick = {
+                    onSave(
+                        (initial ?: StaffMember()).copy(
+                            id = initial?.id ?: uid.trim(),
+                            userId = userId.trim(),
+                            displayName = displayName.trim(),
+                            email = email.trim(),
+                            role = role,
+                            disabled = disabled
+                        )
+                    )
+                }
+            ) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}

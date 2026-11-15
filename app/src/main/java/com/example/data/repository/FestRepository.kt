@@ -1,0 +1,850 @@
+package com.example.data.repository
+
+import android.content.Context
+import com.example.data.model.AppConfig
+import com.example.data.model.AuditLogEntry
+import com.example.data.model.Contingent
+import com.example.data.model.EmergencyContact
+import com.example.data.model.FestEvent
+import com.example.data.model.Highlight
+import com.example.data.model.Notice
+import com.example.data.model.Performer
+import com.example.data.model.StaffMember
+import com.example.data.model.Venue
+import com.example.data.model.VenueDirection
+import com.google.firebase.Firebase
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.FirebaseFirestoreSettings
+import com.google.firebase.firestore.PersistentCacheSettings
+import com.google.firebase.firestore.snapshots
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
+import org.json.JSONObject
+import java.util.Date
+
+data class SampleFestBundle(
+    val events: List<FestEvent>,
+    val venues: List<Venue>,
+    val notices: List<Notice>,
+    val contingents: List<Contingent>,
+    val emergencyContacts: List<EmergencyContact>,
+    val highlights: List<Highlight>,
+    val performersByEvent: Map<String, List<Performer>> = emptyMap()
+)
+
+class FestRepository(
+    private val db: FirebaseFirestore,
+    private val context: Context? = null
+) {
+    init {
+        try {
+            val settings = FirebaseFirestoreSettings.Builder()
+                .setLocalCacheSettings(PersistentCacheSettings.newBuilder().build())
+                .build()
+            db.firestoreSettings = settings
+        } catch (_: Exception) {
+            // Settings already locked by Firestore instance (e.g., in tests)
+        }
+    }
+
+    private val auth = Firebase.auth
+
+    val bundledSample: SampleFestBundle by lazy { loadSampleBundle() }
+
+    private fun loadSampleBundle(): SampleFestBundle {
+        val ctx = context ?: return SampleFestBundle(
+            emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList()
+        )
+        return try {
+            val raw = ctx.assets.open("sample_fest_data.json").bufferedReader().use { it.readText() }
+            val root = JSONObject(raw)
+
+            val venuesJson = root.optJSONArray("venues")
+            val venues = buildList {
+                if (venuesJson != null) {
+                    for (i in 0 until venuesJson.length()) {
+                        val obj = venuesJson.getJSONObject(i)
+                        val facArr = obj.optJSONArray("facilities")
+                        val facilities = buildList {
+                            if (facArr != null) {
+                                for (j in 0 until facArr.length()) add(facArr.getString(j))
+                            }
+                        }
+                        val dirArr = obj.optJSONArray("directions")
+                        val directions = buildList {
+                            if (dirArr != null) {
+                                for (j in 0 until dirArr.length()) {
+                                    val dObj = dirArr.getJSONObject(j)
+                                    val stepsArr = dObj.optJSONArray("steps")
+                                    val steps = buildList {
+                                        if (stepsArr != null) {
+                                            for (k in 0 until stepsArr.length()) add(stepsArr.getString(k))
+                                        }
+                                    }
+                                    add(VenueDirection(from = dObj.getString("from"), steps = steps))
+                                }
+                            }
+                        }
+                        add(
+                            Venue(
+                                id = obj.getString("id"),
+                                name = obj.getString("name"),
+                                description = obj.optString("description"),
+                                capacity = obj.optInt("capacity", 100),
+                                facilities = facilities,
+                                liveStatus = obj.optString("liveStatus", "Open"),
+                                lat = obj.optDouble("lat", 25.2677),
+                                lng = obj.optDouble("lng", 82.9913),
+                                mapX = obj.optDouble("mapX", 0.5).coerceIn(0.0, 1.0),
+                                mapY = obj.optDouble("mapY", 0.5).coerceIn(0.0, 1.0),
+                                howToReach = obj.optString("howToReach", ""),
+                                directions = directions
+                            )
+                        )
+                    }
+                }
+            }
+
+            val eventsJson = root.optJSONArray("events")
+            val events = buildList {
+                if (eventsJson != null) {
+                    for (i in 0 until eventsJson.length()) {
+                        val obj = eventsJson.getJSONObject(i)
+                        add(
+                            FestEvent(
+                                id = obj.getString("id"),
+                                title = obj.getString("title"),
+                                description = obj.optString("description", ""),
+                                category = obj.optString("category", "Music"),
+                                day = obj.optInt("day", 1),
+                                startTime = obj.optString("startTime", ""),
+                                durationMin = obj.optInt("durationMin", 60),
+                                venueId = obj.optString("venueId", ""),
+                                rules = obj.optString("rules", ""),
+                                judgingCriteria = obj.optString("judgingCriteria", ""),
+                                coordinatorName = obj.optString("coordinatorName", ""),
+                                coordinatorPhone = obj.optString("coordinatorPhone", "")
+                            )
+                        )
+                    }
+                }
+            }
+
+            val noticesJson = root.optJSONArray("notices")
+            val notices = buildList {
+                if (noticesJson != null) {
+                    for (i in 0 until noticesJson.length()) {
+                        val obj = noticesJson.getJSONObject(i)
+                        val millis = obj.optLong("createdAtMillis", System.currentTimeMillis())
+                        add(
+                            Notice(
+                                id = obj.getString("id"),
+                                title = obj.getString("title"),
+                                body = obj.getString("body"),
+                                type = obj.getString("type"),
+                                eventId = if (obj.isNull("eventId")) null else obj.optString("eventId"),
+                                createdBy = obj.optString("createdBy", "organiser_bhu"),
+                                createdAt = Timestamp(Date(millis)),
+                                pinned = obj.optBoolean("pinned", false)
+                            )
+                        )
+                    }
+                }
+            }
+
+            val contJson = root.optJSONArray("contingents")
+            val contingents = buildList {
+                if (contJson != null) {
+                    for (i in 0 until contJson.length()) {
+                        val obj = contJson.getJSONObject(i)
+                        add(
+                            Contingent(
+                                id = obj.getString("id"),
+                                universityName = obj.getString("universityName"),
+                                state = obj.getString("state"),
+                                contactPerson = obj.getString("contactPerson")
+                            )
+                        )
+                    }
+                }
+            }
+
+            val ecJson = root.optJSONArray("emergencyContacts")
+            val emergencyContacts = buildList {
+                if (ecJson != null) {
+                    for (i in 0 until ecJson.length()) {
+                        val obj = ecJson.getJSONObject(i)
+                        add(
+                            EmergencyContact(
+                                id = obj.getString("id"),
+                                label = obj.getString("label"),
+                                phone = obj.getString("phone"),
+                                order = obj.getInt("order")
+                            )
+                        )
+                    }
+                }
+            }
+
+            val hlJson = root.optJSONArray("highlights")
+            val highlights = buildList {
+                if (hlJson != null) {
+                    for (i in 0 until hlJson.length()) {
+                        val obj = hlJson.getJSONObject(i)
+                        add(
+                            Highlight(
+                                id = obj.getString("id"),
+                                title = obj.getString("title"),
+                                subtitle = obj.getString("subtitle"),
+                                eventId = obj.getString("eventId"),
+                                order = obj.getInt("order")
+                            )
+                        )
+                    }
+                }
+            }
+
+            val performersJson = root.optJSONObject("performers")
+            val performersByEvent = buildMap<String, List<Performer>> {
+                if (performersJson != null) {
+                    val keys = performersJson.keys()
+                    while (keys.hasNext()) {
+                        val eventId = keys.next()
+                        val arr = performersJson.optJSONArray(eventId) ?: continue
+                        val list = buildList {
+                            for (i in 0 until arr.length()) {
+                                val p = arr.getJSONObject(i)
+                                add(
+                                    Performer(
+                                        id = p.getString("id"),
+                                        order = p.optInt("order", i + 1),
+                                        name = p.optString("name", ""),
+                                        university = p.optString("university", ""),
+                                        startTime = p.optString("startTime", ""),
+                                        endTime = p.optString("endTime", ""),
+                                        status = p.optString("status", "upcoming"),
+                                        notes = p.optString("notes", "")
+                                    )
+                                )
+                            }
+                        }.sortedBy { it.order }
+                        put(eventId, list)
+                    }
+                }
+            }
+
+            SampleFestBundle(events, venues, notices, contingents, emergencyContacts, highlights, performersByEvent)
+        } catch (_: Exception) {
+            SampleFestBundle(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+        }
+    }
+
+    private fun requireUserId(): String =
+        auth.currentUser?.uid ?: throw IllegalStateException("Staff sign-in required for write operations.")
+
+    private fun <T> observePublicCollection(
+        collectionPath: String,
+        fallback: List<T>,
+        mapper: (com.google.firebase.firestore.QuerySnapshot) -> List<T>
+    ): Flow<List<T>> = db.collection(collectionPath)
+        .snapshots()
+        .map { snapshot ->
+            val remote = mapper(snapshot)
+            remote.ifEmpty { fallback }
+        }
+        .catch { error ->
+            val firestoreError = generateSequence(error) { it.cause }
+                .filterIsInstance<FirebaseFirestoreException>()
+                .firstOrNull()
+            if (firestoreError == null && error is CancellationException) throw error
+            handleFirestoreError(firestoreError ?: error, OperationType.LIST, collectionPath)
+            emit(fallback)
+        }
+
+    fun observeEvents(): Flow<List<FestEvent>> =
+        observePublicCollection("events", bundledSample.events) { snap ->
+            snap.toObjects(FestEvent::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .sortedWith(compareBy<FestEvent> { it.day }.thenBy { it.startTime })
+        }
+
+    fun observeEventPerformers(eventId: String): Flow<List<Performer>> {
+        if (eventId.isBlank()) return flow { emit(emptyList()) }
+        val fallback = bundledSample.performersByEvent[eventId].orEmpty()
+        val path = "events/$eventId/performers"
+        return db.collection("events").document(eventId).collection("performers")
+            .snapshots()
+            .map { snap ->
+                val remote = snap.toObjects(Performer::class.java)
+                    .sortedBy { it.order }
+                remote.ifEmpty { fallback }
+            }
+            .catch { error ->
+                val firestoreError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (firestoreError == null && error is CancellationException) throw error
+                handleFirestoreError(firestoreError ?: error, OperationType.LIST, path)
+                emit(fallback)
+            }
+    }
+
+    fun observeVenues(): Flow<List<Venue>> =
+        observePublicCollection("venues", bundledSample.venues) { snap ->
+            snap.toObjects(Venue::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .sortedBy { it.name }
+        }
+
+    fun observeNotices(): Flow<List<Notice>> =
+        observePublicCollection("notices", bundledSample.notices) { snap ->
+            snap.toObjects(Notice::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .sortedWith(
+                    compareByDescending<Notice> { it.pinned }
+                        .thenByDescending { it.createdAt ?: Timestamp(0, 0) }
+                )
+        }
+
+    fun observeContingents(): Flow<List<Contingent>> =
+        observePublicCollection("contingents", bundledSample.contingents) { snap ->
+            snap.toObjects(Contingent::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .sortedBy { it.universityName }
+        }
+
+    fun observeEmergencyContacts(): Flow<List<EmergencyContact>> =
+        observePublicCollection("emergencyContacts", bundledSample.emergencyContacts) { snap ->
+            snap.toObjects(EmergencyContact::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .sortedBy { it.order }
+        }
+
+    fun observeHighlights(): Flow<List<Highlight>> =
+        observePublicCollection("highlights", bundledSample.highlights) { snap ->
+            snap.toObjects(Highlight::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .sortedBy { it.order }
+        }
+
+    fun observeAppConfig(): Flow<AppConfig> =
+        db.collection("appConfig").document("maintenance")
+            .snapshots()
+            .map { snap ->
+                snap.toObject(AppConfig::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                    ?: AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = "")
+            }
+            .catch { error ->
+                val firestoreError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (firestoreError == null && error is CancellationException) throw error
+                handleFirestoreError(firestoreError ?: error, OperationType.GET, "appConfig/maintenance")
+                emit(AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = ""))
+            }
+
+    fun observeCurrentStaffMember(uid: String): Flow<StaffMember?> =
+        db.collection("staff").document(uid)
+            .snapshots()
+            .map { snap ->
+                if (snap.exists()) {
+                    snap.toObject(StaffMember::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } else null
+            }
+            .catch { error ->
+                val firestoreError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (firestoreError == null && error is CancellationException) throw error
+                handleFirestoreError(firestoreError ?: error, OperationType.GET, "staff/$uid")
+                emit(null)
+            }
+
+    fun observeAllStaff(): Flow<List<StaffMember>> = flow {
+        requireUserId()
+        emitAll(
+            db.collection("staff")
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(StaffMember::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedBy { it.userId }
+                }
+                .catch { error ->
+                    val firestoreError = generateSequence(error) { it.cause }
+                        .filterIsInstance<FirebaseFirestoreException>()
+                        .firstOrNull()
+                    if (firestoreError == null && error is CancellationException) throw error
+                    handleFirestoreError(firestoreError ?: error, OperationType.LIST, "staff")
+                    throw error
+                }
+        )
+    }
+
+    fun observeAuditLogs(): Flow<List<AuditLogEntry>> = flow {
+        requireUserId()
+        emitAll(
+            db.collection("auditLog")
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(AuditLogEntry::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.timestamp ?: Timestamp(0, 0) }
+                }
+                .catch { error ->
+                    val firestoreError = generateSequence(error) { it.cause }
+                        .filterIsInstance<FirebaseFirestoreException>()
+                        .firstOrNull()
+                    if (firestoreError == null && error is CancellationException) throw error
+                    handleFirestoreError(firestoreError ?: error, OperationType.LIST, "auditLog")
+                    throw error
+                }
+        )
+    }
+
+    suspend fun bootstrapDeveloperProfileIfMissing(
+        uid: String,
+        email: String,
+        displayName: String
+    ): StaffMember? {
+        val docRef = db.collection("staff").document(uid)
+        return try {
+            val snap = docRef.get().await()
+            if (snap.exists()) {
+                snap.toObject(StaffMember::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            } else {
+                val payload = mapOf(
+                    "userId" to email.substringBefore("@").lowercase(),
+                    "displayName" to displayName.ifBlank { "Lead Developer" },
+                    "email" to email,
+                    "role" to "developer",
+                    "disabled" to false,
+                    "mustChangePassword" to false,
+                    "createdBy" to uid,
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.set(payload).await()
+                docRef.get().await().toObject(StaffMember::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.GET, docRef.path)
+            null
+        }
+    }
+
+    private suspend fun writeAuditLog(action: String, targetPath: String, details: String? = null) {
+        val actorUid = requireUserId()
+        val logRef = db.collection("auditLog").document()
+        val payload = buildMap<String, Any> {
+            put("actorUid", actorUid)
+            put("action", action)
+            put("targetPath", targetPath)
+            if (!details.isNullOrBlank()) put("details", details.take(1000))
+            put("timestamp", FieldValue.serverTimestamp())
+        }
+        try {
+            logRef.set(payload).await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, logRef.path)
+        }
+    }
+
+    suspend fun upsertEvent(event: FestEvent): Result<String> {
+        requireUserId()
+        val isCreate = event.id.isBlank()
+        val docRef = if (isCreate) db.collection("events").document() else db.collection("events").document(event.id)
+        val payload = buildMap<String, Any> {
+            put("title", event.title.trim())
+            put("description", event.description.trim())
+            put("category", event.category)
+            put("day", event.day)
+            put("startTime", event.startTime.trim())
+            put("durationMin", event.durationMin)
+            put("venueId", event.venueId)
+            put("rules", event.rules.trim())
+            put("judgingCriteria", event.judgingCriteria.trim())
+            put("coordinatorName", event.coordinatorName.trim())
+            put("coordinatorPhone", event.coordinatorPhone.trim())
+            put("createdAt", event.createdAt ?: FieldValue.serverTimestamp())
+            put("updatedAt", FieldValue.serverTimestamp())
+        }
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog(if (isCreate) "CREATE_EVENT" else "UPDATE_EVENT", docRef.path, event.title)
+            Result.success(docRef.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, if (isCreate) OperationType.CREATE else OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun upsertPerformer(eventId: String, performer: Performer): Result<String> {
+        requireUserId()
+        require(eventId.isNotBlank()) { "Event ID must not be blank" }
+        val isCreate = performer.id.isBlank()
+        val colRef = db.collection("events").document(eventId).collection("performers")
+        val docRef = if (isCreate) colRef.document() else colRef.document(performer.id)
+        val safeStatus = when (performer.status.lowercase()) {
+            "live", "done", "upcoming" -> performer.status.lowercase()
+            else -> "upcoming"
+        }
+        val payload = buildMap<String, Any> {
+            put("order", performer.order.coerceIn(1, 500))
+            put("name", performer.name.trim())
+            put("university", performer.university.trim())
+            put("startTime", performer.startTime.trim())
+            put("endTime", performer.endTime.trim())
+            put("status", safeStatus)
+            if (performer.notes.isNotBlank()) {
+                put("notes", performer.notes.trim())
+            }
+        }
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog(
+                if (isCreate) "CREATE_PERFORMER" else "UPDATE_PERFORMER",
+                docRef.path,
+                "#${performer.order} ${performer.name} ($safeStatus)"
+            )
+            Result.success(docRef.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, if (isCreate) OperationType.CREATE else OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deletePerformer(eventId: String, performerId: String): Result<Unit> {
+        requireUserId()
+        val docRef = db.collection("events").document(eventId).collection("performers").document(performerId)
+        return try {
+            docRef.delete().await()
+            writeAuditLog("DELETE_PERFORMER", docRef.path)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun reorderPerformers(eventId: String, orderedPerformers: List<Performer>): Result<Unit> {
+        requireUserId()
+        val colRef = db.collection("events").document(eventId).collection("performers")
+        return try {
+            val batch = db.batch()
+            orderedPerformers.forEachIndexed { index, perf ->
+                if (perf.id.isNotBlank()) {
+                    batch.update(colRef.document(perf.id), "order", index + 1)
+                }
+            }
+            batch.commit().await()
+            writeAuditLog("REORDER_PERFORMERS", "events/$eventId/performers", "Reordered ${orderedPerformers.size} slots")
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, "events/$eventId/performers")
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteEvent(eventId: String): Result<Unit> {
+        requireUserId()
+        val docRef = db.collection("events").document(eventId)
+        return try {
+            docRef.delete().await()
+            writeAuditLog("DELETE_EVENT", docRef.path)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun upsertVenue(venue: Venue): Result<String> {
+        requireUserId()
+        val isCreate = venue.id.isBlank()
+        val docRef = if (isCreate) db.collection("venues").document() else db.collection("venues").document(venue.id)
+        val directionsPayload = venue.directions.map { dir ->
+            mapOf("from" to dir.from, "steps" to dir.steps)
+        }
+        val payload = mapOf(
+            "name" to venue.name.trim(),
+            "description" to venue.description.trim(),
+            "capacity" to venue.capacity,
+            "facilities" to venue.facilities,
+            "liveStatus" to venue.liveStatus,
+            "lat" to venue.lat,
+            "lng" to venue.lng,
+            "mapX" to venue.mapX.coerceIn(0.0, 1.0),
+            "mapY" to venue.mapY.coerceIn(0.0, 1.0),
+            "howToReach" to venue.howToReach.trim(),
+            "directions" to directionsPayload,
+            "createdAt" to (venue.createdAt ?: FieldValue.serverTimestamp()),
+            "updatedAt" to FieldValue.serverTimestamp()
+        )
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog(if (isCreate) "CREATE_VENUE" else "UPDATE_VENUE", docRef.path, venue.name)
+            Result.success(docRef.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, if (isCreate) OperationType.CREATE else OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateVenueLiveStatus(venue: Venue, newStatus: String): Result<Unit> {
+        return upsertVenue(venue.copy(liveStatus = newStatus)).map { }
+    }
+
+    suspend fun deleteVenue(venueId: String): Result<Unit> {
+        requireUserId()
+        val docRef = db.collection("venues").document(venueId)
+        return try {
+            docRef.delete().await()
+            writeAuditLog("DELETE_VENUE", docRef.path)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun postNotice(notice: Notice): Result<String> {
+        val uid = requireUserId()
+        val isCreate = notice.id.isBlank()
+        val docRef = if (isCreate) db.collection("notices").document() else db.collection("notices").document(notice.id)
+        val payload = buildMap<String, Any> {
+            put("title", notice.title.trim())
+            put("body", notice.body.trim())
+            put("type", notice.type)
+            if (!notice.eventId.isNullOrBlank()) put("eventId", notice.eventId)
+            put("createdBy", notice.createdBy.ifBlank { uid })
+            put("createdAt", notice.createdAt ?: FieldValue.serverTimestamp())
+            put("pinned", notice.pinned)
+        }
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog(if (isCreate) "POST_NOTICE" else "UPDATE_NOTICE", docRef.path, "${notice.type}: ${notice.title}")
+            Result.success(docRef.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, if (isCreate) OperationType.CREATE else OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteNotice(noticeId: String): Result<Unit> {
+        requireUserId()
+        val docRef = db.collection("notices").document(noticeId)
+        return try {
+            docRef.delete().await()
+            writeAuditLog("DELETE_NOTICE", docRef.path)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun upsertContingent(contingent: Contingent): Result<String> {
+        requireUserId()
+        val isCreate = contingent.id.isBlank()
+        val docRef = if (isCreate) db.collection("contingents").document() else db.collection("contingents").document(contingent.id)
+        val payload = mapOf(
+            "universityName" to contingent.universityName.trim(),
+            "state" to contingent.state.trim(),
+            "contactPerson" to contingent.contactPerson.trim(),
+            "createdAt" to (contingent.createdAt ?: FieldValue.serverTimestamp())
+        )
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog(if (isCreate) "CREATE_CONTINGENT" else "UPDATE_CONTINGENT", docRef.path, contingent.universityName)
+            Result.success(docRef.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, if (isCreate) OperationType.CREATE else OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteContingent(contingentId: String): Result<Unit> {
+        requireUserId()
+        val docRef = db.collection("contingents").document(contingentId)
+        return try {
+            docRef.delete().await()
+            writeAuditLog("DELETE_CONTINGENT", docRef.path)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun upsertHighlight(highlight: Highlight): Result<String> {
+        requireUserId()
+        val isCreate = highlight.id.isBlank()
+        val docRef = if (isCreate) db.collection("highlights").document() else db.collection("highlights").document(highlight.id)
+        val payload = mapOf(
+            "title" to highlight.title.trim(),
+            "subtitle" to highlight.subtitle.trim(),
+            "eventId" to highlight.eventId,
+            "order" to highlight.order
+        )
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog(if (isCreate) "CREATE_HIGHLIGHT" else "UPDATE_HIGHLIGHT", docRef.path, highlight.title)
+            Result.success(docRef.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, if (isCreate) OperationType.CREATE else OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteHighlight(highlightId: String): Result<Unit> {
+        requireUserId()
+        val docRef = db.collection("highlights").document(highlightId)
+        return try {
+            docRef.delete().await()
+            writeAuditLog("DELETE_HIGHLIGHT", docRef.path)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun upsertEmergencyContact(contact: EmergencyContact): Result<String> {
+        requireUserId()
+        val isCreate = contact.id.isBlank()
+        val docRef = if (isCreate) db.collection("emergencyContacts").document() else db.collection("emergencyContacts").document(contact.id)
+        val payload = mapOf(
+            "label" to contact.label.trim(),
+            "phone" to contact.phone.trim(),
+            "order" to contact.order
+        )
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog(if (isCreate) "CREATE_EMERGENCY" else "UPDATE_EMERGENCY", docRef.path, contact.label)
+            Result.success(docRef.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, if (isCreate) OperationType.CREATE else OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun upsertStaffMember(staff: StaffMember): Result<String> {
+        val actorUid = requireUserId()
+        val docId = staff.id.ifBlank { db.collection("staff").document().id }
+        val docRef = db.collection("staff").document(docId)
+        val payload = buildMap<String, Any> {
+            put("userId", staff.userId.trim())
+            put("displayName", staff.displayName.trim())
+            if (staff.email.isNotBlank()) put("email", staff.email.trim())
+            put("role", staff.role)
+            put("disabled", staff.disabled)
+            put("mustChangePassword", staff.mustChangePassword)
+            put("createdBy", staff.createdBy.ifBlank { actorUid })
+            put("createdAt", staff.createdAt ?: FieldValue.serverTimestamp())
+            put("updatedAt", FieldValue.serverTimestamp())
+        }
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog("UPSERT_STAFF", docRef.path, "${staff.userId} -> ${staff.role} (disabled=${staff.disabled})")
+            Result.success(docId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteStaffMember(staffId: String): Result<Unit> {
+        requireUserId()
+        val docRef = db.collection("staff").document(staffId)
+        return try {
+            docRef.delete().await()
+            writeAuditLog("DELETE_STAFF", docRef.path)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun setMaintenanceMode(enabled: Boolean, bannerMessage: String): Result<Unit> {
+        val actorUid = requireUserId()
+        val docRef = db.collection("appConfig").document("maintenance")
+        val payload = mapOf(
+            "maintenanceMode" to enabled,
+            "bannerMessage" to bannerMessage.trim(),
+            "updatedBy" to actorUid,
+            "updatedAt" to FieldValue.serverTimestamp()
+        )
+        return try {
+            docRef.set(payload).await()
+            writeAuditLog("SET_MAINTENANCE_MODE", docRef.path, "enabled=$enabled")
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun seedSampleDataToFirestore(): Result<Unit> {
+        val actorUid = requireUserId()
+        return try {
+            val bundle = bundledSample
+            bundle.venues.forEach { venue -> upsertVenue(venue) }
+            bundle.events.forEach { event -> upsertEvent(event) }
+            bundle.performersByEvent.forEach { (eventId, performers) ->
+                performers.forEach { perf -> upsertPerformer(eventId, perf) }
+            }
+            bundle.notices.forEach { notice -> postNotice(notice.copy(createdBy = actorUid, createdAt = null)) }
+            bundle.contingents.forEach { cont -> upsertContingent(cont) }
+            bundle.emergencyContacts.forEach { ec -> upsertEmergencyContact(ec) }
+            bundle.highlights.forEach { hl -> upsertHighlight(hl) }
+            writeAuditLog("SEED_SAMPLE_DATA", "firestore/all", "Seeded Spandan BHU sample dataset")
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}

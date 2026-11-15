@@ -1,0 +1,6 @@
+{
+  "name": "AIU Youth Fest",
+  "description": "Official app for the AIU National Youth Fest hosted by Banaras Hindu University, Varanasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

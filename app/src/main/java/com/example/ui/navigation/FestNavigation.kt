@@ -1,0 +1,495 @@
+package com.example.ui.navigation
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.AssetManager
+import android.content.res.Configuration
+import android.content.res.Resources
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.Help
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.rounded.BookmarkAdded
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.R
+import com.example.ui.screens.AdminPanelScreen
+import com.example.ui.screens.EventDetailScreen
+import com.example.ui.screens.EventsScreen
+import com.example.ui.screens.HelpScreen
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.NoticesScreen
+import com.example.ui.screens.SettingsAndScheduleScreen
+import com.example.ui.screens.StaffAuthScreen
+import com.example.ui.screens.VenueDetailScreen
+import com.example.ui.screens.VenuesScreen
+import com.example.ui.theme.AiuYouthFestTheme
+import com.example.ui.viewmodel.FestViewModel
+import com.example.ui.viewmodel.UiState
+import java.util.Locale
+
+object FestRoutes {
+    const val HOME = "home"
+    const val EVENTS = "events"
+    const val EVENT_DETAIL = "event_detail/{eventId}"
+    const val VENUES = "venues"
+    const val VENUE_DETAIL = "venue_detail/{venueId}"
+    const val NOTICES = "notices"
+    const val HELP = "help"
+    const val SETTINGS = "settings"
+    const val STAFF_LOGIN = "staff_login"
+    const val ADMIN = "admin"
+
+    fun eventDetail(eventId: String) = "event_detail/$eventId"
+    fun venueDetail(venueId: String) = "venue_detail/$venueId"
+}
+
+private data class BottomTab(
+    val route: String,
+    val labelRes: Int,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
+)
+
+private val MAIN_TABS = listOf(
+    BottomTab(FestRoutes.HOME, R.string.nav_home, Icons.Rounded.Home, Icons.Outlined.Home),
+    BottomTab(FestRoutes.EVENTS, R.string.nav_events, Icons.Rounded.Event, Icons.Outlined.Event),
+    BottomTab(FestRoutes.VENUES, R.string.nav_venues, Icons.Rounded.LocationOn, Icons.Outlined.LocationOn),
+    BottomTab(FestRoutes.NOTICES, R.string.nav_notices, Icons.Rounded.Campaign, Icons.Outlined.Campaign),
+    BottomTab(FestRoutes.HELP, R.string.nav_help, Icons.AutoMirrored.Rounded.Help, Icons.AutoMirrored.Outlined.HelpOutline)
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AiuYouthFestApp(viewModel: FestViewModel) {
+    val prefs by viewModel.prefs.collectAsStateWithLifecycle()
+    val eventsState by viewModel.eventsState.collectAsStateWithLifecycle()
+    val venuesState by viewModel.venuesState.collectAsStateWithLifecycle()
+    val noticesState by viewModel.noticesState.collectAsStateWithLifecycle()
+    val contingentsState by viewModel.contingentsState.collectAsStateWithLifecycle()
+    val emergencyContactsState by viewModel.emergencyContactsState.collectAsStateWithLifecycle()
+    val highlightsState by viewModel.highlightsState.collectAsStateWithLifecycle()
+    val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
+    val unreadNoticesCount by viewModel.unreadNoticesCount.collectAsStateWithLifecycle()
+    val staffSession by viewModel.staffSession.collectAsStateWithLifecycle()
+    val staffList by viewModel.staffList.collectAsStateWithLifecycle()
+    val auditLogs by viewModel.auditLogs.collectAsStateWithLifecycle()
+
+    val baseContext = LocalContext.current
+    val existingRegistryOwner = LocalActivityResultRegistryOwner.current
+
+    // Preserve Activity ContextWrapper chain so ActivityResultRegistryOwner & CredentialManager always resolve safely
+    val localizedContext = remember(baseContext, prefs.languageCode) {
+        val locale = Locale.forLanguageTag(prefs.languageCode)
+        val config = Configuration(baseContext.resources.configuration).apply {
+            setLocale(locale)
+        }
+        val configContext = baseContext.createConfigurationContext(config)
+        object : ContextWrapper(baseContext) {
+            override fun getResources(): Resources = configContext.resources
+            override fun getAssets(): AssetManager = configContext.assets
+        }
+    }
+    val activityRegistryOwner = remember(existingRegistryOwner, baseContext) {
+        existingRegistryOwner ?: (baseContext.findActivity() as? ActivityResultRegistryOwner)
+    }
+
+    val providedLocals = buildList {
+        add(LocalContext provides localizedContext)
+        if (activityRegistryOwner != null) {
+            add(LocalActivityResultRegistryOwner provides activityRegistryOwner)
+        }
+    }.toTypedArray()
+
+    CompositionLocalProvider(*providedLocals) {
+        AiuYouthFestTheme(themeMode = prefs.themeMode) {
+            val navController = rememberNavController()
+            val snackbarHostState = remember { SnackbarHostState() }
+            val navBackStackEntry by navController.currentBackStackEntryAsState()
+            val currentDestination = navBackStackEntry?.destination
+            val currentRoute = currentDestination?.route
+
+            LaunchedEffect(Unit) {
+                viewModel.snackbarMessages.collect { msg ->
+                    snackbarHostState.showSnackbar(msg)
+                }
+            }
+
+            val isMainTab = MAIN_TABS.any { it.route == currentRoute }
+
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val useNavRail = maxWidth >= 600.dp
+
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (isMainTab && useNavRail) {
+                        NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+                            MAIN_TABS.forEach { tab ->
+                                val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
+                                NavigationRailItem(
+                                    selected = selected,
+                                    onClick = {
+                                        navController.navigate(tab.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = {
+                                        TabIconWithBadge(
+                                            tab = tab,
+                                            selected = selected,
+                                            unreadCount = if (tab.route == FestRoutes.NOTICES) unreadNoticesCount else 0
+                                        )
+                                    },
+                                    label = { Text(stringResource(tab.labelRes)) }
+                                )
+                            }
+                        }
+                    }
+
+                    Scaffold(
+                        modifier = Modifier.weight(1f),
+                        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                        snackbarHost = { SnackbarHost(snackbarHostState) },
+                        topBar = {
+                            if (isMainTab) {
+                                TopAppBar(
+                                    title = {
+                                        val titleRes = MAIN_TABS.find { it.route == currentRoute }?.labelRes ?: R.string.app_name
+                                        Text(
+                                            text = if (currentRoute == FestRoutes.HOME) {
+                                                stringResource(R.string.app_name)
+                                            } else {
+                                                stringResource(titleRes)
+                                            }
+                                        )
+                                    },
+                                    actions = {
+                                        IconButton(
+                                            onClick = { navController.navigate(FestRoutes.SETTINGS) },
+                                            modifier = Modifier.testTag("topbar_schedule_settings")
+                                        ) {
+                                            BadgedBox(
+                                                badge = {
+                                                    if (prefs.savedEventIds.isNotEmpty()) {
+                                                        Badge { Text(prefs.savedEventIds.size.toString()) }
+                                                    }
+                                                }
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.BookmarkAdded,
+                                                    contentDescription = stringResource(R.string.my_schedule_title)
+                                                )
+                                            }
+                                        }
+                                        IconButton(
+                                            onClick = { navController.navigate(FestRoutes.SETTINGS) },
+                                            modifier = Modifier.testTag("topbar_settings")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Settings,
+                                                contentDescription = stringResource(R.string.tile_settings)
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        },
+                        bottomBar = {
+                            if (isMainTab && !useNavRail) {
+                                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                                    MAIN_TABS.forEach { tab ->
+                                        val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
+                                        NavigationBarItem(
+                                            selected = selected,
+                                            onClick = {
+                                                navController.navigate(tab.route) {
+                                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            },
+                                            icon = {
+                                                TabIconWithBadge(
+                                                    tab = tab,
+                                                    selected = selected,
+                                                    unreadCount = if (tab.route == FestRoutes.NOTICES) unreadNoticesCount else 0
+                                                )
+                                            },
+                                            label = { Text(stringResource(tab.labelRes)) },
+                                            modifier = Modifier.testTag("bottom_tab_${tab.route}")
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    ) { innerPadding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding),
+                            contentAlignment = Alignment.TopCenter
+                        ) {
+                            NavHost(
+                                navController = navController,
+                                startDestination = FestRoutes.HOME,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .widthIn(max = 900.dp)
+                            ) {
+                                composable(FestRoutes.HOME) {
+                                    val myContingent = (contingentsState as? UiState.Success)?.data
+                                        ?.find { it.id == prefs.myContingentId }
+                                    HomeScreen(
+                                        highlightsState = highlightsState,
+                                        emergencyContactsState = emergencyContactsState,
+                                        appConfig = appConfig,
+                                        unreadNoticesCount = unreadNoticesCount,
+                                        myContingent = myContingent,
+                                        staffSession = staffSession,
+                                        onNavigateToEvents = { navController.navigate(FestRoutes.EVENTS) },
+                                        onNavigateToVenues = { navController.navigate(FestRoutes.VENUES) },
+                                        onNavigateToNotices = { navController.navigate(FestRoutes.NOTICES) },
+                                        onNavigateToHelp = { navController.navigate(FestRoutes.HELP) },
+                                        onNavigateToSettings = { navController.navigate(FestRoutes.SETTINGS) },
+                                        onNavigateToAdmin = { navController.navigate(FestRoutes.ADMIN) },
+                                        onOpenEvent = { eventId -> navController.navigate(FestRoutes.eventDetail(eventId)) }
+                                    )
+                                }
+
+                                composable(FestRoutes.EVENTS) {
+                                    EventsScreen(
+                                        eventsState = eventsState,
+                                        venuesState = venuesState,
+                                        savedEventIds = prefs.savedEventIds,
+                                        onEventClick = { id -> navController.navigate(FestRoutes.eventDetail(id)) }
+                                    )
+                                }
+
+                                composable(
+                                    route = FestRoutes.EVENT_DETAIL,
+                                    arguments = listOf(navArgument("eventId") { type = NavType.StringType })
+                                ) { backStackEntry ->
+                                    val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
+                                    val event = (eventsState as? UiState.Success)?.data?.find { it.id == eventId }
+                                    val venue = (venuesState as? UiState.Success)?.data?.find { it.id == event?.venueId }
+                                    val performers by remember(eventId) {
+                                        viewModel.observePerformers(eventId)
+                                    }.collectAsStateWithLifecycle(initialValue = emptyList())
+
+                                    EventDetailScreen(
+                                        eventsState = eventsState,
+                                        event = event,
+                                        venue = venue,
+                                        performers = performers,
+                                        isSaved = prefs.savedEventIds.contains(eventId),
+                                        onBack = { navController.popBackStack() },
+                                        onOpenVenue = { vId -> navController.navigate(FestRoutes.venueDetail(vId)) },
+                                        onToggleSave = { ev, vName ->
+                                            viewModel.toggleSavedEvent(localizedContext, ev, vName)
+                                        },
+                                        onShowMessage = viewModel::showMessage
+                                    )
+                                }
+
+                                composable(FestRoutes.VENUES) {
+                                    VenuesScreen(
+                                        venuesState = venuesState,
+                                        onVenueClick = { id -> navController.navigate(FestRoutes.venueDetail(id)) }
+                                    )
+                                }
+
+                                composable(
+                                    route = FestRoutes.VENUE_DETAIL,
+                                    arguments = listOf(navArgument("venueId") { type = NavType.StringType })
+                                ) { backStackEntry ->
+                                    val venueId = backStackEntry.arguments?.getString("venueId").orEmpty()
+                                    val venues = (venuesState as? UiState.Success)?.data.orEmpty()
+                                    val venue = venues.find { it.id == venueId }
+                                    VenueDetailScreen(
+                                        venuesState = venuesState,
+                                        venue = venue,
+                                        allVenues = venues,
+                                        onBack = { navController.popBackStack() },
+                                        onSelectOtherVenue = { newId ->
+                                            navController.navigate(FestRoutes.venueDetail(newId)) {
+                                                popUpTo(FestRoutes.VENUE_DETAIL) { inclusive = true }
+                                            }
+                                        },
+                                        onShowMessage = viewModel::showMessage
+                                    )
+                                }
+
+                                composable(FestRoutes.NOTICES) {
+                                    NoticesScreen(
+                                        noticesState = noticesState,
+                                        readNoticeIds = prefs.readNoticeIds,
+                                        onMarkRead = viewModel::markNoticeRead,
+                                        onMarkAllRead = viewModel::markAllNoticesRead,
+                                        onOpenEvent = { evId -> navController.navigate(FestRoutes.eventDetail(evId)) }
+                                    )
+                                }
+
+                                composable(FestRoutes.HELP) {
+                                    HelpScreen(
+                                        emergencyContactsState = emergencyContactsState,
+                                        contingentsState = contingentsState,
+                                        myContingentId = prefs.myContingentId,
+                                        staffSession = staffSession,
+                                        onSelectMyContingent = viewModel::setMyContingent,
+                                        onOpenSettings = { navController.navigate(FestRoutes.SETTINGS) },
+                                        onOpenStaffLogin = { navController.navigate(FestRoutes.STAFF_LOGIN) },
+                                        onOpenAdmin = { navController.navigate(FestRoutes.ADMIN) }
+                                    )
+                                }
+
+                                composable(FestRoutes.SETTINGS) {
+                                    SettingsAndScheduleScreen(
+                                        prefs = prefs,
+                                        eventsState = eventsState,
+                                        venuesState = venuesState,
+                                        contingentsState = contingentsState,
+                                        staffSession = staffSession,
+                                        onBack = { navController.popBackStack() },
+                                        onOpenEvent = { id -> navController.navigate(FestRoutes.eventDetail(id)) },
+                                        onRemoveSavedEvent = { ev, vName ->
+                                            viewModel.toggleSavedEvent(localizedContext, ev, vName)
+                                        },
+                                        onLanguageChange = viewModel::setLanguage,
+                                        onThemeChange = viewModel::setThemeMode,
+                                        onContingentChange = viewModel::setMyContingent,
+                                        onOpenStaffLogin = { navController.navigate(FestRoutes.STAFF_LOGIN) },
+                                        onOpenAdmin = { navController.navigate(FestRoutes.ADMIN) },
+                                        onStaffSignedOut = viewModel::onStaffSignedOut
+                                    )
+                                }
+
+                                composable(FestRoutes.STAFF_LOGIN) {
+                                    StaffAuthScreen(
+                                        staffSession = staffSession,
+                                        prefs = prefs,
+                                        onBack = { navController.popBackStack() },
+                                        onAuthenticated = {
+                                            navController.navigate(FestRoutes.ADMIN) {
+                                                popUpTo(FestRoutes.STAFF_LOGIN) { inclusive = true }
+                                            }
+                                        },
+                                        onClearDenied = viewModel::clearDeniedState
+                                    )
+                                }
+
+                                composable(FestRoutes.ADMIN) {
+                                    AdminPanelScreen(
+                                        staffSession = staffSession,
+                                        eventsState = eventsState,
+                                        venuesState = venuesState,
+                                        noticesState = noticesState,
+                                        contingentsState = contingentsState,
+                                        staffList = staffList,
+                                        auditLogs = auditLogs,
+                                        appConfig = appConfig,
+                                        observePerformers = viewModel::observePerformers,
+                                        onBack = { navController.popBackStack() },
+                                        onSaveEvent = viewModel::saveEvent,
+                                        onDeleteEvent = viewModel::deleteEvent,
+                                        onSavePerformer = viewModel::savePerformer,
+                                        onDeletePerformer = viewModel::deletePerformer,
+                                        onReorderPerformers = viewModel::reorderPerformers,
+                                        onSaveVenue = viewModel::saveVenue,
+                                        onSetVenueStatus = viewModel::setVenueLiveStatus,
+                                        onPostNotice = viewModel::postNotice,
+                                        onDeleteNotice = viewModel::deleteNotice,
+                                        onSaveContingent = viewModel::saveContingent,
+                                        onDeleteContingent = viewModel::deleteContingent,
+                                        onSaveStaffMember = viewModel::saveStaffMember,
+                                        onDeleteStaffMember = viewModel::deleteStaffMember,
+                                        onToggleMaintenance = viewModel::toggleMaintenanceMode,
+                                        onSeedCloud = viewModel::seedSampleDataToCloud
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabIconWithBadge(
+    tab: BottomTab,
+    selected: Boolean,
+    unreadCount: Int
+) {
+    BadgedBox(
+        badge = {
+            if (unreadCount > 0) {
+                Badge { Text(unreadCount.toString()) }
+            }
+        }
+    ) {
+        Icon(
+            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+            contentDescription = stringResource(tab.labelRes)
+        )
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}

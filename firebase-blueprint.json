@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Festival organising committee or development team member with RBAC role.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Staff login User ID (e.g., dev_bhu_01)."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full display name of staff member."
+        },
+        "email": {
+          "type": "string",
+          "description": "Associated email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["organiser", "developer"],
+          "description": "Role determining admin capabilities."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Whether this staff account is disabled."
+        },
+        "mustChangePassword": {
+          "type": "boolean",
+          "description": "Whether the staff user must rotate their initial credential on first login."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the developer who provisioned this staff account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "role", "disabled", "mustChangePassword", "createdBy", "createdAt"]
+    },
+    "FestEvent": {
+      "title": "FestEvent",
+      "description": "Competition or cultural event at AIU National Youth Fest.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": ["Music", "Dance", "Theatre", "Literary", "Fine Arts"]
+        },
+        "day": { "type": "integer" },
+        "startTime": { "type": "string" },
+        "durationMin": { "type": "integer" },
+        "venueId": { "type": "string" },
+        "rules": { "type": "string" },
+        "judgingCriteria": { "type": "string" },
+        "coordinatorName": { "type": "string" },
+        "coordinatorPhone": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "day", "startTime", "durationMin", "venueId", "rules", "judgingCriteria", "coordinatorName", "coordinatorPhone", "createdAt"]
+    },
+    "Performer": {
+      "title": "Performer",
+      "description": "Scheduled performer or university team inside an event's live program schedule.",
+      "type": "object",
+      "properties": {
+        "order": { "type": "integer" },
+        "name": { "type": "string" },
+        "university": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["upcoming", "live", "done"]
+        },
+        "notes": { "type": "string" }
+      },
+      "required": ["order", "name", "university", "startTime", "endTime", "status"]
+    },
+    "Venue": {
+      "title": "Venue",
+      "description": "BHU campus festival venue with live status, coordinates, normalised map pin, and directions.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "capacity": { "type": "integer" },
+        "facilities": { "type": "array" },
+        "liveStatus": {
+          "type": "string",
+          "enum": ["Open", "In Progress", "Crowded", "Closed"]
+        },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "mapX": { "type": "number" },
+        "mapY": { "type": "number" },
+        "howToReach": { "type": "string" },
+        "directions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "capacity", "facilities", "liveStatus", "lat", "lng", "directions", "createdAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Official festival announcement, event update, or emergency alert.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["general", "event", "alert"]
+        },
+        "eventId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "pinned": { "type": "boolean" }
+      },
+      "required": ["title", "body", "type", "createdBy", "createdAt", "pinned"]
+    },
+    "Contingent": {
+      "title": "Contingent",
+      "description": "Participating university or state contingent.",
+      "type": "object",
+      "properties": {
+        "universityName": { "type": "string" },
+        "state": { "type": "string" },
+        "contactPerson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["universityName", "state", "contactPerson", "createdAt"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Campus emergency contact number for medical, security, helpdesk, or lost and found.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "phone": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["label", "phone", "order"]
+    },
+    "Highlight": {
+      "title": "Highlight",
+      "description": "Featured carousel highlight linked to a festival event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "eventId": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["title", "subtitle", "eventId", "order"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable log of staff administrative actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "action": { "type": "string" },
+        "targetPath": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetPath", "timestamp"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application configuration including developer maintenance mode.",
+      "type": "object",
+      "properties": {
+        "maintenanceMode": { "type": "boolean" },
+        "bannerMessage": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["maintenanceMode", "bannerMessage", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Festival staff accounts and roles."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/FestEvent" },
+      "description": "Public catalog of festival events."
+    },
+    "/events/{eventId}/performers/{performerId}": {
+      "schema": { "$ref": "#/entities/Performer" },
+      "description": "Live performer schedule for each event."
+    },
+    "/venues/{venueId}": {
+      "schema": { "$ref": "#/entities/Venue" },
+      "description": "BHU campus festival venues and directions."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Real-time festival notices and emergency alerts."
+    },
+    "/contingents/{contingentId}": {
+      "schema": { "$ref": "#/entities/Contingent" },
+      "description": "Directory of participating university contingents."
+    },
+    "/emergencyContacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "Tap-to-call campus emergency directory."
+    },
+    "/highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/Highlight" },
+      "description": "Featured home carousel highlights."
+    },
+    "/auditLog/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Append-only administrative audit log readable by developers only."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global app configuration and maintenance mode flag."
+    }
+  }
+}

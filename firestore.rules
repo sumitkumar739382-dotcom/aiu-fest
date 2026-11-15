@@ -1,0 +1,344 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedDeveloper() {
+      return isSignedIn() &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true &&
+             'email' in request.auth.token &&
+             request.auth.token.email == 'sumitkumar739382@gmail.com';
+    }
+
+    function staffPath() {
+      return /databases/$(database)/documents/staff/$(request.auth.uid);
+    }
+
+    function isActiveStaff() {
+      return isSignedIn() &&
+             exists(staffPath()) &&
+             get(staffPath()).data.disabled == false;
+    }
+
+    function isDeveloper() {
+      return isBootstrappedDeveloper() ||
+             (isActiveStaff() && get(staffPath()).data.role == 'developer');
+    }
+
+    function isOrganiserOrDeveloper() {
+      return isDeveloper() ||
+             (isActiveStaff() && get(staffPath()).data.role in ['organiser', 'developer']);
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidStaffMember(data) {
+      return data.userId is string && data.userId.size() >= 2 && data.userId.size() <= 64 &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 100 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+             data.role in ['organiser', 'developer'] &&
+             data.disabled is bool &&
+             data.mustChangePassword is bool &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             (!('updatedAt' in data) || isValidTimestamp(data.updatedAt));
+    }
+
+    function isValidEvent(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 4000)) &&
+             data.category in ['Music', 'Dance', 'Theatre', 'Literary', 'Fine Arts'] &&
+             data.day is int && data.day >= 1 && data.day <= 10 &&
+             data.startTime is string && data.startTime.size() >= 3 && data.startTime.size() <= 40 &&
+             data.durationMin is int && data.durationMin >= 10 && data.durationMin <= 600 &&
+             isValidId(data.venueId) &&
+             data.rules is string && data.rules.size() >= 2 && data.rules.size() <= 4000 &&
+             data.judgingCriteria is string && data.judgingCriteria.size() >= 2 && data.judgingCriteria.size() <= 2000 &&
+             data.coordinatorName is string && data.coordinatorName.size() >= 2 && data.coordinatorName.size() <= 120 &&
+             data.coordinatorPhone is string && data.coordinatorPhone.size() >= 5 && data.coordinatorPhone.size() <= 30 &&
+             isValidTimestamp(data.createdAt) &&
+             (!('updatedAt' in data) || isValidTimestamp(data.updatedAt));
+    }
+
+    function isValidPerformer(data) {
+      return data.order is int && data.order >= 1 && data.order <= 500 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.university is string && data.university.size() >= 1 && data.university.size() <= 200 &&
+             data.startTime is string && data.startTime.size() >= 1 && data.startTime.size() <= 40 &&
+             data.endTime is string && data.endTime.size() >= 1 && data.endTime.size() <= 40 &&
+             data.status in ['upcoming', 'live', 'done'] &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000));
+    }
+
+    function isValidVenue(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 2000 &&
+             data.capacity is int && data.capacity >= 10 && data.capacity <= 100000 &&
+             data.facilities is list && data.facilities.size() <= 20 &&
+             (data.facilities.size() == 0 || data.facilities[0] is string) &&
+             data.liveStatus in ['Open', 'In Progress', 'Crowded', 'Closed'] &&
+             data.lat is number && data.lat >= -90.0 && data.lat <= 90.0 &&
+             data.lng is number && data.lng >= -180.0 && data.lng <= 180.0 &&
+             (!('mapX' in data) || (data.mapX is number && data.mapX >= 0.0 && data.mapX <= 1.0)) &&
+             (!('mapY' in data) || (data.mapY is number && data.mapY >= 0.0 && data.mapY <= 1.0)) &&
+             (!('howToReach' in data) || (data.howToReach is string && data.howToReach.size() <= 1000)) &&
+             data.directions is list && data.directions.size() <= 10 &&
+             (data.directions.size() == 0 || data.directions[0] is map) &&
+             isValidTimestamp(data.createdAt) &&
+             (!('updatedAt' in data) || isValidTimestamp(data.updatedAt));
+    }
+
+    function isValidNotice(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+             data.body is string && data.body.size() >= 2 && data.body.size() <= 4000 &&
+             data.type in ['general', 'event', 'alert'] &&
+             (!('eventId' in data) || (data.eventId is string && data.eventId.size() <= 128)) &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             data.pinned is bool;
+    }
+
+    function isValidContingent(data) {
+      return data.universityName is string && data.universityName.size() >= 2 && data.universityName.size() <= 200 &&
+             data.state is string && data.state.size() >= 2 && data.state.size() <= 100 &&
+             data.contactPerson is string && data.contactPerson.size() >= 2 && data.contactPerson.size() <= 160 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidEmergencyContact(data) {
+      return data.label is string && data.label.size() >= 2 && data.label.size() <= 140 &&
+             data.phone is string && data.phone.size() >= 3 && data.phone.size() <= 30 &&
+             data.order is int && data.order >= 0 && data.order <= 1000;
+    }
+
+    function isValidHighlight(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+             data.subtitle is string && data.subtitle.size() >= 2 && data.subtitle.size() <= 240 &&
+             isValidId(data.eventId) &&
+             data.order is int && data.order >= 0 && data.order <= 1000;
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 100 &&
+             data.targetPath is string && data.targetPath.size() >= 2 && data.targetPath.size() <= 300 &&
+             (!('details' in data) || (data.details is string && data.details.size() <= 1000)) &&
+             isValidTimestamp(data.timestamp);
+    }
+
+    function isValidAppConfig(data) {
+      return data.maintenanceMode is bool &&
+             data.bannerMessage is string && data.bannerMessage.size() <= 400 &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /staff/{staffId} {
+      allow get: if isSignedIn() && isValidId(staffId) && (request.auth.uid == staffId || isDeveloper());
+      allow list: if isDeveloper();
+
+      allow create: if isSignedIn() &&
+                       isValidId(staffId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'role', 'disabled', 'mustChangePassword', 'createdBy', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'role', 'disabled', 'mustChangePassword', 'createdBy', 'createdAt', 'updatedAt']) &&
+                       isValidStaffMember(incoming()) &&
+                       (
+                         isDeveloper() ||
+                         (isBootstrappedDeveloper() && staffId == request.auth.uid && incoming().role == 'developer' && incoming().disabled == false)
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(staffId) &&
+                       isValidStaffMember(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdBy == existing().createdBy &&
+                       (
+                         (isDeveloper() && incoming().diff(existing()).affectedKeys().hasOnly(['userId', 'displayName', 'email', 'role', 'disabled', 'mustChangePassword', 'updatedAt'])) ||
+                         (request.auth.uid == staffId &&
+                          incoming().role == existing().role &&
+                          incoming().disabled == existing().disabled &&
+                          incoming().userId == existing().userId &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'mustChangePassword', 'updatedAt']))
+                       );
+
+      allow delete: if isDeveloper() && isValidId(staffId);
+    }
+
+    match /events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if true;
+
+      allow create: if isOrganiserOrDeveloper() &&
+                       isValidId(eventId) &&
+                       incoming().keys().hasAll(['title', 'category', 'day', 'startTime', 'durationMin', 'venueId', 'rules', 'judgingCriteria', 'coordinatorName', 'coordinatorPhone', 'createdAt']) &&
+                       incoming().keys().hasOnly(['title', 'description', 'category', 'day', 'startTime', 'durationMin', 'venueId', 'rules', 'judgingCriteria', 'coordinatorName', 'coordinatorPhone', 'createdAt', 'updatedAt']) &&
+                       isValidEvent(incoming());
+
+      allow update: if isOrganiserOrDeveloper() &&
+                       isValidId(eventId) &&
+                       isValidEvent(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'day', 'startTime', 'durationMin', 'venueId', 'rules', 'judgingCriteria', 'coordinatorName', 'coordinatorPhone', 'updatedAt']);
+
+      allow delete: if isOrganiserOrDeveloper() && isValidId(eventId);
+
+      match /performers/{performerId} {
+        allow get: if isValidId(eventId) && isValidId(performerId);
+        allow list: if isValidId(eventId);
+
+        allow create, update: if isOrganiserOrDeveloper() &&
+                                 isValidId(eventId) &&
+                                 isValidId(performerId) &&
+                                 incoming().keys().hasAll(['order', 'name', 'university', 'startTime', 'endTime', 'status']) &&
+                                 incoming().keys().hasOnly(['order', 'name', 'university', 'startTime', 'endTime', 'status', 'notes']) &&
+                                 isValidPerformer(incoming());
+
+        allow delete: if isOrganiserOrDeveloper() && isValidId(eventId) && isValidId(performerId);
+      }
+    }
+
+    match /venues/{venueId} {
+      allow get: if isValidId(venueId);
+      allow list: if true;
+
+      allow create: if isOrganiserOrDeveloper() &&
+                       isValidId(venueId) &&
+                       incoming().keys().hasAll(['name', 'description', 'capacity', 'facilities', 'liveStatus', 'lat', 'lng', 'directions', 'createdAt']) &&
+                       incoming().keys().hasOnly(['name', 'description', 'capacity', 'facilities', 'liveStatus', 'lat', 'lng', 'mapX', 'mapY', 'howToReach', 'directions', 'createdAt', 'updatedAt']) &&
+                       isValidVenue(incoming());
+
+      allow update: if isOrganiserOrDeveloper() &&
+                       isValidId(venueId) &&
+                       isValidVenue(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'capacity', 'facilities', 'liveStatus', 'lat', 'lng', 'mapX', 'mapY', 'howToReach', 'directions', 'updatedAt']);
+
+      allow delete: if isOrganiserOrDeveloper() && isValidId(venueId);
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId);
+      allow list: if true;
+
+      allow create: if isOrganiserOrDeveloper() &&
+                       isValidId(noticeId) &&
+                       incoming().keys().hasAll(['title', 'body', 'type', 'createdBy', 'createdAt', 'pinned']) &&
+                       incoming().keys().hasOnly(['title', 'body', 'type', 'eventId', 'createdBy', 'createdAt', 'pinned']) &&
+                       incoming().createdBy == request.auth.uid &&
+                       isValidNotice(incoming());
+
+      allow update: if isOrganiserOrDeveloper() &&
+                       isValidId(noticeId) &&
+                       isValidNotice(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'type', 'eventId', 'pinned']);
+
+      allow delete: if isOrganiserOrDeveloper() && isValidId(noticeId);
+    }
+
+    match /contingents/{contingentId} {
+      allow get: if isValidId(contingentId);
+      allow list: if true;
+
+      allow create: if isOrganiserOrDeveloper() &&
+                       isValidId(contingentId) &&
+                       incoming().keys().hasAll(['universityName', 'state', 'contactPerson', 'createdAt']) &&
+                       incoming().keys().hasOnly(['universityName', 'state', 'contactPerson', 'createdAt']) &&
+                       isValidContingent(incoming());
+
+      allow update: if isOrganiserOrDeveloper() &&
+                       isValidId(contingentId) &&
+                       isValidContingent(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['universityName', 'state', 'contactPerson']);
+
+      allow delete: if isOrganiserOrDeveloper() && isValidId(contingentId);
+    }
+
+    match /emergencyContacts/{contactId} {
+      allow get: if isValidId(contactId);
+      allow list: if true;
+
+      allow create: if isDeveloper() &&
+                       isValidId(contactId) &&
+                       incoming().keys().hasAll(['label', 'phone', 'order']) &&
+                       incoming().keys().hasOnly(['label', 'phone', 'order']) &&
+                       isValidEmergencyContact(incoming());
+
+      allow update: if isDeveloper() &&
+                       isValidId(contactId) &&
+                       isValidEmergencyContact(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['label', 'phone', 'order']);
+
+      allow delete: if isDeveloper() && isValidId(contactId);
+    }
+
+    match /highlights/{highlightId} {
+      allow get: if isValidId(highlightId);
+      allow list: if true;
+
+      allow create: if isOrganiserOrDeveloper() &&
+                       isValidId(highlightId) &&
+                       incoming().keys().hasAll(['title', 'subtitle', 'eventId', 'order']) &&
+                       incoming().keys().hasOnly(['title', 'subtitle', 'eventId', 'order']) &&
+                       isValidHighlight(incoming());
+
+      allow update: if isOrganiserOrDeveloper() &&
+                       isValidId(highlightId) &&
+                       isValidHighlight(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'eventId', 'order']);
+
+      allow delete: if isOrganiserOrDeveloper() && isValidId(highlightId);
+    }
+
+    match /auditLog/{logId} {
+      allow get: if isDeveloper() && isValidId(logId);
+      allow list: if isDeveloper();
+
+      allow create: if isOrganiserOrDeveloper() &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll(['actorUid', 'action', 'targetPath', 'timestamp']) &&
+                       incoming().keys().hasOnly(['actorUid', 'action', 'targetPath', 'details', 'timestamp']) &&
+                       incoming().actorUid == request.auth.uid &&
+                       isValidAuditLog(incoming());
+
+      allow update, delete: if false;
+    }
+
+    match /appConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+
+      allow create, update: if isDeveloper() &&
+                               isValidId(configId) &&
+                               incoming().keys().hasAll(['maintenanceMode', 'bannerMessage', 'updatedBy', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['maintenanceMode', 'bannerMessage', 'updatedBy', 'updatedAt']) &&
+                               isValidAppConfig(incoming());
+
+      allow delete: if false;
+    }
+  }
+}

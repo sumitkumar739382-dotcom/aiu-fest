@@ -1,0 +1,674 @@
+{
+  "venues": [
+    {
+      "id": "swatantrata_bhawan",
+      "name": "Swatantrata Bhawan",
+      "description": "Grand central auditorium of Banaras Hindu University hosting inaugural ceremonies, classical music, and flagship theatrical finals.",
+      "capacity": 1200,
+      "facilities": ["AC Auditorium", "Green Rooms", "Acoustic Stage", "Medical Desk", "Drinking Water", "Accessible Ramp"],
+      "liveStatus": "In Progress",
+      "lat": 25.2677,
+      "lng": 82.9913,
+      "mapX": 0.38,
+      "mapY": 0.35,
+      "howToReach": "Enter through Singh Dwar, go 1.1 km straight along Malaviya Road past Vishwanath Temple, and turn left after the VC Lodge.",
+      "directions": [
+        {
+          "from": "Singh Dwar (Main Gate)",
+          "steps": [
+            "Enter BHU campus through Singh Dwar at Lanka and continue straight along Pt. Madan Mohan Malaviya Road.",
+            "Pass the Central Library roundabout and Vishwanath Temple junction (approx. 1.1 km).",
+            "Turn left immediately after the Vice-Chancellor's Lodge toward the Malaviya Bhawan lawn; Swatantrata Bhawan stands directly ahead."
+          ]
+        },
+        {
+          "from": "Birla & Broacha Hostels",
+          "steps": [
+            "Walk south past the Arts Faculty quadrangle toward the Central Library circle.",
+            "Cross the main boulevard toward the Vishwanath Temple dome.",
+            "Take the shaded avenue on the right for 200 meters to reach the main portico of Swatantrata Bhawan."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amphitheatre_ground",
+      "name": "Amphitheatre Ground (Main Arena)",
+      "description": "Iconic open-air BHU stadium hosting folk group dances, cultural processions, evening concerts, and closing ceremonies.",
+      "capacity": 4500,
+      "facilities": ["Open-Air Stage", "Floodlights", "Helpdesk Kiosk", "First Aid Tent", "Contingent Seating"],
+      "liveStatus": "Open",
+      "lat": 25.2698,
+      "lng": 82.9896,
+      "mapX": 0.19,
+      "mapY": 0.25,
+      "howToReach": "Walk 700 m north from Singh Dwar past Sir Sunderlal Hospital and turn left at the Science Faculty crossing.",
+      "directions": [
+        {
+          "from": "Singh Dwar (Main Gate)",
+          "steps": [
+            "Proceed 700 meters straight from Singh Dwar past Sir Sunderlal Hospital.",
+            "Turn left at the Science Faculty crossing toward the Central Hindu Boys Hostel road.",
+            "The Amphitheatre Ground entry gates are 250 meters ahead on the right."
+          ]
+        },
+        {
+          "from": "Triveni Hostel Complex",
+          "steps": [
+            "Exit Triveni Complex toward the Institute of Science avenue.",
+            "Walk west for 5 minutes alongside the botanical lawns.",
+            "Enter through Gate 2 of the Amphitheatre Ground."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "malaviya_bhavan",
+      "name": "Malaviya Mulya Anushilan Kendra",
+      "description": "Dedicated cultural and academic seminar auditorium hosting parliamentary debates, elocution, and literary quizzes.",
+      "capacity": 500,
+      "facilities": ["Seminar Hall", "Audio System", "Exhibition Lobby", "Accessible Ramp", "Drinking Water"],
+      "liveStatus": "Open",
+      "lat": 25.2669,
+      "lng": 82.9928,
+      "mapX": 0.59,
+      "mapY": 0.36,
+      "howToReach": "Take Malaviya Road 1.2 km to Vishwanath Temple circle and turn right opposite the temple courtyard.",
+      "directions": [
+        {
+          "from": "Singh Dwar (Main Gate)",
+          "steps": [
+            "Drive or take campus e-rickshaw 1.2 km straight down Malaviya Road.",
+            "Take the turn right opposite the Vishwanath Temple complex.",
+            "Malaviya Mulya Anushilan Kendra is the heritage sandstone building on your left."
+          ]
+        },
+        {
+          "from": "Vishwanath Temple (VT)",
+          "steps": [
+            "Exit the east courtyard of Vishwanath Temple.",
+            "Walk 150 meters toward the Institute of Management Studies avenue.",
+            "Enter the Kendra courtyard directly across the garden."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shatabdi_krishi",
+      "name": "Shatabdi Krishi Bhawan Auditorium",
+      "description": "Modern auditorium in the Institute of Agricultural Sciences hosting one-act plays, skits, and mime competitions.",
+      "capacity": 750,
+      "facilities": ["Stage Lighting", "Backstage Lounge", "Drinking Water", "Restrooms", "Sound Booth"],
+      "liveStatus": "Crowded",
+      "lat": 25.2623,
+      "lng": 82.9901,
+      "mapX": 0.44,
+      "mapY": 0.81,
+      "howToReach": "Turn right just inside Singh Dwar onto the Agricultural Sciences road and walk 600 m past Krishi Vigyan lawns.",
+      "directions": [
+        {
+          "from": "Singh Dwar (Main Gate)",
+          "steps": [
+            "Enter via Singh Dwar and take the first major right toward the Institute of Agricultural Sciences.",
+            "Continue past the Krishi Vigyan lawns for 600 meters.",
+            "Shatabdi Krishi Bhawan Auditorium is on the left opposite the Agricultural Farm gate."
+          ]
+        },
+        {
+          "from": "Agriculture Hostel Zone",
+          "steps": [
+            "Walk north along the Agriculture Faculty avenue for 300 meters.",
+            "Turn left at the Centenary Archway to reach the auditorium entrance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onkar_nath_auditorium",
+      "name": "Pt. Onkar Nath Thakur Auditorium",
+      "description": "Acoustic performance hall at the Faculty of Performing Arts tailored for Hindustani & Carnatic vocal, instrumental, and classical dance.",
+      "capacity": 600,
+      "facilities": ["Classical Acoustics", "Green Rooms", "Instrument Tuning Room", "Drinking Water"],
+      "liveStatus": "In Progress",
+      "lat": 25.2685,
+      "lng": 82.9937,
+      "mapX": 0.62,
+      "mapY": 0.31,
+      "howToReach": "Cross Vishwanath Temple junction on Malaviya Road and enter the Faculty of Performing Arts courtyard on the left.",
+      "directions": [
+        {
+          "from": "Singh Dwar (Main Gate)",
+          "steps": [
+            "Continue straight past the Central Library to the Vishwanath Temple crossroads.",
+            "Turn left toward the Faculty of Performing Arts.",
+            "The auditorium entrance faces the central courtyard."
+          ]
+        },
+        {
+          "from": "Birla & Broacha Hostels",
+          "steps": [
+            "Walk east through the Arts Faculty corridor toward the Sangeet evam Natya Sankay.",
+            "Enter the main foyer directly ahead."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visual_arts_gallery",
+      "name": "Faculty of Visual Arts Gallery & Lawns",
+      "description": "Sunlit studio lawns and gallery pavilions for on-the-spot painting, clay modelling, rangoli, cartooning, and collage.",
+      "capacity": 350,
+      "facilities": ["Easel & Clay Booths", "Water Stations", "Art Supply Desk", "Shaded Canopy"],
+      "liveStatus": "Open",
+      "lat": 25.2691,
+      "lng": 82.9949,
+      "mapX": 0.76,
+      "mapY": 0.43,
+      "howToReach": "Proceed past Performing Arts toward Bharat Kala Bhavan museum; the sunlit Visual Arts Gallery lawns are directly beside it.",
+      "directions": [
+        {
+          "from": "Singh Dwar (Main Gate)",
+          "steps": [
+            "Travel straight along Malaviya Road to the Vishwanath Temple circle.",
+            "Turn left past the Performing Arts building and proceed 250 meters east.",
+            "The Visual Arts Gallery lawns are next to the Bharat Kala Bhavan museum."
+          ]
+        },
+        {
+          "from": "Ruiya & Broacha Hostels",
+          "steps": [
+            "Walk past the Faculty of Social Sciences block toward Bharat Kala Bhavan.",
+            "Enter the Visual Arts lawn through the north pavilion gate."
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "ev_classical_vocal",
+      "title": "Classical Vocal Solo (Hindustani / Carnatic)",
+      "description": "Experience the finest young classical vocalists from Indian universities performing Hindustani khayal and Carnatic kritis with live tabla, mridangam, and harmonium accompaniment in BHU's acoustic heritage hall.",
+      "category": "Music",
+      "day": 1,
+      "startTime": "09:30 AM",
+      "durationMin": 150,
+      "venueId": "onkar_nath_auditorium",
+      "rules": "1. Each university may field 1 participant.\n2. Maximum performance duration is 10 minutes including stage setup.\n3. Maximum 2 accompanists (tabla/mridangam and harmonium) are permitted; electronic tanpura is allowed.\n4. Film songs or light compositions are strictly prohibited.",
+      "judgingCriteria": "Swara & Raga Purity (35%), Taal & Laya Precision (25%), Bandish & Improvisation (25%), Overall Presentation (15%).",
+      "coordinatorName": "Prof. Sangeeta Pandit",
+      "coordinatorPhone": "+919415224101"
+    },
+    {
+      "id": "ev_classical_dance",
+      "title": "Classical Dance Solo (Kathak / Bharatanatyam / Odissi)",
+      "description": "An expressive solo showcase of India's eight recognised classical dance traditions, celebrating abhinaya, intricate rhythmic footwork, and traditional mudras on the Swatantrata Bhawan main stage.",
+      "category": "Dance",
+      "day": 1,
+      "startTime": "02:00 PM",
+      "durationMin": 180,
+      "venueId": "swatantrata_bhawan",
+      "rules": "1. Recognised classical styles: Bharatanatyam, Kathak, Kathakali, Manipuri, Kuchipudi, Odissi, Mohiniyattam, or Sattriya.\n2. Time limit is 12 minutes including stage entry and exit.\n3. Live accompaniment (up to 3 artists) or pre-recorded track submitted on USB 2 hours prior.",
+      "judgingCriteria": "Taal & Footwork (30%), Abhinaya & Expression (30%), Mudra & Posture (25%), Costume & Stage Craft (15%).",
+      "coordinatorName": "Dr. Vidhi Nagar",
+      "coordinatorPhone": "+919415224102"
+    },
+    {
+      "id": "ev_debate_finals",
+      "title": "Inter-Zonal Parliamentary Debate",
+      "description": "Top university orators clash in high-intensity parliamentary rounds arguing for and against contemporary national policy and cultural motions with rapid rebuttals.",
+      "category": "Literary",
+      "day": 1,
+      "startTime": "11:00 AM",
+      "durationMin": 120,
+      "venueId": "malaviya_bhavan",
+      "rules": "1. Team of 2 speakers per university (one For, one Against the motion).\n2. Motion is announced 24 hours before the round.\n3. Each speaker gets 4 minutes + 1 minute rebuttal; reading from paper is discouraged.",
+      "judgingCriteria": "Content & Logic (35%), Rebuttal & Wit (25%), Delivery & Diction (25%), Time Discipline (15%).",
+      "coordinatorName": "Dr. Arvind Shukla",
+      "coordinatorPhone": "+919415224103"
+    },
+    {
+      "id": "ev_folk_orchestra",
+      "title": "Folk Orchestra & Group Song (Indian)",
+      "description": "Vibrant regional ensembles bring together traditional folk melodies, choral harmonies, and indigenous acoustic instruments from across India's cultural zones.",
+      "category": "Music",
+      "day": 2,
+      "startTime": "10:00 AM",
+      "durationMin": 180,
+      "venueId": "swatantrata_bhawan",
+      "rules": "1. Up to 12 participants including singers and instrumentalists.\n2. Only traditional Indian folk instruments are allowed (no synthesizers or drum machines).\n3. Total stage time: 10 minutes including setup.",
+      "judgingCriteria": "Rhythm & Synchronisation (35%), Authenticity of Folk Melody (30%), Harmony & Vocal Balance (20%), Traditional Attire (15%).",
+      "coordinatorName": "Shri Rajeshwar Tiwari",
+      "coordinatorPhone": "+919415224104"
+    },
+    {
+      "id": "ev_one_act_play",
+      "title": "One-Act Play (Ekanki Natak)",
+      "description": "Compelling 30-minute dramatic productions staged by university theatre troupes combining tight ensemble acting, atmospheric lighting, and live backstage soundscapes.",
+      "category": "Theatre",
+      "day": 2,
+      "startTime": "01:30 PM",
+      "durationMin": 240,
+      "venueId": "shatabdi_krishi",
+      "rules": "1. Maximum 9 actors and 3 backstage technicians per contingent.\n2. Play duration: 25 to 30 minutes (empty stage to empty stage).\n3. Stage props must be self-arranged and cleared immediately after performance.",
+      "judgingCriteria": "Acting & Dialogue Delivery (35%), Direction & Blocking (25%), Script & Theme Impact (25%), Lighting & Stagecraft (15%).",
+      "coordinatorName": "Prof. K. K. Verma",
+      "coordinatorPhone": "+919415224105"
+    },
+    {
+      "id": "ev_spot_painting",
+      "title": "On-the-Spot Painting & Poster Making",
+      "description": "Visual artists respond live to a surprise thematic prompt announced 10 minutes prior, creating expressive works in watercolour, acrylic, or pastel beneath the Visual Arts canopies.",
+      "category": "Fine Arts",
+      "day": 2,
+      "startTime": "09:00 AM",
+      "durationMin": 150,
+      "venueId": "visual_arts_gallery",
+      "rules": "1. Theme will be revealed on the spot at 08:50 AM.\n2. Drawing sheets (22x15 inches) are provided by BHU; participants bring their own colours and brushes.\n3. Duration is 2 hours 30 minutes; reference photos or phones are prohibited.",
+      "judgingCriteria": "Originality & Theme Interpretation (35%), Composition & Perspective (25%), Colour Harmony (25%), Technique & Finish (15%).",
+      "coordinatorName": "Dr. Meenakshi Jha",
+      "coordinatorPhone": "+919415224106"
+    },
+    {
+      "id": "ev_folk_dance",
+      "title": "Folk / Tribal Group Dance Fiesta",
+      "description": "Spandan's largest open-air spectacle under the Amphitheatre floodlights featuring high-energy regional and tribal dance troupes in authentic ceremonial attire.",
+      "category": "Dance",
+      "day": 3,
+      "startTime": "05:00 PM",
+      "durationMin": 210,
+      "venueId": "amphitheatre_ground",
+      "rules": "1. Maximum 10 dancers and 5 accompanists per contingent.\n2. Authentic regional folk or tribal choreography only; cinematic remixes are disallowed.\n3. Maximum 10 minutes including stage clearance.",
+      "judgingCriteria": "Choreography & Formations (30%), Energy & Rhythm (30%), Authenticity & Costume (25%), Overall Visual Impact (15%).",
+      "coordinatorName": "Dr. Vidhi Nagar",
+      "coordinatorPhone": "+919415224102"
+    },
+    {
+      "id": "ev_quiz_finals",
+      "title": "Spandan National Youth Quiz Finals",
+      "description": "Six qualifying university teams battle across buzzer, audio-visual, Varanasi heritage, science, and rapid-fire rounds for the AIU Literary Championship trophy.",
+      "category": "Literary",
+      "day": 3,
+      "startTime": "10:30 AM",
+      "durationMin": 120,
+      "venueId": "malaviya_bhavan",
+      "rules": "1. Teams of 3 members; top 6 teams from preliminary written round qualify for stage finals.\n2. Rounds cover Indian heritage, literature, science, sports, and current affairs.",
+      "judgingCriteria": "Cumulative Stage Points across Buzzer, Audio-Visual, and Rapid-Fire rounds.",
+      "coordinatorName": "Dr. Arvind Shukla",
+      "coordinatorPhone": "+919415224103"
+    },
+    {
+      "id": "ev_skit_mime",
+      "title": "Social Awareness Skit & Mime",
+      "description": "Sharp satirical skits and wordless physical mime ensembles spotlighting civic awareness, sustainability, and youth solidarity.",
+      "category": "Theatre",
+      "day": 4,
+      "startTime": "11:00 AM",
+      "durationMin": 150,
+      "venueId": "shatabdi_krishi",
+      "rules": "1. Maximum 6 performers per team; time limit 8 minutes.\n2. Mime entries perform without spoken dialogue using expressive movement and instrumental cue.",
+      "judgingCriteria": "Concept & Message (35%), Expression & Body Language (30%), Timing & Teamwork (20%), Props & Makeup (15%).",
+      "coordinatorName": "Prof. K. K. Verma",
+      "coordinatorPhone": "+919415224105"
+    },
+    {
+      "id": "ev_clay_rangoli",
+      "title": "Clay Modelling & Traditional Rangoli",
+      "description": "Sculptors and rangoli artists craft intricate three-dimensional clay reliefs and vibrant freehand floor mandalas using natural eco-friendly pigments.",
+      "category": "Fine Arts",
+      "day": 4,
+      "startTime": "09:30 AM",
+      "durationMin": 150,
+      "venueId": "visual_arts_gallery",
+      "rules": "1. Natural clay (2 kg) provided for sculpting; dry eco-friendly colours allowed for rangoli.\n2. Stencils, scales, and prefabricated moulds are strictly forbidden.",
+      "judgingCriteria": "Craftsmanship & Detailing (35%), Creativity & Form (30%), Cultural Motif & Symmetry (20%), Neatness (15%).",
+      "coordinatorName": "Dr. Meenakshi Jha",
+      "coordinatorPhone": "+919415224106"
+    }
+  ],
+  "performers": {
+    "ev_classical_vocal": [
+      {
+        "id": "perf_cv_1",
+        "order": 1,
+        "name": "Ananya Deshpande",
+        "university": "Savitribai Phule Pune University",
+        "startTime": "09:30 AM",
+        "endTime": "09:42 AM",
+        "status": "done"
+      },
+      {
+        "id": "perf_cv_2",
+        "order": 2,
+        "name": "Aarav Mishra",
+        "university": "Banaras Hindu University (Host)",
+        "startTime": "09:45 AM",
+        "endTime": "09:57 AM",
+        "status": "live"
+      },
+      {
+        "id": "perf_cv_3",
+        "order": 3,
+        "name": "Keerthana Iyer",
+        "university": "University of Madras",
+        "startTime": "10:00 AM",
+        "endTime": "10:12 AM",
+        "status": "upcoming"
+      },
+      {
+        "id": "perf_cv_4",
+        "order": 4,
+        "name": "Debolina Sen",
+        "university": "Jadavpur University, Kolkata",
+        "startTime": "10:15 AM",
+        "endTime": "10:27 AM",
+        "status": "upcoming"
+      },
+      {
+        "id": "perf_cv_5",
+        "order": 5,
+        "name": "Raghavendra Kulkarni",
+        "university": "University of Mumbai",
+        "startTime": "10:30 AM",
+        "endTime": "10:42 AM",
+        "status": "upcoming"
+      }
+    ],
+    "ev_classical_dance": [
+      {
+        "id": "perf_cd_1",
+        "order": 1,
+        "name": "Meera Nair",
+        "university": "University of Kerala, Thiruvananthapuram",
+        "startTime": "02:00 PM",
+        "endTime": "02:14 PM",
+        "status": "done"
+      },
+      {
+        "id": "perf_cd_2",
+        "order": 2,
+        "name": "Ishita Tripathi",
+        "university": "University of Delhi",
+        "startTime": "02:16 PM",
+        "endTime": "02:30 PM",
+        "status": "live"
+      },
+      {
+        "id": "perf_cd_3",
+        "order": 3,
+        "name": "Srinidhi Rao",
+        "university": "University of Hyderabad",
+        "startTime": "02:32 PM",
+        "endTime": "02:46 PM",
+        "status": "upcoming"
+      },
+      {
+        "id": "perf_cd_4",
+        "order": 4,
+        "name": "Priyasha Das",
+        "university": "Gauhati University",
+        "startTime": "02:48 PM",
+        "endTime": "03:02 PM",
+        "status": "upcoming"
+      }
+    ],
+    "ev_debate_finals": [
+      {
+        "id": "perf_db_1",
+        "order": 1,
+        "name": "Team Delhi (Rohan & Sana)",
+        "university": "University of Delhi",
+        "startTime": "11:00 AM",
+        "endTime": "11:12 AM",
+        "status": "done"
+      },
+      {
+        "id": "perf_db_2",
+        "order": 2,
+        "name": "Team BHU (Siddharth & Aditi)",
+        "university": "Banaras Hindu University (Host)",
+        "startTime": "11:15 AM",
+        "endTime": "11:27 AM",
+        "status": "live"
+      },
+      {
+        "id": "perf_db_3",
+        "order": 3,
+        "name": "Team Panjab (Gursimran & Kabir)",
+        "university": "Panjab University, Chandigarh",
+        "startTime": "11:30 AM",
+        "endTime": "11:42 AM",
+        "status": "upcoming"
+      },
+      {
+        "id": "perf_db_4",
+        "order": 4,
+        "name": "Team Jadavpur (Anirban & Ritika)",
+        "university": "Jadavpur University, Kolkata",
+        "startTime": "11:45 AM",
+        "endTime": "11:57 AM",
+        "status": "upcoming"
+      }
+    ],
+    "ev_folk_dance": [
+      {
+        "id": "perf_fd_1",
+        "order": 1,
+        "name": "Bhangra & Giddha Troupe",
+        "university": "Guru Nanak Dev University, Amritsar",
+        "startTime": "05:00 PM",
+        "endTime": "05:14 PM",
+        "status": "upcoming"
+      },
+      {
+        "id": "perf_fd_2",
+        "order": 2,
+        "name": "Bihu Folk Ensemble",
+        "university": "Gauhati University",
+        "startTime": "05:16 PM",
+        "endTime": "05:30 PM",
+        "status": "upcoming"
+      },
+      {
+        "id": "perf_fd_3",
+        "order": 3,
+        "name": "Kalbeliya & Ghoomar Collective",
+        "university": "University of Rajasthan, Jaipur",
+        "startTime": "05:32 PM",
+        "endTime": "05:46 PM",
+        "status": "upcoming"
+      },
+      {
+        "id": "perf_fd_4",
+        "order": 4,
+        "name": "Lavani & Koli Troupe",
+        "university": "University of Mumbai",
+        "startTime": "05:48 PM",
+        "endTime": "06:02 PM",
+        "status": "upcoming"
+      }
+    ]
+  },
+  "notices": [
+    {
+      "id": "notice_inaugural_alert",
+      "title": "Cultural Procession Route Update from Singh Dwar",
+      "body": "All contingents assembling for the Cultural Procession at 08:00 AM must gather at the Birla Hostel quadrangle instead of the VT Gate due to floral stage setup. Volunteers in saffron jackets will guide your university banners.",
+      "type": "alert",
+      "eventId": null,
+      "createdBy": "organiser_bhu",
+      "pinned": true,
+      "createdAtMillis": 1763210400000
+    },
+    {
+      "id": "notice_classical_check",
+      "title": "Classical Vocal Audio Check & Tanpura Slot",
+      "body": "Participants for Classical Vocal Solo must report to Pt. Onkar Nath Thakur Auditorium Green Room 45 minutes prior to their draw slot for pitch verification.",
+      "type": "event",
+      "eventId": "ev_classical_vocal",
+      "createdBy": "organiser_bhu",
+      "pinned": false,
+      "createdAtMillis": 1763206800000
+    },
+    {
+      "id": "notice_mess_timings",
+      "title": "Contingent Dining & Campus E-Rickshaw Shuttle",
+      "body": "Breakfast is served from 07:00 AM to 09:00 AM at Dalmia & Broacha Mess Pavilions. Free festival e-rickshaws run every 8 minutes connecting Hostels, Swatantrata Bhawan, and Amphitheatre Ground.",
+      "type": "general",
+      "eventId": null,
+      "createdBy": "organiser_bhu",
+      "pinned": false,
+      "createdAtMillis": 1763199600000
+    },
+    {
+      "id": "notice_painting_theme",
+      "title": "Fine Arts: Bring Valid AIU Participant ID Badge",
+      "body": "Drawing sheets and clay packets will only be issued upon scanning the official AIU contingent ID card at the Visual Arts Supply Desk.",
+      "type": "event",
+      "eventId": "ev_spot_painting",
+      "createdBy": "organiser_bhu",
+      "pinned": false,
+      "createdAtMillis": 1763196000000
+    },
+    {
+      "id": "notice_evening_weather",
+      "title": "Evening Shawl Advisory for Amphitheatre Ground",
+      "body": "Varanasi evenings near the open-air Amphitheatre can turn cool after 06:30 PM. Contingent managers are requested to carry warm layers for performers waiting backstage.",
+      "type": "general",
+      "eventId": null,
+      "createdBy": "organiser_bhu",
+      "pinned": false,
+      "createdAtMillis": 1763188800000
+    }
+  ],
+  "contingents": [
+    {
+      "id": "cont_bhu",
+      "universityName": "Banaras Hindu University (Host)",
+      "state": "Uttar Pradesh",
+      "contactPerson": "Dr. R. K. Singh • +91 94152 10001"
+    },
+    {
+      "id": "cont_du",
+      "universityName": "University of Delhi",
+      "state": "Delhi NCR",
+      "contactPerson": "Prof. Kavita Sharma • +91 98111 20304"
+    },
+    {
+      "id": "cont_pu",
+      "universityName": "Panjab University, Chandigarh",
+      "state": "Punjab / Chandigarh",
+      "contactPerson": "Dr. Harpreet Gill • +91 98765 30405"
+    },
+    {
+      "id": "cont_ju",
+      "universityName": "Jadavpur University, Kolkata",
+      "state": "West Bengal",
+      "contactPerson": "Prof. Soumya Chatterjee • +91 98300 40506"
+    },
+    {
+      "id": "cont_mu",
+      "universityName": "University of Mumbai",
+      "state": "Maharashtra",
+      "contactPerson": "Dr. Nilesh Kulkarni • +91 98201 50607"
+    },
+    {
+      "id": "cont_sppu",
+      "universityName": "Savitribai Phule Pune University",
+      "state": "Maharashtra",
+      "contactPerson": "Prof. Prachi Deshmukh • +91 98220 60708"
+    },
+    {
+      "id": "cont_madras",
+      "universityName": "University of Madras",
+      "state": "Tamil Nadu",
+      "contactPerson": "Dr. Karthik Subramanian • +91 98401 70809"
+    },
+    {
+      "id": "cont_uoh",
+      "universityName": "University of Hyderabad",
+      "state": "Telangana",
+      "contactPerson": "Dr. Lakshmi Rao • +91 98490 80910"
+    },
+    {
+      "id": "cont_gauhati",
+      "universityName": "Gauhati University",
+      "state": "Assam",
+      "contactPerson": "Dr. Pranab Bora • +91 94350 91011"
+    },
+    {
+      "id": "cont_rajasthan",
+      "universityName": "University of Rajasthan, Jaipur",
+      "state": "Rajasthan",
+      "contactPerson": "Prof. Mahendra Rathore • +91 94140 11213"
+    },
+    {
+      "id": "cont_gndu",
+      "universityName": "Guru Nanak Dev University, Amritsar",
+      "state": "Punjab",
+      "contactPerson": "Dr. Amandeep Kaur • +91 98150 14151"
+    },
+    {
+      "id": "cont_kerala",
+      "universityName": "University of Kerala, Thiruvananthapuram",
+      "state": "Kerala",
+      "contactPerson": "Dr. Nair Menon • +91 94470 16171"
+    }
+  ],
+  "emergencyContacts": [
+    {
+      "id": "ec_medical",
+      "label": "Medical Emergency & Ambulance (Sir Sunderlal Hospital)",
+      "phone": "0542-2369155",
+      "order": 1
+    },
+    {
+      "id": "ec_control",
+      "label": "BHU Proctorial Control Room & Campus Security",
+      "phone": "0542-2368999",
+      "order": 2
+    },
+    {
+      "id": "ec_helpdesk",
+      "label": "Central Youth Fest Helpdesk (Swatantrata Bhawan)",
+      "phone": "+91 94152 00108",
+      "order": 3
+    },
+    {
+      "id": "ec_lost_found",
+      "label": "Lost & Found and Contingent Accommodation Desk",
+      "phone": "+91 94152 00109",
+      "order": 4
+    }
+  ],
+  "highlights": [
+    {
+      "id": "hl_classical_dance",
+      "title": "Classical Dance Grand Showcase",
+      "subtitle": "Day 1 • 02:00 PM at Swatantrata Bhawan",
+      "eventId": "ev_classical_dance",
+      "order": 1
+    },
+    {
+      "id": "hl_folk_fiesta",
+      "title": "National Folk & Tribal Dance Fiesta",
+      "subtitle": "Day 3 • 05:00 PM at Amphitheatre Ground",
+      "eventId": "ev_folk_dance",
+      "order": 2
+    },
+    {
+      "id": "hl_one_act",
+      "title": "Ekanki One-Act Theatre Finals",
+      "subtitle": "Day 2 • 01:30 PM at Shatabdi Krishi Bhawan",
+      "eventId": "ev_one_act_play",
+      "order": 3
+    },
+    {
+      "id": "hl_classical_vocal",
+      "title": "Hindustani & Carnatic Vocal Morning",
+      "subtitle": "Day 1 • 09:30 AM at Pt. Onkar Nath Auditorium",
+      "eventId": "ev_classical_vocal",
+      "order": 4
+    }
+  ]
+}
