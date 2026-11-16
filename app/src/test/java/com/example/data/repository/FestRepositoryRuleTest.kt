@@ -18,10 +18,10 @@ import java.util.UUID
 class FestRepositoryRuleTest : FirestoreEmulatorTestBase() {
 
     @Test
-    fun publicVisitor_canObservePublicEvents_withoutAuth() = runBlocking {
+    fun publicVisitor_canObservePublicEvents_inDebugMode() = runBlocking {
         auth.signOut()
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val repo = FestRepository(firestore, context)
+        val repo = FestRepository(firestore, context, enableDebugFallback = true)
 
         val events = withTimeout(FLOW_TIMEOUT_MS) {
             repo.observeEvents().first()
@@ -30,10 +30,26 @@ class FestRepositoryRuleTest : FirestoreEmulatorTestBase() {
     }
 
     @Test
+    fun releaseEmptyMode_showsEmptyListsWithoutSampleFallback() = runBlocking {
+        auth.signOut()
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val repo = FestRepository(firestore, context, enableDebugFallback = false)
+
+        val events = withTimeout(FLOW_TIMEOUT_MS) {
+            repo.observeEvents().first()
+        }
+        val venues = withTimeout(FLOW_TIMEOUT_MS) {
+            repo.observeVenues().first()
+        }
+        assertTrue("Release empty mode must not return bundled sample events when DB is empty", events.isEmpty())
+        assertTrue("Release empty mode must not return bundled sample venues when DB is empty", venues.isEmpty())
+    }
+
+    @Test
     fun publicVisitor_canObserveEventPerformers_withoutAuth() = runBlocking {
         auth.signOut()
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val repo = FestRepository(firestore, context)
+        val repo = FestRepository(firestore, context, enableDebugFallback = true)
 
         val performers = withTimeout(FLOW_TIMEOUT_MS) {
             repo.observeEventPerformers("ev_classical_vocal").first()

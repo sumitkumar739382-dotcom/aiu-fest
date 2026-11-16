@@ -1,84 +1,96 @@
 # AIU Youth Fest — Banaras Hindu University, Varanasi
 
-Official companion application for the **AIU National Youth Fest (Spandan)** hosted at **Banaras Hindu University (BHU), Varanasi**.
-
-> **Environment Note:** This AI Studio workspace compiles and runs as a **native Android Kotlin + Jetpack Compose** project via Gradle (`app/build.gradle.kts`) so it builds and previews directly on the Android Streaming Emulator. All requested Firebase backend deliverables (`firestore.rules`, TypeScript Cloud Functions in `functions/`, and the `seed/seed_developer.js` CLI script) are included in this repository.
+Official Android application (Kotlin + Jetpack Compose + Firebase) for the **AIU National Youth Fest (Spandan)** hosted at **Banaras Hindu University (BHU), Varanasi**.
 
 ---
 
 ## Architecture & Features
 
-- **Public-First Access (Zero Sign-Up):** Participants, contingents, and visitors open straight to **Home** with offline-first Spandan BHU data (`app/src/main/assets/sample_fest_data.json`) synced with Cloud Firestore.
-- **Namaste BHU Inspired Design:** Maroon (`#7A1F2B`), Saffron (`#E8751A`), and Cream (`#FBF4E6`) Material 3 palette with full Dark Mode, bundled `Playfair Display` + `Plus Jakarta Sans` + `Noto Sans Devanagari` fonts, and **English / Hindi** runtime localization (`values/strings.xml`, `values-hi/strings.xml`).
-- **Bottom Navigation / Tablet Rail:** Adaptive `NavigationBar` and `NavigationRail` across **Home**, **Events**, **Venues**, **Notices** (with unread badge), and **Help**.
-- **Events & 30-Minute Reminders:** Category chips (`Music`, `Dance`, `Theatre`, `Literary`, `Fine Arts`), Day 1–4 filters, search, rules, judging criteria, tap-to-call coordinator, tappable venue link, and **Save to My Schedule** (`AlarmManager` + `POST_NOTIFICATIONS` 30 minutes prior).
-- **Venues & Campus Navigation:** Capacity, live status badges (`Open`, `In Progress`, `Crowded`, `Closed`), facilities, interactive BHU campus map (`Singh Dwar` → `VT` → venue pins), step-by-step directions, and **Open in Maps** (`geo:` intent).
+- **Public-First Access (Zero Sign-Up):** Participants, contingents, and visitors open straight to **Home**. No registration, login, or tracking profile is required for attendees.
+- **Namaste BHU Inspired Design:** Maroon (`#7A1F2B`), Saffron (`#E8751A`), and Cream (`#FBF4E6`) Material 3 palette with Light & Dark themes, bundled `Playfair Display` + `Plus Jakarta Sans` + `Noto Sans Devanagari` fonts, and **English / Hindi** runtime localization (`values/strings.xml`, `values-hi/strings.xml`).
+- **Adaptive Navigation:** Shared `NavigationBar` (phones) / `NavigationRail` (tablets) + Home Quick-Access Grid across **Home**, **Events**, **Venues**, **Notices** (with unread badge), and **Help**.
+- **Events & 30-Minute Reminders:** Category chips (`Music`, `Dance`, `Theatre`, `Literary`, `Fine Arts`), Day filters, search, rules, judging criteria, tap-to-call coordinator, live Program Schedule (`order`, `name`, `university`, `time slot`, `status`), and **Save to My Schedule** (`AlarmManager` + FCM topic `event_{id}`).
+- **Venues & Campus Map:** Capacity, live status badges (`Open`, `In Progress`, `Crowded`, `Closed`), facilities, interactive BHU campus map (`Singh Dwar` + venue pins), step-by-step directions, and **Get Directions on Google Maps** (`geo:` intent).
 - **Emergency & Contingents:** Tap-to-call campus medical, proctorial control room, helpdesk, and lost & found numbers, plus a searchable participating university contingents directory.
-- **Staff Portal & Admin Panel:** Discreet Staff Login in Settings/Help using Google Sign-In (`CredentialManager` / `GetSignInWithGoogleOption`), 5-attempt / 15-minute lockout, 12-hour inactivity auto-logout, role-guarded Admin Panel (`organiser` and `developer`), immutable `auditLog`, and developer maintenance mode.
+- **Settings, About & Support:** My Schedule, Language, Theme, My Contingent, **About** (host university, version, organiser contact), **Privacy Policy**, and **Report a problem** (`mailto:`).
+- **Release Empty Mode:** Debug builds show bundled `sample_fest_data.json` fallback when offline/empty; release builds (`!BuildConfig.DEBUG`) show clean empty states (`"Schedule will be published soon."`) until live Firestore data is published.
+- **Minimum Supported Version Check:** Home checks `appConfig.minSupportedVersionCode` against `BuildConfig.VERSION_CODE` and shows an update banner when out of date.
 
 ---
 
-## Firebase Setup & Configuration
+## Staff Portal, Roles & Authentication
 
-1. **Android Configuration (`app/google-services.json`):**
-   - Provisioned for project `gen-lang-client-0147008618` with database ID `ai-studio-android-aiuyouth-3967d755-2e34-4566-ab7f-1cd97e331e18` in `app/src/main/res/values/firebase_applet_config.xml`.
-   - If exporting to your own Firebase project, replace `app/google-services.json` from Firebase Console (Project Settings → Android App) and register your debug/release SHA-1 and SHA-256 fingerprints.
-2. **iOS Configuration (`GoogleService-Info.plist` for cross-platform deployments):**
-   - If adding an iOS client in the same Firebase project, download `GoogleService-Info.plist` from Firebase Console, enable **Apple Push Notification service (APNs)** by uploading your `.p8` APNs Authentication Key in Firebase Console → Project Settings → Cloud Messaging, and add `UIBackgroundModes` (`remote-notification`) in `Info.plist`.
-3. **Authentication Providers:**
-   - The AI Studio Android app uses **Google Sign-In via Jetpack Credential Manager** (`GetSignInWithGoogleOption`) as provisioned in this environment.
-   - If deploying the included Cloud Functions (`functions/src/index.ts`) for `userid@aiufest.internal` staff accounts on your own Firebase project, enable **Email/Password** sign-in in Firebase Console → Authentication → Sign-in method.
-4. **Firestore Security Rules (`firestore.rules`):**
-   - Public read on `events`, `venues`, `notices`, `contingents`, `emergencyContacts`, `highlights`, and `appConfig`.
-   - Writes restricted to verified active `organiser` / `developer` staff records; `staff` readable only by owner/developers; `auditLog` append-only and readable only by developers.
+Staff sign in discreetly from **Help** or **Settings → Staff Login** using **Firebase Email/Password** and their `@aiuBHU.internal` User ID (typing only the prefix before `@` auto-appends `@aiuBHU.internal`, case-insensitively):
 
----
-
-## Cloud Functions & First Developer Seed Script
-
-1. **Deploy Cloud Functions:**
-   ```bash
-   cd functions
-   npm install
-   npm run build
-   firebase deploy --only functions,firestore:rules
-   ```
-2. **Create First Developer & Seed Sample Data:**
-   Download a Firebase Service Account JSON key (keep it out of Git; `seed/serviceAccountKey.json` is gitignored):
-   ```bash
-   export GOOGLE_APPLICATION_CREDENTIALS=./seed/serviceAccountKey.json
-   export FIRESTORE_DATABASE_ID=ai-studio-android-aiuyouth-3967d755-2e34-4566-ab7f-1cd97e331e18
-   node seed/seed_developer.js dev_bhu_01 "StrongTempPass#2026" "BHU Lead Developer"
-   ```
+- **ID Format Convention:**
+  - **BHU Organising Committee (`bhu`):** `name_position@aiuBHU.internal` (default role: `organiser`)
+  - **AIU & Visiting Officials (`official`):** `name_universityname@aiuBHU.internal` (default role: `official`)
+  - **KCC Development Team (`kcc`):** `name_kcc@aiuBHU.internal` (default role: `developer`)
+- **Authoritative Roles (`staff/{uid}.role` & custom claims — never inferred from ID text):**
+  - `official`: Read everything and **post notices** only (cannot edit/delete notices or other data).
+  - `organiser`: Manage events, performer schedules, venues & live statuses, notices, contingents, highlights, **CSV/XLSX Data Import + Undo**, and private **Participants** view.
+  - `developer`: Full superset + manage staff accounts/roles/disable state, view `auditLog`, toggle `maintenanceMode`, update `minSupportedVersionCode`, edit emergency contacts, and manage safeguards.
+- **Security Safeguards:**
+  - Forced **Set new password** screen on first login (`mustChangePassword == true`, minimum 8 characters).
+  - 5 failed login attempts trigger a 15-minute client lockout; 12 hours of inactivity triggers automatic logout.
+  - Disabled accounts are immediately signed out and blocked.
+  - Developers cannot demote, disable, or delete themselves; both client and `firestore.rules` (`staffMeta/developers`) refuse removing the **last active developer**.
+  - Passwords are never stored in Firestore, never logged, and never resettable from inside the app (`"Ask the dev team to run the reset script"`).
 
 ---
 
-## Environment Variables & Build Secrets
+## Offline Node.js Staff Scripts (`admin/` & `seed/`)
 
-Keep all keys and signing secrets out of source control (use the **Secrets panel in AI Studio** or `.env` locally; `.env` is ignored by `.gitignore`):
+Works completely offline on Firebase's **Spark (free) plan** without Cloud Functions:
 
-- `STORE_PASSWORD` — Android release keystore password
-- `KEY_PASSWORD` — Android release key alias password
-- `KEYSTORE_PATH` — Path to upload `.jks` keystore (defaults to `my-upload-key.jks`)
-- `MAPS_API_KEY` — Optional Google Maps SDK API key if upgrading from `geo:` intents to embedded MapView tiles
-- `GOOGLE_APPLICATION_CREDENTIALS` — Path to Firebase Admin SDK JSON for `seed/seed_developer.js`
+```bash
+cd admin && npm install
+export GOOGLE_APPLICATION_CREDENTIALS=./admin/serviceAccountKey.json
+export FIRESTORE_DATABASE_ID=ai-studio-android-aiuyouth-3967d755-2e34-4566-ab7f-1cd97e331e18
+
+# 1. Seed the first developer + optional sample festival data
+node seed/seed_developer.js sumit_kcc "StrongTempPass#26" "Sumit Kumar (KCC)"
+
+# 2. Batch create staff from CSV (outputs 0600 temp credentials file to distribute & delete)
+node admin/create_staff.js admin/staff_sample.csv
+
+# 3. Reset a staff user's password to a new temporary password
+node admin/reset_password.js ananya_stagecoordinator
+
+# 4. Disable or re-enable a staff account (refuses disabling last active developer)
+node admin/disable_staff.js ananya_stagecoordinator
+node admin/disable_staff.js ananya_stagecoordinator --enable
+```
 
 ---
 
-## Running Tests & Release Builds
+## FCM Push Topics (`AiuFirebaseMessagingService`)
 
-- **Firestore Rules JS Tests (against local emulator):**
+- `all` — General festival announcements (subscribed automatically on app start)
+- `alerts` — Urgent alerts & emergency updates (subscribed automatically on app start)
+- `contingent_{id}` — Targeted notices for users who set **My Contingent**
+- `event_{id}` — Targeted updates for users who saved an event to **My Schedule**
+
+---
+
+## Version Bump Convention
+
+Before cutting a release build in `app/build.gradle.kts`:
+1. Increment `versionCode` monotonically by `+1` for every internal/Play Store build (`1 -> 2 -> 3 ...`).
+2. Update `versionName` using `MAJOR.MINOR.PATCH` (e.g., `1.0.0 -> 1.1.0`).
+3. To require attendees to update from an older build, set `appConfig/maintenance.minSupportedVersionCode` in **Admin → Dev & Staff** to the new `versionCode`.
+
+---
+
+## Running Tests & Builds
+
+- **Admin Utility Tests:** `node --test admin/staff_utils.test.js`
+- **Firestore Security Rules Tests (with emulator):**
   ```bash
-  FIRESTORE_EMULATOR_HOST="127.0.0.1:8085" node --test firestore.test.js
+  FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 node --test firestore.test.js
   ```
 - **Android Unit & Robolectric Tests:**
   ```bash
   gradle :app:testDebugUnitTest
   ```
-- **Google Play Release App Bundle (`.aab`):**
-  ```bash
-  gradle :app:bundleRelease
-  ```
-  Output artifact: `app/build/outputs/bundle/release/app-release.aab`.
-- **App Store (iOS, when paired with an Xcode/Flutter target):**
-  Configure `GoogleService-Info.plist`, APNs `.p8` key, and Maps SDK key in Xcode signing & capabilities, then archive via `xcodebuild` / `flutter build ipa --release`.
+- **Signed Release Build:** See [`DEPLOYMENT.md`](DEPLOYMENT.md) for Firebase setup, GitHub Secrets, and Play Store release instructions.

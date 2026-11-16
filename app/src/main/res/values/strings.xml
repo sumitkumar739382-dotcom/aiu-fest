@@ -76,14 +76,29 @@
     <string name="contingent_setting">My Contingent</string>
     <string name="not_selected">Not selected</string>
 
-    <string name="staff_login_link">Staff Login (Organisers &amp; Dev Team)</string>
+    <string name="staff_login_link">Staff Login (Organisers, Officials &amp; Dev Team)</string>
     <string name="staff_login_title">Festival Staff Portal</string>
-    <string name="staff_login_desc">Participants and visitors do not need an account. Staff members sign in with an authorised Google account registered by the development team.</string>
+    <string name="staff_login_desc">Participants and visitors do not need an account. Authorised staff sign in with their @aiuBHU.internal User ID and password.</string>
     <string name="forgot_password_help">Need access or password reset? Contact the development team.</string>
+    <string name="staff_userid_label">Staff User ID</string>
+    <string name="staff_userid_hint">e.g. ananya_stagecoordinator</string>
+    <string name="staff_password_label">Password</string>
+    <string name="staff_login_button">Sign In</string>
+    <string name="set_new_password_title">Set new password</string>
+    <string name="set_new_password_desc">Your account requires setting a new password (at least 8 characters) before accessing staff tools.</string>
+    <string name="new_password_label">New Password</string>
+    <string name="confirm_password_label">Confirm New Password</string>
+    <string name="save_password_button">Save New Password</string>
+    <string name="ask_dev_reset_hint">Ask the dev team to run the reset script</string>
     <string name="logout_button">Log Out</string>
     <string name="maintenance_active_banner">Maintenance Mode Active: Some live updates may be paused.</string>
+    <string name="update_required_title">App Update Required</string>
+    <string name="update_required_desc">A newer version of AIU Youth Fest is available. Please update from the Play Store or official release link for the latest schedules and alerts.</string>
 
     <string name="empty_results">No matching records found.</string>
+    <string name="schedule_publish_soon">Schedule will be published soon.</string>
+    <string name="venues_publish_soon">Venue directory will be published soon.</string>
+    <string name="notices_publish_soon">No official notices published yet.</string>
     <string name="retry_button">Retry</string>
     <string name="back_cd">Navigate back</string>
 
@@ -92,7 +107,7 @@
     <string name="venue_and_map_heading">Venue and map</string>
     <string name="how_to_reach_heading">How to reach</string>
     <string name="get_directions_google_maps">Get Directions on Google Maps</string>
-    <string name="performers_empty_placeholder">Line-up and performance slots will be announced shortly by the stage desk.</string>
+    <string name="performers_empty_placeholder">Schedule will be published soon by the stage desk.</string>
     <string name="venue_missing_placeholder">Venue details are being updated. Check with the central helpdesk near Singh Dwar.</string>
     <string name="event_description_placeholder">Flagship AIU National Youth Fest competition hosted at Banaras Hindu University.</string>
     <string name="status_upcoming">Upcoming</string>
@@ -105,4 +120,12 @@
     <string name="go_back">Go back</string>
     <string name="maps_open_failed">Could not open Google Maps or browser on this device.</string>
     <string name="phone_open_failed">Could not open phone dialer on this device.</string>
+    <string name="email_open_failed">No email app found on this device. Contact support@aiubhu-fest.org</string>
+
+    <string name="about_title">About</string>
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="report_problem_title">Report a problem</string>
+    <string name="about_body">AIU National Youth Fest (Spandan)\nHost University: Banaras Hindu University, Varanasi\nOrganiser Contact: Central Organising Committee (+91 94152 00108)\nVersion: %1$s (%2$d)</string>
+    <string name="privacy_policy_body">Public Visitors &amp; Participants:\nNo login, account, or personal tracking data is collected. Your saved schedule, language, and theme preferences stay locally on your device.\n\nStaff &amp; Registrations:\nAuthorised staff sign in via User ID and password. Registration records imported by organisers are stored privately in Firebase Firestore and never shared publicly.</string>
+    <string name="import_data_tab">Import Data</string>
 </resources>

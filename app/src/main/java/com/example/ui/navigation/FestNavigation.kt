@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import android.content.res.AssetManager
 import android.content.res.Configuration
 import android.content.res.Resources
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.Box
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -70,6 +72,7 @@ import com.example.ui.screens.EventDetailScreen
 import com.example.ui.screens.EventsScreen
 import com.example.ui.screens.HelpScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.NoticeDetailScreen
 import com.example.ui.screens.NoticesScreen
 import com.example.ui.screens.SettingsAndScheduleScreen
 import com.example.ui.screens.StaffAuthScreen
@@ -87,6 +90,7 @@ object FestRoutes {
     const val VENUES = "venues"
     const val VENUE_DETAIL = "venue_detail/{venueId}"
     const val NOTICES = "notices"
+    const val NOTICE_DETAIL = "notice_detail/{noticeId}"
     const val HELP = "help"
     const val SETTINGS = "settings"
     const val STAFF_LOGIN = "staff_login"
@@ -94,6 +98,7 @@ object FestRoutes {
 
     fun eventDetail(eventId: String) = "event_detail/$eventId"
     fun venueDetail(venueId: String) = "venue_detail/$venueId"
+    fun noticeDetail(noticeId: String) = "notice_detail/$noticeId"
 }
 
 private data class BottomTab(
@@ -111,6 +116,25 @@ private val MAIN_TABS = listOf(
     BottomTab(FestRoutes.HELP, R.string.nav_help, Icons.AutoMirrored.Rounded.Help, Icons.AutoMirrored.Outlined.HelpOutline)
 )
 
+private val SECONDARY_MAIN_TABS = setOf(
+    FestRoutes.EVENTS,
+    FestRoutes.VENUES,
+    FestRoutes.NOTICES,
+    FestRoutes.HELP
+)
+
+fun navigateToTopLevelTab(navController: NavHostController, route: String) {
+    val currentRoute = navController.currentBackStackEntry?.destination?.route
+    if (currentRoute == route) return
+    navController.navigate(route) {
+        popUpTo(navController.graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AiuYouthFestApp(viewModel: FestViewModel) {
@@ -126,11 +150,13 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
     val staffSession by viewModel.staffSession.collectAsStateWithLifecycle()
     val staffList by viewModel.staffList.collectAsStateWithLifecycle()
     val auditLogs by viewModel.auditLogs.collectAsStateWithLifecycle()
+    val participantsList by viewModel.participantsList.collectAsStateWithLifecycle()
+    val importBatches by viewModel.importBatches.collectAsStateWithLifecycle()
+    val importUiState by viewModel.importUiState.collectAsStateWithLifecycle()
 
     val baseContext = LocalContext.current
     val existingRegistryOwner = LocalActivityResultRegistryOwner.current
 
-    // Preserve Activity ContextWrapper chain so ActivityResultRegistryOwner & CredentialManager always resolve safely
     val localizedContext = remember(baseContext, prefs.languageCode) {
         val locale = Locale.forLanguageTag(prefs.languageCode)
         val config = Configuration(baseContext.resources.configuration).apply {
@@ -167,6 +193,11 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                 }
             }
 
+            // System Back from any secondary top-level tab always returns to Home first
+            BackHandler(enabled = currentRoute in SECONDARY_MAIN_TABS) {
+                navigateToTopLevelTab(navController, FestRoutes.HOME)
+            }
+
             val isMainTab = MAIN_TABS.any { it.route == currentRoute }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -179,13 +210,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                 val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                                 NavigationRailItem(
                                     selected = selected,
-                                    onClick = {
-                                        navController.navigate(tab.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
+                                    onClick = { navigateToTopLevelTab(navController, tab.route) },
                                     icon = {
                                         TabIconWithBadge(
                                             tab = tab,
@@ -254,13 +279,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                                         NavigationBarItem(
                                             selected = selected,
-                                            onClick = {
-                                                navController.navigate(tab.route) {
-                                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            },
+                                            onClick = { navigateToTopLevelTab(navController, tab.route) },
                                             icon = {
                                                 TabIconWithBadge(
                                                     tab = tab,
@@ -299,10 +318,10 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         unreadNoticesCount = unreadNoticesCount,
                                         myContingent = myContingent,
                                         staffSession = staffSession,
-                                        onNavigateToEvents = { navController.navigate(FestRoutes.EVENTS) },
-                                        onNavigateToVenues = { navController.navigate(FestRoutes.VENUES) },
-                                        onNavigateToNotices = { navController.navigate(FestRoutes.NOTICES) },
-                                        onNavigateToHelp = { navController.navigate(FestRoutes.HELP) },
+                                        onNavigateToEvents = { navigateToTopLevelTab(navController, FestRoutes.EVENTS) },
+                                        onNavigateToVenues = { navigateToTopLevelTab(navController, FestRoutes.VENUES) },
+                                        onNavigateToNotices = { navigateToTopLevelTab(navController, FestRoutes.NOTICES) },
+                                        onNavigateToHelp = { navigateToTopLevelTab(navController, FestRoutes.HELP) },
                                         onNavigateToSettings = { navController.navigate(FestRoutes.SETTINGS) },
                                         onNavigateToAdmin = { navController.navigate(FestRoutes.ADMIN) },
                                         onOpenEvent = { eventId -> navController.navigate(FestRoutes.eventDetail(eventId)) }
@@ -378,6 +397,20 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         readNoticeIds = prefs.readNoticeIds,
                                         onMarkRead = viewModel::markNoticeRead,
                                         onMarkAllRead = viewModel::markAllNoticesRead,
+                                        onOpenNotice = { noticeId -> navController.navigate(FestRoutes.noticeDetail(noticeId)) }
+                                    )
+                                }
+
+                                composable(
+                                    route = FestRoutes.NOTICE_DETAIL,
+                                    arguments = listOf(navArgument("noticeId") { type = NavType.StringType })
+                                ) { backStackEntry ->
+                                    val noticeId = backStackEntry.arguments?.getString("noticeId").orEmpty()
+                                    val notice = (noticesState as? UiState.Success)?.data?.find { it.id == noticeId }
+                                    NoticeDetailScreen(
+                                        noticesState = noticesState,
+                                        notice = notice,
+                                        onBack = { navController.popBackStack() },
                                         onOpenEvent = { evId -> navController.navigate(FestRoutes.eventDetail(evId)) }
                                     )
                                 }
@@ -412,7 +445,8 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onContingentChange = viewModel::setMyContingent,
                                         onOpenStaffLogin = { navController.navigate(FestRoutes.STAFF_LOGIN) },
                                         onOpenAdmin = { navController.navigate(FestRoutes.ADMIN) },
-                                        onStaffSignedOut = viewModel::onStaffSignedOut
+                                        onStaffSignedOut = viewModel::onStaffSignedOut,
+                                        onShowMessage = viewModel::showMessage
                                     )
                                 }
 
@@ -426,6 +460,9 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                                 popUpTo(FestRoutes.STAFF_LOGIN) { inclusive = true }
                                             }
                                         },
+                                        onSignInWithUserId = viewModel::signInWithUserId,
+                                        onCompletePasswordChange = viewModel::completePasswordChange,
+                                        onSignOut = viewModel::onStaffSignedOut,
                                         onClearDenied = viewModel::clearDeniedState
                                     )
                                 }
@@ -437,11 +474,19 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         venuesState = venuesState,
                                         noticesState = noticesState,
                                         contingentsState = contingentsState,
+                                        participantsList = participantsList,
+                                        importBatches = importBatches,
+                                        importUiState = importUiState,
                                         staffList = staffList,
                                         auditLogs = auditLogs,
                                         appConfig = appConfig,
                                         observePerformers = viewModel::observePerformers,
                                         onBack = { navController.popBackStack() },
+                                        onOpenPasswordChange = {
+                                            navController.navigate(FestRoutes.STAFF_LOGIN) {
+                                                popUpTo(FestRoutes.ADMIN) { inclusive = true }
+                                            }
+                                        },
                                         onSaveEvent = viewModel::saveEvent,
                                         onDeleteEvent = viewModel::deleteEvent,
                                         onSavePerformer = viewModel::savePerformer,
@@ -453,9 +498,15 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onDeleteNotice = viewModel::deleteNotice,
                                         onSaveContingent = viewModel::saveContingent,
                                         onDeleteContingent = viewModel::deleteContingent,
+                                        onSelectImportMode = viewModel::setImportMode,
+                                        onLoadImportFile = { uri -> viewModel.loadImportFile(baseContext, uri) },
+                                        onUpdateRegistrationColumn = viewModel::updateRegistrationColumn,
+                                        onUpdateScheduleColumn = viewModel::updateScheduleColumn,
+                                        onCommitImport = viewModel::commitCurrentImport,
+                                        onUndoLastImport = viewModel::undoLastImport,
                                         onSaveStaffMember = viewModel::saveStaffMember,
                                         onDeleteStaffMember = viewModel::deleteStaffMember,
-                                        onToggleMaintenance = viewModel::toggleMaintenanceMode,
+                                        onUpdateAppConfig = viewModel::updateAppConfig,
                                         onSeedCloud = viewModel::seedSampleDataToCloud
                                     )
                                 }

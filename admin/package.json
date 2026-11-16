@@ -1,0 +1,12 @@
+{
+  "name": "aiu-youth-fest-admin-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline Firebase Admin SDK scripts for provisioning and managing AIU Youth Fest @aiuBHU.internal staff accounts (works on Spark free tier).",
+  "scripts": {
+    "test": "node --test staff_utils.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

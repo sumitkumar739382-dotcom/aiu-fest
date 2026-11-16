@@ -7,6 +7,7 @@ import com.google.firebase.firestore.ServerTimestamp
 
 enum class StaffRole(val wireValue: String) {
     PUBLIC("public"),
+    OFFICIAL("official"),
     ORGANISER("organiser"),
     DEVELOPER("developer");
 
@@ -14,6 +15,7 @@ enum class StaffRole(val wireValue: String) {
         fun fromWire(value: String?): StaffRole = when (value?.lowercase()) {
             "developer" -> DEVELOPER
             "organiser" -> ORGANISER
+            "official" -> OFFICIAL
             else -> PUBLIC
         }
     }
@@ -21,15 +23,31 @@ enum class StaffRole(val wireValue: String) {
 
 object RoleGuard {
     fun canAccessAdmin(role: StaffRole, disabled: Boolean): Boolean {
+        return !disabled && (role == StaffRole.OFFICIAL || role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+    }
+
+    fun canPostNotices(role: StaffRole, disabled: Boolean): Boolean {
+        return canAccessAdmin(role, disabled)
+    }
+
+    fun canManageNotices(role: StaffRole, disabled: Boolean): Boolean {
         return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
     }
 
     fun canManageFestivalContent(role: StaffRole, disabled: Boolean): Boolean {
-        return canAccessAdmin(role, disabled)
+        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+    }
+
+    fun canRunImports(role: StaffRole, disabled: Boolean): Boolean {
+        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+    }
+
+    fun canManageParticipants(role: StaffRole, disabled: Boolean): Boolean {
+        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
     }
 
     fun canSendPushNotifications(role: StaffRole, disabled: Boolean): Boolean {
-        return canAccessAdmin(role, disabled)
+        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
     }
 
     fun canManageStaffAccounts(role: StaffRole, disabled: Boolean): Boolean {
@@ -50,31 +68,89 @@ object RoleGuard {
 }
 
 object UserIdMapper {
-    const val INTERNAL_DOMAIN = "aiufest.internal"
-    private val validUserIdRegex = Regex("^[a-zA-Z0-9._-]{2,64}$")
+    const val INTERNAL_DOMAIN = "aiuBHU.internal"
+    private val validLocalRegex = Regex("^[a-z0-9._-]{2,64}$")
 
-    fun normalizeUserId(userId: String): String = userId.trim().lowercase()
+    fun normalizePart(raw: String): String =
+        raw.trim().lowercase().replace(Regex("[^a-z0-9.]"), "")
 
-    fun isValidUserId(userId: String): Boolean {
-        val trimmed = userId.trim()
-        return !trimmed.contains("@") && validUserIdRegex.matches(trimmed)
-    }
-
-    fun toSyntheticEmail(userId: String): String {
-        val normalized = normalizeUserId(userId)
-        require(isValidUserId(normalized)) {
-            "Invalid Staff User ID: must be 2-64 alphanumeric, dot, underscore, or hyphen characters without '@'."
+    fun generateLocalUserId(name: String, positionOrUniversity: String, group: String): String {
+        val namePart = normalizePart(name)
+        val suffixPart = when (group.trim().lowercase()) {
+            "kcc" -> "kcc"
+            "bhu", "official" -> normalizePart(positionOrUniversity)
+            else -> throw IllegalArgumentException("Invalid staff group '$group'. Must be bhu, official, or kcc.")
         }
-        return "$normalized@$INTERNAL_DOMAIN"
+        val combined = listOf(namePart, suffixPart).filter { it.isNotBlank() }.joinToString("_")
+        require(validLocalRegex.matches(combined)) {
+            "Generated Staff User ID '$combined' is invalid."
+        }
+        return combined
     }
+
+    fun generateStaffEmail(name: String, positionOrUniversity: String, group: String): String =
+        "${generateLocalUserId(name, positionOrUniversity, group)}@$INTERNAL_DOMAIN"
+
+    fun groupToDefaultRole(group: String): StaffRole = when (group.trim().lowercase()) {
+        "kcc" -> StaffRole.DEVELOPER
+        "bhu" -> StaffRole.ORGANISER
+        "official" -> StaffRole.OFFICIAL
+        else -> throw IllegalArgumentException("Unknown group '$group'")
+    }
+
+    fun normalizeUserId(input: String): String {
+        val trimmed = input.trim()
+        val local = if (trimmed.contains("@")) {
+            val atIdx = trimmed.indexOf("@")
+            val domain = trimmed.substring(atIdx + 1)
+            if (domain.equals(INTERNAL_DOMAIN, ignoreCase = true)) {
+                trimmed.substring(0, atIdx)
+            } else {
+                trimmed
+            }
+        } else {
+            trimmed
+        }
+        return local.lowercase()
+    }
+
+    fun isValidUserId(input: String): Boolean {
+        val trimmed = input.trim()
+        if (trimmed.contains("@")) {
+            val atIdx = trimmed.indexOf("@")
+            val local = trimmed.substring(0, atIdx).lowercase()
+            val domain = trimmed.substring(atIdx + 1)
+            return domain.equals(INTERNAL_DOMAIN, ignoreCase = true) && validLocalRegex.matches(local)
+        }
+        return validLocalRegex.matches(trimmed.lowercase())
+    }
+
+    fun toAuthEmail(input: String): String {
+        val trimmed = input.trim()
+        require(trimmed.isNotEmpty()) { "Please enter your Staff User ID." }
+        val local = if (trimmed.contains("@")) {
+            val atIdx = trimmed.indexOf("@")
+            val beforeAt = trimmed.substring(0, atIdx)
+            val domain = trimmed.substring(atIdx + 1)
+            require(domain.equals(INTERNAL_DOMAIN, ignoreCase = true)) {
+                "Invalid domain. Enter your User ID or @$INTERNAL_DOMAIN address."
+            }
+            beforeAt.lowercase()
+        } else {
+            trimmed.lowercase()
+        }
+        require(validLocalRegex.matches(local)) {
+            "Invalid Staff User ID: must be 2-64 characters (a-z, 0-9, '.', '_', or '-')."
+        }
+        return "$local@$INTERNAL_DOMAIN"
+    }
+
+    // Backwards-compatible helper name for callers/tests
+    fun toSyntheticEmail(userId: String): String = toAuthEmail(userId)
 
     fun fromSyntheticEmail(email: String): String {
-        val suffix = "@$INTERNAL_DOMAIN"
-        return if (email.lowercase().endsWith(suffix)) {
-            email.substring(0, email.length - suffix.length)
-        } else {
-            email.substringBefore("@")
-        }
+        val atIdx = email.indexOf("@")
+        return if (atIdx > 0) email.substring(0, atIdx).lowercase() else email.trim().lowercase()
     }
 }
 
@@ -88,6 +164,7 @@ data class StaffMember(
     val disabled: Boolean = false,
     val mustChangePassword: Boolean = false,
     val createdBy: String = "",
+    val lastLoginAt: Timestamp? = null,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
@@ -205,6 +282,36 @@ data class AppConfig(
     @DocumentId val id: String = "",
     val maintenanceMode: Boolean = false,
     val bannerMessage: String = "",
+    val minSupportedVersionCode: Int = 1,
     val updatedBy: String = "",
     @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+@IgnoreExtraProperties
+data class ParticipantRecord(
+    @DocumentId val id: String = "",
+    val name: String = "",
+    val university: String = "",
+    val event: String = "",
+    val category: String = "",
+    val phone: String = "",
+    val email: String = "",
+    val teamSize: Int = 1,
+    val importId: String = "",
+    val createdBy: String = "",
+    @ServerTimestamp val createdAt: Timestamp? = null
+)
+
+@IgnoreExtraProperties
+data class ImportBatchRecord(
+    @DocumentId val id: String = "",
+    val importType: String = "registrations", // "registrations" | "schedule"
+    val fileName: String = "",
+    val createdCount: Int = 0,
+    val createdParticipantIds: List<String> = emptyList(),
+    val createdContingentIds: List<String> = emptyList(),
+    val createdEventIds: List<String> = emptyList(),
+    val createdPerformerPaths: List<String> = emptyList(),
+    val createdBy: String = "",
+    @ServerTimestamp val createdAt: Timestamp? = null
 )

@@ -10,27 +10,26 @@ if (DATABASE_ID && DATABASE_ID !== "(default)") {
   db.settings({ databaseId: DATABASE_ID });
 }
 
-const INTERNAL_DOMAIN = "aiufest.internal";
+const INTERNAL_DOMAIN = "aiuBHU.internal";
+type StaffRole = "official" | "organiser" | "developer";
 
 function toSyntheticEmail(userId: string): string {
-  const normalized = userId.trim().toLowerCase();
-  if (!/^[a-z0-9._-]{2,64}$/.test(normalized)) {
+  const trimmed = userId.trim();
+  const local = trimmed.includes("@") ? trimmed.split("@")[0].toLowerCase() : trimmed.toLowerCase();
+  if (!/^[a-z0-9._-]{2,64}$/.test(local)) {
     throw new HttpsError("invalid-argument", "Invalid Staff User ID format.");
   }
-  return `${normalized}@${INTERNAL_DOMAIN}`;
+  return `${local}@${INTERNAL_DOMAIN}`;
 }
 
 async function assertCallerIsDeveloper(auth: { uid: string; token: Record<string, unknown> } | undefined): Promise<string> {
   if (!auth) {
     throw new HttpsError("unauthenticated", "Staff authentication is required.");
   }
-  if (auth.token.role === "developer") {
-    return auth.uid;
-  }
   const staffSnap = await db.collection("staff").doc(auth.uid).get();
   const data = staffSnap.data();
   if (!staffSnap.exists || data?.disabled === true || data?.role !== "developer") {
-    throw new HttpsError("permission-denied", "Developer privileges required.");
+    throw new HttpsError("permission-denied", "Active Developer privileges required.");
   }
   return auth.uid;
 }
@@ -39,15 +38,27 @@ async function assertCallerIsOrganiserOrDeveloper(auth: { uid: string; token: Re
   if (!auth) {
     throw new HttpsError("unauthenticated", "Staff authentication is required.");
   }
-  if (auth.token.role === "developer" || auth.token.role === "organiser") {
-    return auth.uid;
-  }
   const staffSnap = await db.collection("staff").doc(auth.uid).get();
   const data = staffSnap.data();
   if (!staffSnap.exists || data?.disabled === true || !["organiser", "developer"].includes(data?.role)) {
     throw new HttpsError("permission-denied", "Organiser or Developer privileges required.");
   }
   return auth.uid;
+}
+
+async function syncActiveDeveloperMeta(): Promise<string[]> {
+  const devsSnap = await db.collection("staff")
+    .where("role", "==", "developer")
+    .where("disabled", "==", false)
+    .get();
+  const activeUids = devsSnap.docs.map((d) => d.id);
+  if (activeUids.length > 0) {
+    await db.collection("staffMeta").doc("developers").set({
+      activeUids,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+  }
+  return activeUids;
 }
 
 async function writeAuditLog(actorUid: string, action: string, targetPath: string, details?: string) {
@@ -66,29 +77,30 @@ export const createStaffAccount = onCall(async (request) => {
     userId: string;
     tempPassword: string;
     displayName: string;
-    role: "organiser" | "developer";
+    role: StaffRole;
   };
 
   if (!tempPassword || tempPassword.length < 8) {
     throw new HttpsError("invalid-argument", "Temporary password must be at least 8 characters.");
   }
-  if (role !== "organiser" && role !== "developer") {
-    throw new HttpsError("invalid-argument", "Role must be 'organiser' or 'developer'.");
+  if (!["official", "organiser", "developer"].includes(role)) {
+    throw new HttpsError("invalid-argument", "Role must be 'official', 'organiser', or 'developer'.");
   }
 
   const email = toSyntheticEmail(userId);
+  const localId = email.split("@")[0];
   const userRecord = await admin.auth().createUser({
     email,
     password: tempPassword,
-    displayName: displayName || userId,
+    displayName: displayName || localId,
     disabled: false,
   });
 
   await admin.auth().setCustomUserClaims(userRecord.uid, { role });
 
   await db.collection("staff").doc(userRecord.uid).set({
-    userId: userId.trim().toLowerCase(),
-    displayName: (displayName || userId).trim(),
+    userId: localId,
+    displayName: (displayName || localId).trim(),
     email,
     role,
     disabled: false,
@@ -98,16 +110,35 @@ export const createStaffAccount = onCall(async (request) => {
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
 
-  await writeAuditLog(actorUid, "CREATE_STAFF_ACCOUNT", `staff/${userRecord.uid}`, `${userId} (${role})`);
-  return { uid: userRecord.uid, userId: userId.trim().toLowerCase(), role };
+  if (role === "developer") {
+    await syncActiveDeveloperMeta();
+  }
+
+  await writeAuditLog(actorUid, "CREATE_STAFF_ACCOUNT", `staff/${userRecord.uid}`, `${localId} (${role})`);
+  return { uid: userRecord.uid, userId: localId, role };
 });
 
 export const updateStaffRole = onCall(async (request) => {
   const actorUid = await assertCallerIsDeveloper(request.auth);
-  const { targetUid, role } = request.data as { targetUid: string; role: "organiser" | "developer" };
+  const { targetUid, role } = request.data as { targetUid: string; role: StaffRole };
 
-  if (role !== "organiser" && role !== "developer") {
+  if (!["official", "organiser", "developer"].includes(role)) {
     throw new HttpsError("invalid-argument", "Invalid role.");
+  }
+  if (targetUid === actorUid && role !== "developer") {
+    throw new HttpsError("failed-precondition", "Cannot demote your own developer account.");
+  }
+
+  const targetSnap = await db.collection("staff").doc(targetUid).get();
+  if (!targetSnap.exists) {
+    throw new HttpsError("not-found", "Staff document not found.");
+  }
+  const targetData = targetSnap.data();
+  if (targetData?.role === "developer" && targetData?.disabled === false && role !== "developer") {
+    const activeDevs = await db.collection("staff").where("role", "==", "developer").where("disabled", "==", false).get();
+    if (activeDevs.size <= 1) {
+      throw new HttpsError("failed-precondition", "Cannot demote the last active developer.");
+    }
   }
 
   await admin.auth().setCustomUserClaims(targetUid, { role });
@@ -115,6 +146,7 @@ export const updateStaffRole = onCall(async (request) => {
     role,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
+  await syncActiveDeveloperMeta();
 
   await writeAuditLog(actorUid, "UPDATE_STAFF_ROLE", `staff/${targetUid}`, `role=${role}`);
   return { success: true };
@@ -124,11 +156,27 @@ export const setStaffDisabled = onCall(async (request) => {
   const actorUid = await assertCallerIsDeveloper(request.auth);
   const { targetUid, disabled } = request.data as { targetUid: string; disabled: boolean };
 
+  if (targetUid === actorUid && disabled) {
+    throw new HttpsError("failed-precondition", "Cannot disable your own active developer account.");
+  }
+  const targetSnap = await db.collection("staff").doc(targetUid).get();
+  if (!targetSnap.exists) {
+    throw new HttpsError("not-found", "Staff document not found.");
+  }
+  const targetData = targetSnap.data();
+  if (disabled && targetData?.role === "developer" && targetData?.disabled === false) {
+    const activeDevs = await db.collection("staff").where("role", "==", "developer").where("disabled", "==", false).get();
+    if (activeDevs.size <= 1) {
+      throw new HttpsError("failed-precondition", "Cannot disable the last active developer.");
+    }
+  }
+
   await admin.auth().updateUser(targetUid, { disabled });
   await db.collection("staff").doc(targetUid).update({
     disabled,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
+  await syncActiveDeveloperMeta();
 
   await writeAuditLog(actorUid, "SET_STAFF_DISABLED", `staff/${targetUid}`, `disabled=${disabled}`);
   return { success: true };
@@ -160,8 +208,18 @@ export const deleteStaffAccount = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "Cannot delete your own active developer account.");
   }
 
+  const targetSnap = await db.collection("staff").doc(targetUid).get();
+  const targetData = targetSnap.data();
+  if (targetData?.role === "developer" && targetData?.disabled === false) {
+    const activeDevs = await db.collection("staff").where("role", "==", "developer").where("disabled", "==", false).get();
+    if (activeDevs.size <= 1) {
+      throw new HttpsError("failed-precondition", "Cannot delete the last active developer.");
+    }
+  }
+
   await admin.auth().deleteUser(targetUid);
   await db.collection("staff").doc(targetUid).delete();
+  await syncActiveDeveloperMeta();
   await writeAuditLog(actorUid, "DELETE_STAFF_ACCOUNT", `staff/${targetUid}`);
   return { success: true };
 });

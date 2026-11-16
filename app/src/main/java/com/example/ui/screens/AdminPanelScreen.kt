@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,14 +17,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.LockReset
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,8 +37,10 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -49,22 +55,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.BuildConfig
 import com.example.R
+import com.example.data.importexport.RegistrationField
+import com.example.data.importexport.ScheduleField
 import com.example.data.model.AppConfig
 import com.example.data.model.AuditLogEntry
 import com.example.data.model.Contingent
 import com.example.data.model.FestEvent
+import com.example.data.model.ImportBatchRecord
 import com.example.data.model.Notice
+import com.example.data.model.ParticipantRecord
 import com.example.data.model.Performer
 import com.example.data.model.RoleGuard
 import com.example.data.model.StaffMember
 import com.example.data.model.Venue
 import com.example.ui.components.LiveStatusBadge
+import com.example.ui.viewmodel.ImportMode
+import com.example.ui.viewmodel.ImportUiState
 import com.example.ui.viewmodel.StaffSessionState
 import com.example.ui.viewmodel.UiState
 import kotlinx.coroutines.flow.Flow
+import java.text.SimpleDateFormat
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,11 +90,15 @@ fun AdminPanelScreen(
     venuesState: UiState<List<Venue>>,
     noticesState: UiState<List<Notice>>,
     contingentsState: UiState<List<Contingent>>,
+    participantsList: List<ParticipantRecord>,
+    importBatches: List<ImportBatchRecord>,
+    importUiState: ImportUiState,
     staffList: List<StaffMember>,
     auditLogs: List<AuditLogEntry>,
     appConfig: AppConfig,
     observePerformers: (String) -> Flow<List<Performer>>,
     onBack: () -> Unit,
+    onOpenPasswordChange: () -> Unit,
     onSaveEvent: (FestEvent) -> Unit,
     onDeleteEvent: (String) -> Unit,
     onSavePerformer: (String, Performer) -> Unit,
@@ -91,9 +110,15 @@ fun AdminPanelScreen(
     onDeleteNotice: (String) -> Unit,
     onSaveContingent: (Contingent) -> Unit,
     onDeleteContingent: (String) -> Unit,
+    onSelectImportMode: (ImportMode) -> Unit,
+    onLoadImportFile: (Uri) -> Unit,
+    onUpdateRegistrationColumn: (RegistrationField, Int?) -> Unit,
+    onUpdateScheduleColumn: (ScheduleField, Int?) -> Unit,
+    onCommitImport: () -> Unit,
+    onUndoLastImport: () -> Unit,
     onSaveStaffMember: (StaffMember) -> Unit,
     onDeleteStaffMember: (String) -> Unit,
-    onToggleMaintenance: (Boolean, String) -> Unit,
+    onUpdateAppConfig: (Boolean, String, Int) -> Unit,
     onSeedCloud: () -> Unit
 ) {
     val authSession = staffSession as? StaffSessionState.Authenticated
@@ -122,19 +147,63 @@ fun AdminPanelScreen(
         return
     }
 
+    if (authSession.requiresPasswordChange) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.set_new_password_title)) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        }
+                    }
+                )
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(Icons.Rounded.LockReset, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(stringResource(R.string.set_new_password_desc), style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(onClick = onOpenPasswordChange, modifier = Modifier.testTag("admin_goto_set_password")) {
+                    Text(stringResource(R.string.set_new_password_title))
+                }
+            }
+        }
+        return
+    }
+
+    val canManageContent = RoleGuard.canManageFestivalContent(authSession.role, authSession.staff.disabled)
+    val canDeleteNotices = RoleGuard.canManageNotices(authSession.role, authSession.staff.disabled)
     val isDeveloper = RoleGuard.canManageStaffAccounts(authSession.role, authSession.staff.disabled)
+
     val tabs = buildList {
-        add("Events")
-        add("Venues")
+        if (canManageContent) {
+            add("Events")
+            add("Venues")
+        }
         add("Notices")
-        add("Contingents")
+        if (canManageContent) {
+            add("Contingents")
+            add("Import Data")
+            add("Participants")
+        }
         if (isDeveloper) {
             add("Dev & Staff")
             add("Audit Log")
         }
     }
 
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by remember(tabs) { mutableIntStateOf(0) }
+    val activeTab = tabs.getOrNull(selectedTab.coerceIn(0, (tabs.size - 1).coerceAtLeast(0)))
+
     var editingEvent by remember { mutableStateOf<FestEvent?>(null) }
     var managingScheduleEvent by remember { mutableStateOf<FestEvent?>(null) }
     var showAddEvent by remember { mutableStateOf(false) }
@@ -150,6 +219,11 @@ fun AdminPanelScreen(
     val notices = (noticesState as? UiState.Success)?.data.orEmpty()
     val contingents = (contingentsState as? UiState.Success)?.data.orEmpty()
 
+    val activeDeveloperCount = remember(staffList) {
+        staffList.count { it.role.equals("developer", ignoreCase = true) && !it.disabled }
+    }
+    val dateFormatter = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -162,7 +236,7 @@ fun AdminPanelScreen(
             )
         },
         floatingActionButton = {
-            when (tabs.getOrNull(selectedTab)) {
+            when (activeTab) {
                 "Events" -> FloatingActionButton(onClick = { showAddEvent = true }, modifier = Modifier.testTag("admin_add_event")) {
                     Icon(Icons.Rounded.Add, contentDescription = "Add Event")
                 }
@@ -191,16 +265,17 @@ fun AdminPanelScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(tabs.size) { index ->
+                    val label = tabs[index]
                     FilterChip(
                         selected = selectedTab == index,
                         onClick = { selectedTab = index },
-                        label = { Text(tabs[index]) },
-                        modifier = Modifier.testTag("admin_tab_${tabs[index].lowercase()}")
+                        label = { Text(label) },
+                        modifier = Modifier.testTag("admin_tab_${label.lowercase().replace(" ", "_")}")
                     )
                 }
             }
 
-            when (tabs.getOrNull(selectedTab)) {
+            when (activeTab) {
                 "Events" -> {
                     LazyColumn(
                         contentPadding = PaddingValues(16.dp),
@@ -302,8 +377,10 @@ fun AdminPanelScreen(
                                         Text("[${notice.type.uppercase()}] ${notice.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                         Text(notice.body, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                                     }
-                                    IconButton(onClick = { onDeleteNotice(notice.id) }) {
-                                        Icon(Icons.Rounded.Delete, contentDescription = "Delete notice")
+                                    if (canDeleteNotices) {
+                                        IconButton(onClick = { onDeleteNotice(notice.id) }) {
+                                            Icon(Icons.Rounded.Delete, contentDescription = "Delete notice")
+                                        }
                                     }
                                 }
                             }
@@ -338,8 +415,82 @@ fun AdminPanelScreen(
                     }
                 }
 
+                "Import Data" -> {
+                    ImportDataTab(
+                        importUiState = importUiState,
+                        importBatches = importBatches,
+                        onSelectMode = onSelectImportMode,
+                        onLoadFile = onLoadImportFile,
+                        onUpdateRegistrationColumn = onUpdateRegistrationColumn,
+                        onUpdateScheduleColumn = onUpdateScheduleColumn,
+                        onCommitImport = onCommitImport,
+                        onUndoLastImport = onUndoLastImport
+                    )
+                }
+
+                "Participants" -> {
+                    var participantQuery by remember { mutableStateOf("") }
+                    val filteredParticipants = remember(participantsList, participantQuery) {
+                        val q = participantQuery.trim().lowercase()
+                        if (q.isEmpty()) participantsList
+                        else participantsList.filter {
+                            it.name.lowercase().contains(q) ||
+                                it.university.lowercase().contains(q) ||
+                                it.event.lowercase().contains(q)
+                        }
+                    }
+                    LazyColumn(
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        item {
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "Private Staff View (${participantsList.size} registered participants). Contact information is never exposed to public screens.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(12.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedTextField(
+                                value = participantQuery,
+                                onValueChange = { participantQuery = it },
+                                placeholder = { Text("Filter participants, university, or event") },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        items(filteredParticipants, key = { it.id }) { p ->
+                            Card(modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("${p.name} (Team: ${p.teamSize})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text("${p.university} • ${p.event}", style = MaterialTheme.typography.bodySmall)
+                                    if (p.phone.isNotBlank() || p.email.isNotBlank()) {
+                                        Text(
+                                            text = listOfNotNull(p.phone.takeIf { it.isNotBlank() }, p.email.takeIf { it.isNotBlank() }).joinToString(" • "),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 "Dev & Staff" -> {
+                    var maintenanceChecked by remember(appConfig.maintenanceMode) { mutableStateOf(appConfig.maintenanceMode) }
                     var bannerText by remember(appConfig.bannerMessage) { mutableStateOf(appConfig.bannerMessage) }
+                    var minVersionText by remember(appConfig.minSupportedVersionCode) {
+                        mutableStateOf(appConfig.minSupportedVersionCode.toString())
+                    }
+
                     LazyColumn(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -350,12 +501,14 @@ fun AdminPanelScreen(
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                             ) {
                                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text("Festival Counts", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                    Text("Events: ${events.size} • Venues: ${venues.size} • Notices: ${notices.size} • Contingents: ${contingents.size}")
-                                    Button(onClick = onSeedCloud, modifier = Modifier.fillMaxWidth()) {
-                                        Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Sync Sample Spandan Data to Firestore")
+                                    Text("Festival Counts & Config", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text("Events: ${events.size} • Venues: ${venues.size} • Notices: ${notices.size} • Contingents: ${contingents.size} • Participants: ${participantsList.size}")
+                                    if (BuildConfig.DEBUG) {
+                                        Button(onClick = onSeedCloud, modifier = Modifier.fillMaxWidth()) {
+                                            Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text("Sync Sample Spandan Data to Firestore")
+                                        }
                                     }
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -364,8 +517,15 @@ fun AdminPanelScreen(
                                     ) {
                                         Text("Maintenance Mode", style = MaterialTheme.typography.titleSmall)
                                         Switch(
-                                            checked = appConfig.maintenanceMode,
-                                            onCheckedChange = { onToggleMaintenance(it, bannerText) }
+                                            checked = maintenanceChecked,
+                                            onCheckedChange = {
+                                                maintenanceChecked = it
+                                                onUpdateAppConfig(
+                                                    it,
+                                                    bannerText,
+                                                    minVersionText.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                                                )
+                                            }
                                         )
                                     }
                                     OutlinedTextField(
@@ -374,7 +534,41 @@ fun AdminPanelScreen(
                                         label = { Text("Maintenance Banner Message") },
                                         modifier = Modifier.fillMaxWidth()
                                     )
+                                    OutlinedTextField(
+                                        value = minVersionText,
+                                        onValueChange = { minVersionText = it.filter { ch -> ch.isDigit() } },
+                                        label = { Text("Minimum Supported Version Code (current=${BuildConfig.VERSION_CODE})") },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    OutlinedButton(
+                                        onClick = {
+                                            onUpdateAppConfig(
+                                                maintenanceChecked,
+                                                bannerText,
+                                                minVersionText.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                                            )
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Save App Config")
+                                    }
                                 }
+                            }
+                        }
+
+                        item {
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "Password Reset Policy: ${stringResource(R.string.ask_dev_reset_hint)} (admin/reset_password.js). Passwords cannot be viewed or reset from the app.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(12.dp)
+                                )
                             }
                         }
 
@@ -383,6 +577,11 @@ fun AdminPanelScreen(
                         }
 
                         items(staffList, key = { it.id }) { member ->
+                            val isSelf = member.id == authSession.uid
+                            val isLastActiveDev = member.role.equals("developer", ignoreCase = true) &&
+                                !member.disabled &&
+                                activeDeveloperCount <= 1
+                            val lastLoginText = member.lastLoginAt?.toDate()?.let { dateFormatter.format(it) } ?: "Never"
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Row(
                                     modifier = Modifier
@@ -394,12 +593,17 @@ fun AdminPanelScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text("${member.displayName} (${member.userId})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                         Text("Role: ${member.role} • Disabled: ${member.disabled}", style = MaterialTheme.typography.bodySmall)
+                                        Text(
+                                            text = "Last login: $lastLoginText",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                     Row {
                                         IconButton(onClick = { editingStaff = member }) {
                                             Icon(Icons.Rounded.Edit, contentDescription = "Edit staff")
                                         }
-                                        if (member.id != authSession.uid) {
+                                        if (!isSelf && !isLastActiveDev) {
                                             IconButton(onClick = { onDeleteStaffMember(member.id) }) {
                                                 Icon(Icons.Rounded.Delete, contentDescription = "Delete staff")
                                             }
@@ -501,6 +705,8 @@ fun AdminPanelScreen(
     if (showAddStaff || editingStaff != null) {
         StaffEditorDialog(
             initial = editingStaff,
+            currentUid = authSession.uid,
+            activeDeveloperCount = activeDeveloperCount,
             onDismiss = {
                 showAddStaff = false
                 editingStaff = null

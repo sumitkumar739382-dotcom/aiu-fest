@@ -18,21 +18,31 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.Notice
@@ -62,9 +73,10 @@ fun NoticesScreen(
     readNoticeIds: Set<String>,
     onMarkRead: (String) -> Unit,
     onMarkAllRead: (List<Notice>) -> Unit,
-    onOpenEvent: (String) -> Unit
+    onOpenNotice: (String) -> Unit
 ) {
     var selectedFilter by rememberSaveable { mutableStateOf("all") }
+    val listState = rememberLazyListState()
     val dateFormatter = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -108,7 +120,7 @@ fun NoticesScreen(
 
         StateContainer(
             state = noticesState,
-            emptyMessage = stringResource(R.string.empty_results)
+            emptyMessage = stringResource(R.string.notices_publish_soon)
         ) { notices ->
             val filtered = remember(notices, selectedFilter) {
                 if (selectedFilter == "all") notices
@@ -122,6 +134,7 @@ fun NoticesScreen(
                 ) {}
             } else {
                 LazyColumn(
+                    state = listState,
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -135,10 +148,7 @@ fun NoticesScreen(
                                 .clip(RoundedCornerShape(18.dp))
                                 .clickable {
                                     onMarkRead(notice.id)
-                                    val linkedEventId = notice.eventId
-                                    if (!linkedEventId.isNullOrBlank()) {
-                                        onOpenEvent(linkedEventId)
-                                    }
+                                    onOpenNotice(notice.id)
                                 }
                                 .testTag("notice_card_${notice.id}"),
                             shape = RoundedCornerShape(18.dp),
@@ -243,7 +253,7 @@ fun NoticesScreen(
                                     )
                                     if (!notice.eventId.isNullOrBlank()) {
                                         Text(
-                                            text = "View Event →",
+                                            text = "View details →",
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.SemiBold
@@ -253,6 +263,136 @@ fun NoticesScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NoticeDetailScreen(
+    noticesState: UiState<List<Notice>>,
+    notice: Notice?,
+    onBack: () -> Unit,
+    onOpenEvent: (String) -> Unit
+) {
+    val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.nav_notices)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack, modifier = Modifier.testTag("notice_detail_back")) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        if (noticesState is UiState.Loading && notice == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            }
+            return@Scaffold
+        }
+
+        if (noticesState is UiState.Error || notice == null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(24.dp)
+                    .testTag("notice_error_boundary"),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ErrorOutline,
+                    contentDescription = stringResource(R.string.something_went_wrong),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(52.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.something_went_wrong),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+                Button(onClick = onBack, modifier = Modifier.testTag("notice_error_go_back")) {
+                    Text(stringResource(R.string.go_back))
+                }
+            }
+            return@Scaffold
+        }
+
+        val isAlert = notice.type.equals("alert", ignoreCase = true)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    color = if (isAlert) AlertCrimson else MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(50)
+                ) {
+                    Text(
+                        text = if (isAlert) stringResource(R.string.alert_badge) else notice.type.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isAlert) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                Text(
+                    text = notice.createdAt?.toDate()?.let { dateFormatter.format(it) } ?: "Just now",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Text(
+                text = notice.title,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = notice.body,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+
+            val linkedEventId = notice.eventId
+            if (!linkedEventId.isNullOrBlank()) {
+                Button(
+                    onClick = { onOpenEvent(linkedEventId) },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .testTag("notice_open_linked_event")
+                ) {
+                    Icon(Icons.Rounded.Event, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("View Linked Event")
                 }
             }
         }

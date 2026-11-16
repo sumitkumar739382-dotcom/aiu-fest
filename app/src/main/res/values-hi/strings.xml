@@ -76,14 +76,29 @@
     <string name="contingent_setting">मेरा दल</string>
     <string name="not_selected">चयनित नहीं</string>
 
-    <string name="staff_login_link">स्टाफ़ लॉगिन (आयोजक व डेव टीम)</string>
+    <string name="staff_login_link">स्टाफ़ लॉगिन (आयोजक, अधिकारी व डेव टीम)</string>
     <string name="staff_login_title">महोत्सव स्टाफ़ पोर्टल</string>
-    <string name="staff_login_desc">प्रतिभागियों और आगंतुकों को खाते की आवश्यकता नहीं है। अधिकृत स्टाफ़ डेवलपमेंट टीम द्वारा पंजीकृत Google खाते से लॉगिन करें।</string>
+    <string name="staff_login_desc">प्रतिभागियों और आगंतुकों को खाते की आवश्यकता नहीं है। अधिकृत स्टाफ़ अपने @aiuBHU.internal यूज़र आईडी और पासवर्ड से लॉगिन करें।</string>
     <string name="forgot_password_help">पहुँच या पासवर्ड रीसेट के लिए डेवलपमेंट टीम से संपर्क करें।</string>
+    <string name="staff_userid_label">स्टाफ़ यूज़र आईडी</string>
+    <string name="staff_userid_hint">उदा. ananya_stagecoordinator</string>
+    <string name="staff_password_label">पासवर्ड</string>
+    <string name="staff_login_button">लॉगिन करें</string>
+    <string name="set_new_password_title">नया पासवर्ड सेट करें</string>
+    <string name="set_new_password_desc">स्टाफ़ टूल्स खोलने से पहले आपको कम से कम 8 अक्षरों का नया पासवर्ड सेट करना होगा।</string>
+    <string name="new_password_label">नया पासवर्ड</string>
+    <string name="confirm_password_label">नए पासवर्ड की पुष्टि करें</string>
+    <string name="save_password_button">नया पासवर्ड सहेजें</string>
+    <string name="ask_dev_reset_hint">रीसेट स्क्रिप्ट चलाने के लिए डेव टीम से कहें</string>
     <string name="logout_button">लॉग आउट</string>
     <string name="maintenance_active_banner">रखरखाव मोड सक्रिय: कुछ लाइव अपडेट अस्थायी रूप से रुके हैं।</string>
+    <string name="update_required_title">ऐप अपडेट आवश्यक है</string>
+    <string name="update_required_desc">AIU युवा महोत्सव का नया संस्करण उपलब्ध है। कृपया नवीनतम अनुसूची और सूचनाओं के लिए ऐप अपडेट करें।</string>
 
     <string name="empty_results">कोई परिणाम नहीं मिला।</string>
+    <string name="schedule_publish_soon">कार्यक्रम अनुसूची शीघ्र प्रकाशित की जाएगी।</string>
+    <string name="venues_publish_soon">स्थल निर्देशिका शीघ्र प्रकाशित की जाएगी।</string>
+    <string name="notices_publish_soon">अभी कोई आधिकारिक सूचना प्रकाशित नहीं हुई है।</string>
     <string name="retry_button">पुनः प्रयास करें</string>
     <string name="back_cd">पीछे जाएँ</string>
 
@@ -92,7 +107,7 @@
     <string name="venue_and_map_heading">स्थल एवं मानचित्र</string>
     <string name="how_to_reach_heading">कैसे पहुँचें</string>
     <string name="get_directions_google_maps">Google Maps पर दिशा-निर्देश देखें</string>
-    <string name="performers_empty_placeholder">प्रतिभागियों की क्रम-सूची मंच डेस्क द्वारा शीघ्र जारी की जाएगी।</string>
+    <string name="performers_empty_placeholder">कार्यक्रम अनुसूची मंच डेस्क द्वारा शीघ्र प्रकाशित की जाएगी।</string>
     <string name="venue_missing_placeholder">स्थल विवरण अपडेट किया जा रहा है। कृपया सिंह द्वार हेल्पडेस्क से संपर्क करें।</string>
     <string name="event_description_placeholder">काशी हिन्दू विश्वविद्यालय में आयोजित AIU राष्ट्रीय युवा महोत्सव की प्रमुख प्रतियोगिता।</string>
     <string name="status_upcoming">आगामी</string>
@@ -105,4 +120,12 @@
     <string name="go_back">वापस जाएँ</string>
     <string name="maps_open_failed">इस डिवाइस पर Google Maps या ब्राउज़र नहीं खुल सका।</string>
     <string name="phone_open_failed">इस डिवाइस पर फ़ोन डायलर नहीं खुल सका।</string>
+    <string name="email_open_failed">इस डिवाइस पर ईमेल ऐप नहीं मिला। support@aiubhu-fest.org पर संपर्क करें</string>
+
+    <string name="about_title">ऐप के बारे में</string>
+    <string name="privacy_policy_title">गोपनीयता नीति</string>
+    <string name="report_problem_title">समस्या की रिपोर्ट करें</string>
+    <string name="about_body">AIU राष्ट्रीय युवा महोत्सव (स्पंदन)\nमेज़बान विश्वविद्यालय: काशी हिन्दू विश्वविद्यालय, वाराणसी\nआयोजक संपर्क: केंद्रीय आयोजन समिति (+91 94152 00108)\nसंस्करण: %1$s (%2$d)</string>
+    <string name="privacy_policy_body">सार्वजनिक आगंतुक व प्रतिभागी:\nकोई लॉगिन, खाता या व्यक्तिगत ट्रैकिंग डेटा एकत्र नहीं किया जाता है। आपकी सहेजी गई समय-सारणी, भाषा और थीम सेटिंग केवल आपके डिवाइस पर रहती हैं।\n\nस्टाफ़ व पंजीकरण:\nअधिकृत स्टाफ़ यूज़र आईडी और पासवर्ड से लॉगिन करते हैं। आयोजकों द्वारा आयातित पंजीकरण विवरण निजी रूप से Firebase में सुरक्षित रहते हैं।</string>
+    <string name="import_data_tab">डेटा आयात</string>
 </resources>

@@ -8,11 +8,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.LockClock
+import androidx.compose.material.icons.rounded.LockReset
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -22,6 +28,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,24 +38,29 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.auth.StaffAuthHelper
 import com.example.data.local.LocalUserPrefs
+import com.example.data.model.UserIdMapper
 import com.example.ui.viewmodel.StaffSessionState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,16 +69,25 @@ fun StaffAuthScreen(
     prefs: LocalUserPrefs,
     onBack: () -> Unit,
     onAuthenticated: () -> Unit,
+    onSignInWithUserId: suspend (String, String) -> Result<String>,
+    onCompletePasswordChange: suspend (String) -> Result<Unit>,
+    onSignOut: () -> Unit,
     onClearDenied: () -> Unit
 ) {
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember { CredentialManager.create(context) }
+
+    var userIdInput by remember { mutableStateOf("") }
+    var passwordInput by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
+
+    var newPasswordInput by remember { mutableStateOf("") }
+    var confirmPasswordInput by remember { mutableStateOf("") }
+    var showNewPassword by remember { mutableStateOf(false) }
 
     var isLoading by remember { mutableStateOf(false) }
     var localError by remember { mutableStateOf<String?>(null) }
     var showHelpDialog by remember { mutableStateOf(false) }
-    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(prefs.lockoutUntilMillis) {
         while (prefs.lockoutUntilMillis > System.currentTimeMillis()) {
@@ -75,8 +97,11 @@ fun StaffAuthScreen(
         nowMillis = System.currentTimeMillis()
     }
 
-    LaunchedEffect(staffSession) {
-        if (staffSession is StaffSessionState.Authenticated) {
+    val authSession = staffSession as? StaffSessionState.Authenticated
+    val mustChangePassword = authSession?.requiresPasswordChange == true
+
+    LaunchedEffect(authSession?.uid, authSession?.requiresPasswordChange) {
+        if (authSession != null && !authSession.requiresPasswordChange) {
             onAuthenticated()
         }
     }
@@ -87,7 +112,12 @@ fun StaffAuthScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.staff_login_title)) },
+                title = {
+                    Text(
+                        if (mustChangePassword) stringResource(R.string.set_new_password_title)
+                        else stringResource(R.string.staff_login_title)
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("staff_auth_back")) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
@@ -100,110 +130,248 @@ fun StaffAuthScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
-                imageVector = if (isLockedOut) Icons.Rounded.LockClock else Icons.Rounded.AdminPanelSettings,
+                imageVector = when {
+                    mustChangePassword -> Icons.Rounded.LockReset
+                    isLockedOut -> Icons.Rounded.LockClock
+                    else -> Icons.Rounded.AdminPanelSettings
+                },
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(64.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.staff_login_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.staff_login_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(24.dp))
 
-            if (isLockedOut) {
-                Surface(
-                    color = MaterialTheme.colorScheme.errorContainer,
+            if (mustChangePassword && authSession != null) {
+                Text(
+                    text = stringResource(R.string.set_new_password_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "${authSession.staff.userId}: ${stringResource(R.string.set_new_password_desc)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+
+                if (!localError.isNullOrBlank()) {
+                    ErrorBannerCard(localError!!)
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
+
+                OutlinedTextField(
+                    value = newPasswordInput,
+                    onValueChange = {
+                        newPasswordInput = it
+                        localError = null
+                    },
+                    label = { Text(stringResource(R.string.new_password_label)) },
+                    singleLine = true,
+                    visualTransformation = if (showNewPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
+                    trailingIcon = {
+                        IconButton(onClick = { showNewPassword = !showNewPassword }) {
+                            Icon(
+                                imageVector = if (showNewPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                contentDescription = "Toggle password visibility"
+                            )
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("set_new_password_input")
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = confirmPasswordInput,
+                    onValueChange = {
+                        confirmPasswordInput = it
+                        localError = null
+                    },
+                    label = { Text(stringResource(R.string.confirm_password_label)) },
+                    singleLine = true,
+                    visualTransformation = if (showNewPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("confirm_new_password_input")
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+                Button(
+                    onClick = {
+                        localError = null
+                        if (newPasswordInput.length < StaffAuthHelper.MIN_PASSWORD_LENGTH) {
+                            localError = "Password must be at least ${StaffAuthHelper.MIN_PASSWORD_LENGTH} characters."
+                            return@Button
+                        }
+                        if (newPasswordInput != confirmPasswordInput) {
+                            localError = "Passwords do not match."
+                            return@Button
+                        }
+                        isLoading = true
+                        scope.launch {
+                            val res = onCompletePasswordChange(newPasswordInput)
+                            isLoading = false
+                            res.onFailure { err ->
+                                localError = err.localizedMessage ?: "Failed to update password."
+                            }
+                        }
+                    },
+                    enabled = !isLoading && newPasswordInput.isNotEmpty() && confirmPasswordInput.isNotEmpty(),
                     shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("save_new_password_button")
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(stringResource(R.string.save_password_button))
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = onSignOut,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "Too many unauthorized attempts. Please wait ${remainingSec / 60}m ${remainingSec % 60}s before retrying.",
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                    Text(stringResource(R.string.logout_button))
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-            }
+            } else {
+                Text(
+                    text = stringResource(R.string.staff_login_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.staff_login_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(22.dp))
 
-            val displayedError = localError ?: (staffSession as? StaffSessionState.Denied)?.message
-            if (!displayedError.isNullOrBlank()) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                if (isLockedOut) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Too many failed attempts. Please wait ${remainingSec / 60}m ${remainingSec % 60}s before retrying.",
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(14.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                val displayedError = localError ?: (staffSession as? StaffSessionState.Denied)?.message
+                if (!displayedError.isNullOrBlank()) {
+                    ErrorBannerCard(displayedError)
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                OutlinedTextField(
+                    value = userIdInput,
+                    onValueChange = {
+                        userIdInput = it
+                        localError = null
+                        onClearDenied()
+                    },
+                    label = { Text(stringResource(R.string.staff_userid_label)) },
+                    placeholder = { Text(stringResource(R.string.staff_userid_hint)) },
+                    supportingText = { Text("Domain @${UserIdMapper.INTERNAL_DOMAIN} is added automatically") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("staff_userid_input")
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = passwordInput,
+                    onValueChange = {
+                        passwordInput = it
+                        localError = null
+                        onClearDenied()
+                    },
+                    label = { Text(stringResource(R.string.staff_password_label)) },
+                    singleLine = true,
+                    visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = { showPassword = !showPassword },
+                            modifier = Modifier.testTag("staff_password_toggle")
+                        ) {
+                            Icon(
+                                imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                contentDescription = "Toggle password visibility"
+                            )
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("staff_password_input")
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Button(
+                    onClick = {
+                        localError = null
+                        onClearDenied()
+                        isLoading = true
+                        scope.launch {
+                            val res = onSignInWithUserId(userIdInput, passwordInput)
+                            isLoading = false
+                            res.onFailure { err ->
+                                localError = err.localizedMessage ?: "Sign in failed."
+                            }
+                        }
+                    },
+                    enabled = !isLoading && !isLockedOut && staffSession !is StaffSessionState.Checking,
                     shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("staff_signin_button")
                 ) {
-                    Text(
-                        text = displayedError,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                    if (isLoading || staffSession is StaffSessionState.Checking) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(stringResource(R.string.staff_login_button), style = MaterialTheme.typography.labelLarge)
+                    }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-            }
 
-            Button(
-                onClick = {
-                    localError = null
-                    onClearDenied()
-                    isLoading = true
-                    StaffAuthHelper.onGoogleSignInClicked(
-                        context = context,
-                        credentialManager = credentialManager,
-                        onAuthSuccess = {
-                            isLoading = false
-                        },
-                        onAuthError = { msg ->
-                            isLoading = false
-                            localError = msg
-                        },
-                        onAuthCancelled = {
-                            isLoading = false
-                        },
-                        scope = scope
-                    )
-                },
-                enabled = !isLoading && !isLockedOut && staffSession !is StaffSessionState.Checking,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .testTag("staff_google_signin_button")
-            ) {
-                if (isLoading || staffSession is StaffSessionState.Checking) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text("Sign in with Google", style = MaterialTheme.typography.labelLarge)
+                Spacer(modifier = Modifier.height(14.dp))
+                TextButton(
+                    onClick = { showHelpDialog = true },
+                    modifier = Modifier.testTag("staff_forgot_help_button")
+                ) {
+                    Text(stringResource(R.string.forgot_password_help))
                 }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-            TextButton(
-                onClick = { showHelpDialog = true },
-                modifier = Modifier.testTag("staff_forgot_help_button")
-            ) {
-                Text(stringResource(R.string.forgot_password_help))
             }
         }
     }
@@ -214,7 +382,7 @@ fun StaffAuthScreen(
             title = { Text("Staff Access & Password Reset") },
             text = {
                 Text(
-                    "Staff accounts are managed exclusively by the BHU Youth Fest development team. Contact the development team to register your Google account, rotate credentials, or restore access."
+                    "Staff accounts are provisioned by the KCC / AIU Youth Fest development team using @aiuBHU.internal User IDs. Ask the dev team to run the reset script if you forgot your password or need your account created."
                 )
             },
             confirmButton = {
@@ -222,6 +390,24 @@ fun StaffAuthScreen(
                     Text("OK")
                 }
             }
+        )
+    }
+}
+
+@Composable
+private fun ErrorBannerCard(message: String) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("staff_auth_error_banner")
+    ) {
+        Text(
+            text = message,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(14.dp)
         )
     }
 }

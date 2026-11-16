@@ -1,97 +1,89 @@
 package com.example.auth
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.util.Log
-import androidx.credentials.ClearCredentialStateRequest
-import androidx.credentials.CredentialManager
-import androidx.credentials.CustomCredential
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.example.R
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+import com.example.data.model.UserIdMapper
 import com.google.firebase.Firebase
-import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.auth
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withContext
 
 object StaffAuthHelper {
     private const val TAG = "StaffAuth"
+    const val MIN_PASSWORD_LENGTH = 8
 
-    private tailrec fun Context.findActivity(): Activity? = when (this) {
-        is Activity -> this
-        is ContextWrapper -> baseContext.findActivity()
-        else -> null
-    }
+    suspend fun signInWithUserId(
+        rawUserId: String,
+        password: String
+    ): Result<String> {
+        val email = try {
+            UserIdMapper.toAuthEmail(rawUserId)
+        } catch (e: IllegalArgumentException) {
+            return Result.failure(e)
+        }
 
-    fun onGoogleSignInClicked(
-        context: Context,
-        credentialManager: CredentialManager,
-        onAuthSuccess: () -> Unit,
-        onAuthError: (String) -> Unit,
-        onAuthCancelled: () -> Unit,
-        scope: CoroutineScope
-    ) {
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
+        if (password.isBlank()) {
+            return Result.failure(IllegalArgumentException("Please enter your password."))
+        }
+
+        return try {
+            val result = Firebase.auth.signInWithEmailAndPassword(email, password).await()
+            val uid = result.user?.uid
+                ?: return Result.failure(IllegalStateException("Authentication succeeded without a user session."))
+            Result.success(uid)
+        } catch (e: FirebaseAuthInvalidUserException) {
+            val msg = if (e.errorCode == "ERROR_USER_DISABLED") {
+                "Your staff account is disabled. Contact the development team."
+            } else {
+                "No staff account found for that User ID. Check your spelling or contact the dev team."
+            }
+            Result.failure(IllegalStateException(msg, e))
+        } catch (e: FirebaseAuthInvalidCredentialsException) {
+            Result.failure(IllegalStateException("Incorrect User ID or password.", e))
+        } catch (e: FirebaseNetworkException) {
+            Result.failure(IllegalStateException("No network connection. Connect to the internet and try again.", e))
+        } catch (e: FirebaseAuthException) {
+            val msg = when (e.errorCode) {
+                "ERROR_USER_DISABLED" -> "Your staff account is disabled. Contact the development team."
+                "ERROR_TOO_MANY_REQUESTS" -> "Too many login attempts. Please wait a few minutes and try again."
+                "ERROR_INVALID_CREDENTIAL", "ERROR_WRONG_PASSWORD" -> "Incorrect User ID or password."
+                else -> "Sign in failed. Please verify your User ID and password."
+            }
+            Log.w(TAG, "Auth failure code=${e.errorCode}")
+            Result.failure(IllegalStateException(msg, e))
         } catch (e: Exception) {
-            onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
-            return
-        }
-
-        val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
-        val request = GetCredentialRequest.Builder().addCredentialOption(signInOption).build()
-
-        scope.launch {
-            try {
-                val activityContext = context.findActivity()
-                if (activityContext == null) {
-                    onAuthError("Unable to launch sign-in from non-activity context.")
-                    return@launch
-                }
-                val result = credentialManager.getCredential(activityContext, request)
-                val credential = result.credential
-                if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                    val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
-                    val authCredential = GoogleAuthProvider.getCredential(googleIdToken, null)
-                    Firebase.auth.signInWithCredential(authCredential).await()
-                    onAuthSuccess()
-                } else {
-                    onAuthError("Unexpected credential type returned.")
-                }
-            } catch (e: GetCredentialCancellationException) {
-                Log.w(TAG, "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-                onAuthCancelled()
-            } catch (e: Exception) {
-                Log.e(TAG, "Google Sign-In failed", e)
-                onAuthError(e.localizedMessage ?: "Sign in failed. Please check network and try again.")
-            }
+            Log.w(TAG, "Sign in error: ${e.javaClass.simpleName}")
+            Result.failure(IllegalStateException(e.localizedMessage ?: "Sign in failed. Please try again.", e))
         }
     }
 
-    fun signOut(
-        credentialManager: CredentialManager,
-        scope: CoroutineScope,
-        onSignOutComplete: () -> Unit = {}
-    ) {
-        scope.launch {
-            withContext(NonCancellable) {
-                try {
-                    credentialManager.clearCredentialState(ClearCredentialStateRequest())
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to clear credential state: ${e.message}")
-                } finally {
-                    Firebase.auth.signOut()
-                    onSignOutComplete()
-                }
-            }
+    suspend fun updateCurrentUserPassword(newPassword: String): Result<Unit> {
+        if (newPassword.length < MIN_PASSWORD_LENGTH) {
+            return Result.failure(
+                IllegalArgumentException("New password must be at least $MIN_PASSWORD_LENGTH characters.")
+            )
         }
+        val user = Firebase.auth.currentUser
+            ?: return Result.failure(IllegalStateException("No active staff session. Please sign in again."))
+        return try {
+            user.updatePassword(newPassword).await()
+            Result.success(Unit)
+        } catch (e: FirebaseNetworkException) {
+            Result.failure(IllegalStateException("No network connection while updating password.", e))
+        } catch (e: Exception) {
+            Log.w(TAG, "Password update failed: ${e.javaClass.simpleName}")
+            Result.failure(
+                IllegalStateException(
+                    e.localizedMessage ?: "Could not update password. Sign out, sign back in, and try again.",
+                    e
+                )
+            )
+        }
+    }
+
+    fun signOut() {
+        Firebase.auth.signOut()
     }
 }

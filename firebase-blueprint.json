@@ -2,12 +2,12 @@
   "entities": {
     "StaffMember": {
       "title": "StaffMember",
-      "description": "Festival organising committee or development team member with RBAC role.",
+      "description": "Festival official, organising committee, or development team member with RBAC role.",
       "type": "object",
       "properties": {
         "userId": {
           "type": "string",
-          "description": "Staff login User ID (e.g., dev_bhu_01)."
+          "description": "Normalized staff login User ID before @aiuBHU.internal (e.g., ananya_stagecoordinator)."
         },
         "displayName": {
           "type": "string",
@@ -15,12 +15,12 @@
         },
         "email": {
           "type": "string",
-          "description": "Associated email address."
+          "description": "Internal Auth email (<userId>@aiuBHU.internal)."
         },
         "role": {
           "type": "string",
-          "enum": ["organiser", "developer"],
-          "description": "Role determining admin capabilities."
+          "enum": ["official", "organiser", "developer"],
+          "description": "Role determining staff capabilities."
         },
         "disabled": {
           "type": "boolean",
@@ -28,24 +28,39 @@
         },
         "mustChangePassword": {
           "type": "boolean",
-          "description": "Whether the staff user must rotate their initial credential on first login."
+          "description": "Whether the staff user must rotate their temporary password on first login."
         },
         "createdBy": {
           "type": "string",
-          "description": "UID of the developer who provisioned this staff account."
+          "description": "UID or script identifier of creator."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of most recent sign-in."
         },
         "createdAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+          "description": "Server timestamp of creation."
         },
         "updatedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+          "description": "Server timestamp of last update."
         }
       },
       "required": ["userId", "displayName", "role", "disabled", "mustChangePassword", "createdBy", "createdAt"]
+    },
+    "StaffDeveloperMeta": {
+      "title": "StaffDeveloperMeta",
+      "description": "Authoritative list of active developer UIDs used by Firestore rules to prevent deleting or demoting the last active developer.",
+      "type": "object",
+      "properties": {
+        "activeUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activeUids", "updatedAt"]
     },
     "FestEvent": {
       "title": "FestEvent",
@@ -133,7 +148,7 @@
     },
     "Contingent": {
       "title": "Contingent",
-      "description": "Participating university or state contingent.",
+      "description": "Participating university or state contingent directory (zero participant PII).",
       "type": "object",
       "properties": {
         "universityName": { "type": "string" },
@@ -142,6 +157,41 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["universityName", "state", "contactPerson", "createdAt"]
+    },
+    "ParticipantRecord": {
+      "title": "ParticipantRecord",
+      "description": "Private participant registration record accessible only to organisers and developers.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "university": { "type": "string" },
+        "event": { "type": "string" },
+        "category": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "teamSize": { "type": "integer" },
+        "importId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "university", "event", "teamSize", "createdBy", "createdAt"]
+    },
+    "ImportBatchRecord": {
+      "title": "ImportBatchRecord",
+      "description": "Tracking record for CSV/XLSX imports supporting Undo Last Import.",
+      "type": "object",
+      "properties": {
+        "importType": { "type": "string", "enum": ["registrations", "schedule"] },
+        "fileName": { "type": "string" },
+        "createdCount": { "type": "integer" },
+        "createdParticipantIds": { "type": "array" },
+        "createdContingentIds": { "type": "array" },
+        "createdEventIds": { "type": "array" },
+        "createdPerformerPaths": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["importType", "fileName", "createdCount", "createdParticipantIds", "createdContingentIds", "createdEventIds", "createdPerformerPaths", "createdBy", "createdAt"]
     },
     "EmergencyContact": {
       "title": "EmergencyContact",
@@ -181,11 +231,12 @@
     },
     "AppConfig": {
       "title": "AppConfig",
-      "description": "Global application configuration including developer maintenance mode.",
+      "description": "Global application configuration including maintenance mode and minimum supported version code.",
       "type": "object",
       "properties": {
         "maintenanceMode": { "type": "boolean" },
         "bannerMessage": { "type": "string" },
+        "minSupportedVersionCode": { "type": "integer" },
         "updatedBy": { "type": "string" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -196,6 +247,10 @@
     "/staff/{staffId}": {
       "schema": { "$ref": "#/entities/StaffMember" },
       "description": "Festival staff accounts and roles."
+    },
+    "/staffMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/StaffDeveloperMeta" },
+      "description": "Developer safeguard metadata tracking active developer UIDs."
     },
     "/events/{eventId}": {
       "schema": { "$ref": "#/entities/FestEvent" },
@@ -215,7 +270,15 @@
     },
     "/contingents/{contingentId}": {
       "schema": { "$ref": "#/entities/Contingent" },
-      "description": "Directory of participating university contingents."
+      "description": "Public directory of participating university contingents."
+    },
+    "/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/ParticipantRecord" },
+      "description": "Private participant registration records readable only by organisers and developers."
+    },
+    "/imports/{importId}": {
+      "schema": { "$ref": "#/entities/ImportBatchRecord" },
+      "description": "Import batch manifests for CSV/XLSX rollback."
     },
     "/emergencyContacts/{contactId}": {
       "schema": { "$ref": "#/entities/EmergencyContact" },
@@ -231,7 +294,7 @@
     },
     "/appConfig/{configId}": {
       "schema": { "$ref": "#/entities/AppConfig" },
-      "description": "Global app configuration and maintenance mode flag."
+      "description": "Global app configuration, maintenance mode flag, and minSupportedVersionCode."
     }
   }
 }

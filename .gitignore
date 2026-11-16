@@ -16,7 +16,15 @@
 local.properties
 .env
 debug.keystore
+*.keystore
+*.jks
+my-upload-key.jks
 *-debug.log
 functions/node_modules/
 functions/lib/
+admin/node_modules/
 seed/serviceAccountKey.json
+admin/serviceAccountKey.json
+*serviceAccountKey*.json
+*generated_credentials*
+admin/credentials*

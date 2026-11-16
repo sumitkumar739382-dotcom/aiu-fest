@@ -532,51 +532,102 @@ fun ContingentEditorDialog(
 @Composable
 fun StaffEditorDialog(
     initial: StaffMember?,
+    currentUid: String,
+    activeDeveloperCount: Int,
     onDismiss: () -> Unit,
     onSave: (StaffMember) -> Unit
 ) {
     var uid by remember { mutableStateOf(initial?.id.orEmpty()) }
     var userId by remember { mutableStateOf(initial?.userId.orEmpty()) }
     var displayName by remember { mutableStateOf(initial?.displayName.orEmpty()) }
-    var email by remember { mutableStateOf(initial?.email.orEmpty()) }
     var role by remember { mutableStateOf(initial?.role ?: "organiser") }
     var disabled by remember { mutableStateOf(initial?.disabled ?: false) }
 
+    val isSelf = initial != null && initial.id == currentUid
+    val isOnlyActiveDeveloper = initial != null &&
+        initial.role.equals("developer", ignoreCase = true) &&
+        !initial.disabled &&
+        activeDeveloperCount <= 1
+
+    val wouldRemoveLastDeveloper = isOnlyActiveDeveloper && (role != "developer" || disabled)
+    val wouldSelfDemoteOrDisable = isSelf && (role != "developer" || disabled)
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Register Staff Member" else "Edit Staff Role") },
+        title = { Text(if (initial == null) "Register Staff Profile" else "Edit Staff Role & Status") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 OutlinedTextField(
                     value = uid,
                     onValueChange = { uid = it },
                     label = { Text("Firebase Auth UID") },
                     enabled = initial == null
                 )
-                OutlinedTextField(value = userId, onValueChange = { userId = it }, label = { Text("Staff User ID") })
+                OutlinedTextField(
+                    value = userId,
+                    onValueChange = { userId = it.lowercase() },
+                    label = { Text("Staff User ID (before @)") },
+                    supportingText = { Text("${userId.trim().lowercase().substringBefore("@")}@aiuBHU.internal") }
+                )
                 OutlinedTextField(value = displayName, onValueChange = { displayName = it }, label = { Text("Display Name") })
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Google Email (optional)") })
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("organiser", "developer").forEach { r ->
-                        FilterChip(selected = role == r, onClick = { role = r }, label = { Text(r) })
+
+                Text("Role (enforced in Firestore)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("official", "organiser", "developer").forEach { r ->
+                        FilterChip(
+                            selected = role == r,
+                            enabled = !isSelf && !(isOnlyActiveDeveloper && r != "developer"),
+                            onClick = { role = r },
+                            label = { Text(r) }
+                        )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = disabled, onCheckedChange = { disabled = it })
+                    Checkbox(
+                        checked = disabled,
+                        enabled = !isSelf && !isOnlyActiveDeveloper,
+                        onCheckedChange = { disabled = it }
+                    )
                     Text("Account Disabled")
                 }
+                if (isSelf) {
+                    Text(
+                        text = "You cannot demote or disable your own developer account.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else if (isOnlyActiveDeveloper) {
+                    Text(
+                        text = "Last active developer cannot be demoted or disabled.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                Text(
+                    text = "Need a password reset? Ask the dev team to run the reset script.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         },
         confirmButton = {
             TextButton(
-                enabled = userId.trim().length >= 2 && displayName.trim().length >= 2 && (initial != null || uid.trim().isNotBlank()),
+                enabled = userId.trim().length >= 2 &&
+                    displayName.trim().length >= 2 &&
+                    (initial != null || uid.trim().isNotBlank()) &&
+                    !wouldRemoveLastDeveloper &&
+                    !wouldSelfDemoteOrDisable,
                 onClick = {
+                    val normalizedId = userId.trim().lowercase().substringBefore("@")
                     onSave(
                         (initial ?: StaffMember()).copy(
                             id = initial?.id ?: uid.trim(),
-                            userId = userId.trim(),
+                            userId = normalizedId,
                             displayName = displayName.trim(),
-                            email = email.trim(),
+                            email = "$normalizedId@aiuBHU.internal",
                             role = role,
                             disabled = disabled
                         )
@@ -587,3 +638,4 @@ fun StaffEditorDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
+

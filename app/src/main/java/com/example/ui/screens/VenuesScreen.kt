@@ -62,11 +62,13 @@ fun VenuesScreen(
     venuesState: UiState<List<Venue>>,
     onVenueClick: (String) -> Unit
 ) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     StateContainer(
         state = venuesState,
-        emptyMessage = stringResource(R.string.empty_results)
+        emptyMessage = stringResource(R.string.venues_publish_soon)
     ) { venues ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

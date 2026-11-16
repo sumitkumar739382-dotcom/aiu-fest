@@ -100,6 +100,7 @@ fun EventsScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("All") }
     var selectedDay by rememberSaveable { mutableIntStateOf(0) } // 0 = All Days
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
 
     val venueMap = remember(venuesState) {
         (venuesState as? UiState.Success)?.data?.associateBy { it.id }.orEmpty()
@@ -157,7 +158,7 @@ fun EventsScreen(
 
         StateContainer(
             state = eventsState,
-            emptyMessage = stringResource(R.string.empty_results)
+            emptyMessage = stringResource(R.string.schedule_publish_soon)
         ) { events ->
             val filtered = remember(events, searchQuery, selectedCategory, selectedDay, venueMap) {
                 val q = searchQuery.trim().lowercase()
@@ -181,6 +182,7 @@ fun EventsScreen(
                 ) {}
             } else {
                 LazyColumn(
+                    state = listState,
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {

@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import android.content.Context
+import com.example.BuildConfig
 import com.example.data.model.AppConfig
 import com.example.data.model.AuditLogEntry
 import com.example.data.model.Contingent
@@ -43,8 +44,9 @@ data class SampleFestBundle(
 )
 
 class FestRepository(
-    private val db: FirebaseFirestore,
-    private val context: Context? = null
+    internal val db: FirebaseFirestore,
+    private val context: Context? = null,
+    private val enableDebugFallback: Boolean = BuildConfig.DEBUG
 ) {
     init {
         try {
@@ -59,12 +61,16 @@ class FestRepository(
 
     private val auth = Firebase.auth
 
-    val bundledSample: SampleFestBundle by lazy { loadSampleBundle() }
+    val bundledSample: SampleFestBundle by lazy {
+        if (enableDebugFallback) loadSampleBundle() else emptySampleBundle()
+    }
+
+    private fun emptySampleBundle() = SampleFestBundle(
+        emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList()
+    )
 
     private fun loadSampleBundle(): SampleFestBundle {
-        val ctx = context ?: return SampleFestBundle(
-            emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList()
-        )
+        val ctx = context ?: return emptySampleBundle()
         return try {
             val raw = ctx.assets.open("sample_fest_data.json").bufferedReader().use { it.readText() }
             val root = JSONObject(raw)
@@ -232,8 +238,7 @@ class FestRepository(
                                         university = p.optString("university", ""),
                                         startTime = p.optString("startTime", ""),
                                         endTime = p.optString("endTime", ""),
-                                        status = p.optString("status", "upcoming"),
-                                        notes = p.optString("notes", "")
+                                        status = p.optString("status", "upcoming")
                                     )
                                 )
                             }
@@ -245,11 +250,11 @@ class FestRepository(
 
             SampleFestBundle(events, venues, notices, contingents, emergencyContacts, highlights, performersByEvent)
         } catch (_: Exception) {
-            SampleFestBundle(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+            emptySampleBundle()
         }
     }
 
-    private fun requireUserId(): String =
+    internal fun requireUserId(): String =
         auth.currentUser?.uid ?: throw IllegalStateException("Staff sign-in required for write operations.")
 
     private fun <T> observePublicCollection(
@@ -260,7 +265,7 @@ class FestRepository(
         .snapshots()
         .map { snapshot ->
             val remote = mapper(snapshot)
-            remote.ifEmpty { fallback }
+            remote.ifEmpty { if (enableDebugFallback) fallback else emptyList() }
         }
         .catch { error ->
             val firestoreError = generateSequence(error) { it.cause }
@@ -268,7 +273,7 @@ class FestRepository(
                 .firstOrNull()
             if (firestoreError == null && error is CancellationException) throw error
             handleFirestoreError(firestoreError ?: error, OperationType.LIST, collectionPath)
-            emit(fallback)
+            emit(if (enableDebugFallback) fallback else emptyList())
         }
 
     fun observeEvents(): Flow<List<FestEvent>> =
@@ -279,13 +284,12 @@ class FestRepository(
 
     fun observeEventPerformers(eventId: String): Flow<List<Performer>> {
         if (eventId.isBlank()) return flow { emit(emptyList()) }
-        val fallback = bundledSample.performersByEvent[eventId].orEmpty()
+        val fallback = if (enableDebugFallback) bundledSample.performersByEvent[eventId].orEmpty() else emptyList()
         val path = "events/$eventId/performers"
         return db.collection("events").document(eventId).collection("performers")
             .snapshots()
             .map { snap ->
-                val remote = snap.toObjects(Performer::class.java)
-                    .sortedBy { it.order }
+                val remote = snap.toObjects(Performer::class.java).sortedBy { it.order }
                 remote.ifEmpty { fallback }
             }
             .catch { error ->
@@ -336,7 +340,7 @@ class FestRepository(
             .snapshots()
             .map { snap ->
                 snap.toObject(AppConfig::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-                    ?: AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = "")
+                    ?: AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = "", minSupportedVersionCode = 1)
             }
             .catch { error ->
                 val firestoreError = generateSequence(error) { it.cause }
@@ -344,7 +348,7 @@ class FestRepository(
                     .firstOrNull()
                 if (firestoreError == null && error is CancellationException) throw error
                 handleFirestoreError(firestoreError ?: error, OperationType.GET, "appConfig/maintenance")
-                emit(AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = ""))
+                emit(AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = "", minSupportedVersionCode = 1))
             }
 
     fun observeCurrentStaffMember(uid: String): Flow<StaffMember?> =
@@ -404,40 +408,39 @@ class FestRepository(
         )
     }
 
-    suspend fun bootstrapDeveloperProfileIfMissing(
-        uid: String,
-        email: String,
-        displayName: String
-    ): StaffMember? {
-        val docRef = db.collection("staff").document(uid)
-        return try {
-            val snap = docRef.get().await()
-            if (snap.exists()) {
-                snap.toObject(StaffMember::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-            } else {
-                val payload = mapOf(
-                    "userId" to email.substringBefore("@").lowercase(),
-                    "displayName" to displayName.ifBlank { "Lead Developer" },
-                    "email" to email,
-                    "role" to "developer",
-                    "disabled" to false,
-                    "mustChangePassword" to false,
-                    "createdBy" to uid,
-                    "createdAt" to FieldValue.serverTimestamp(),
-                    "updatedAt" to FieldValue.serverTimestamp()
-                )
-                docRef.set(payload).await()
-                docRef.get().await().toObject(StaffMember::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-            }
+    suspend fun recordStaffLoginTimestamp(uid: String) {
+        try {
+            val now = FieldValue.serverTimestamp()
+            db.collection("staff").document(uid)
+                .update(mapOf("lastLoginAt" to now, "updatedAt" to now))
+                .await()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            handleFirestoreError(e, OperationType.GET, docRef.path)
-            null
+            handleFirestoreError(e, OperationType.UPDATE, "staff/$uid")
         }
     }
 
-    private suspend fun writeAuditLog(action: String, targetPath: String, details: String? = null) {
+    suspend fun completeInitialPasswordChange(uid: String): Result<Unit> {
+        val docRef = db.collection("staff").document(uid)
+        return try {
+            docRef.update(
+                mapOf(
+                    "mustChangePassword" to false,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            writeAuditLog("CHANGE_INITIAL_PASSWORD", docRef.path, "Staff completed first-login password change")
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    internal suspend fun writeAuditLog(action: String, targetPath: String, details: String? = null) {
         val actorUid = requireUserId()
         val logRef = db.collection("auditLog").document()
         val payload = buildMap<String, Any> {
@@ -504,9 +507,6 @@ class FestRepository(
             put("startTime", performer.startTime.trim())
             put("endTime", performer.endTime.trim())
             put("status", safeStatus)
-            if (performer.notes.isNotBlank()) {
-                put("notes", performer.notes.trim())
-            }
         }
         return try {
             docRef.set(payload).await()
@@ -609,9 +609,8 @@ class FestRepository(
         }
     }
 
-    suspend fun updateVenueLiveStatus(venue: Venue, newStatus: String): Result<Unit> {
-        return upsertVenue(venue.copy(liveStatus = newStatus)).map { }
-    }
+    suspend fun updateVenueLiveStatus(venue: Venue, newStatus: String): Result<Unit> =
+        upsertVenue(venue.copy(liveStatus = newStatus)).map { }
 
     suspend fun deleteVenue(venueId: String): Result<Unit> {
         requireUserId()
@@ -766,21 +765,56 @@ class FestRepository(
     suspend fun upsertStaffMember(staff: StaffMember): Result<String> {
         val actorUid = requireUserId()
         val docId = staff.id.ifBlank { db.collection("staff").document().id }
-        val docRef = db.collection("staff").document(docId)
-        val payload = buildMap<String, Any> {
-            put("userId", staff.userId.trim())
-            put("displayName", staff.displayName.trim())
-            if (staff.email.isNotBlank()) put("email", staff.email.trim())
-            put("role", staff.role)
-            put("disabled", staff.disabled)
-            put("mustChangePassword", staff.mustChangePassword)
-            put("createdBy", staff.createdBy.ifBlank { actorUid })
-            put("createdAt", staff.createdAt ?: FieldValue.serverTimestamp())
-            put("updatedAt", FieldValue.serverTimestamp())
+        val normalizedRole = staff.role.lowercase().let {
+            if (it in setOf("official", "organiser", "developer")) it else "organiser"
         }
+        val normalizedUserId = staff.userId.trim().lowercase()
+        val docRef = db.collection("staff").document(docId)
+        val metaRef = db.collection("staffMeta").document("developers")
+
         return try {
-            docRef.set(payload).await()
-            writeAuditLog("UPSERT_STAFF", docRef.path, "${staff.userId} -> ${staff.role} (disabled=${staff.disabled})")
+            val allStaff = db.collection("staff").get().await().toObjects(StaffMember::class.java)
+            val existingSelf = allStaff.find { it.id == docId }
+            val wasActiveDev = existingSelf != null && existingSelf.role == "developer" && !existingSelf.disabled
+            val willBeActiveDev = normalizedRole == "developer" && !staff.disabled
+
+            if (docId == actorUid && wasActiveDev && !willBeActiveDev) {
+                return Result.failure(IllegalStateException("Developers cannot demote or disable their own account."))
+            }
+
+            val updatedActiveDevs = allStaff
+                .filter { it.id != docId && it.role == "developer" && !it.disabled }
+                .map { it.id }
+                .let { others -> if (willBeActiveDev) (others + docId).distinct() else others }
+
+            if (wasActiveDev && !willBeActiveDev && updatedActiveDevs.isEmpty()) {
+                return Result.failure(IllegalStateException("Cannot demote or disable the last active developer."))
+            }
+
+            val payload = buildMap<String, Any> {
+                put("userId", normalizedUserId)
+                put("displayName", staff.displayName.trim())
+                if (staff.email.isNotBlank()) put("email", staff.email.trim().lowercase())
+                put("role", normalizedRole)
+                put("disabled", staff.disabled)
+                put("mustChangePassword", staff.mustChangePassword)
+                put("createdBy", staff.createdBy.ifBlank { actorUid })
+                if (staff.lastLoginAt != null) put("lastLoginAt", staff.lastLoginAt)
+                put("createdAt", staff.createdAt ?: FieldValue.serverTimestamp())
+                put("updatedAt", FieldValue.serverTimestamp())
+            }
+
+            val batch = db.batch()
+            if (updatedActiveDevs.isNotEmpty()) {
+                batch.set(
+                    metaRef,
+                    mapOf("activeUids" to updatedActiveDevs, "updatedAt" to FieldValue.serverTimestamp())
+                )
+            }
+            batch.set(docRef, payload)
+            batch.commit().await()
+
+            writeAuditLog("UPSERT_STAFF", docRef.path, "$normalizedUserId -> $normalizedRole (disabled=${staff.disabled})")
             Result.success(docId)
         } catch (e: CancellationException) {
             throw e
@@ -791,10 +825,35 @@ class FestRepository(
     }
 
     suspend fun deleteStaffMember(staffId: String): Result<Unit> {
-        requireUserId()
+        val actorUid = requireUserId()
+        if (staffId == actorUid) {
+            return Result.failure(IllegalStateException("Cannot delete your own active developer account."))
+        }
         val docRef = db.collection("staff").document(staffId)
+        val metaRef = db.collection("staffMeta").document("developers")
+
         return try {
-            docRef.delete().await()
+            val allStaff = db.collection("staff").get().await().toObjects(StaffMember::class.java)
+            val target = allStaff.find { it.id == staffId }
+            val wasActiveDev = target != null && target.role == "developer" && !target.disabled
+            val remainingActiveDevs = allStaff
+                .filter { it.id != staffId && it.role == "developer" && !it.disabled }
+                .map { it.id }
+
+            if (wasActiveDev && remainingActiveDevs.isEmpty()) {
+                return Result.failure(IllegalStateException("Cannot delete the last active developer."))
+            }
+
+            val batch = db.batch()
+            if (remainingActiveDevs.isNotEmpty()) {
+                batch.set(
+                    metaRef,
+                    mapOf("activeUids" to remainingActiveDevs, "updatedAt" to FieldValue.serverTimestamp())
+                )
+            }
+            batch.delete(docRef)
+            batch.commit().await()
+
             writeAuditLog("DELETE_STAFF", docRef.path)
             Result.success(Unit)
         } catch (e: CancellationException) {
@@ -805,18 +864,27 @@ class FestRepository(
         }
     }
 
-    suspend fun setMaintenanceMode(enabled: Boolean, bannerMessage: String): Result<Unit> {
+    suspend fun updateAppConfig(
+        maintenanceMode: Boolean,
+        bannerMessage: String,
+        minSupportedVersionCode: Int
+    ): Result<Unit> {
         val actorUid = requireUserId()
         val docRef = db.collection("appConfig").document("maintenance")
         val payload = mapOf(
-            "maintenanceMode" to enabled,
+            "maintenanceMode" to maintenanceMode,
             "bannerMessage" to bannerMessage.trim(),
+            "minSupportedVersionCode" to minSupportedVersionCode.coerceIn(1, 100000),
             "updatedBy" to actorUid,
             "updatedAt" to FieldValue.serverTimestamp()
         )
         return try {
             docRef.set(payload).await()
-            writeAuditLog("SET_MAINTENANCE_MODE", docRef.path, "enabled=$enabled")
+            writeAuditLog(
+                "UPDATE_APP_CONFIG",
+                docRef.path,
+                "maintenance=$maintenanceMode, minVer=${minSupportedVersionCode.coerceIn(1, 100000)}"
+            )
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
@@ -826,10 +894,13 @@ class FestRepository(
         }
     }
 
+    suspend fun setMaintenanceMode(enabled: Boolean, bannerMessage: String, minVersion: Int = 1): Result<Unit> =
+        updateAppConfig(enabled, bannerMessage, minVersion)
+
     suspend fun seedSampleDataToFirestore(): Result<Unit> {
         val actorUid = requireUserId()
         return try {
-            val bundle = bundledSample
+            val bundle = loadSampleBundle()
             bundle.venues.forEach { venue -> upsertVenue(venue) }
             bundle.events.forEach { event -> upsertEvent(event) }
             bundle.performersByEvent.forEach { (eventId, performers) ->

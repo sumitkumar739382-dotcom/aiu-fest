@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,8 +21,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -28,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +46,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +55,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
+import com.example.BuildConfig
 import com.example.R
-import com.example.auth.StaffAuthHelper
 import com.example.data.local.LocalUserPrefs
 import com.example.data.model.Contingent
 import com.example.data.model.FestEvent
@@ -76,12 +80,13 @@ fun SettingsAndScheduleScreen(
     onContingentChange: (String?) -> Unit,
     onOpenStaffLogin: () -> Unit,
     onOpenAdmin: () -> Unit,
-    onStaffSignedOut: () -> Unit
+    onStaffSignedOut: () -> Unit,
+    onShowMessage: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember { CredentialManager.create(context) }
     var showContingentPicker by remember { mutableStateOf(false) }
+    var showAboutDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
 
     val events = (eventsState as? UiState.Success)?.data.orEmpty()
     val savedEvents = remember(events, prefs.savedEventIds) {
@@ -202,7 +207,6 @@ fun SettingsAndScheduleScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        // Language
                         Text(
                             text = stringResource(R.string.language_setting),
                             style = MaterialTheme.typography.titleMedium
@@ -222,7 +226,6 @@ fun SettingsAndScheduleScreen(
                             )
                         }
 
-                        // Theme
                         Text(
                             text = stringResource(R.string.theme_setting),
                             style = MaterialTheme.typography.titleMedium
@@ -248,7 +251,6 @@ fun SettingsAndScheduleScreen(
                             )
                         }
 
-                        // My Contingent
                         Text(
                             text = stringResource(R.string.contingent_setting),
                             style = MaterialTheme.typography.titleMedium
@@ -263,6 +265,69 @@ fun SettingsAndScheduleScreen(
                             Text(
                                 text = myContingent?.universityName ?: stringResource(R.string.not_selected)
                             )
+                        }
+                    }
+                }
+            }
+
+            // About, Privacy Policy, Report a Problem
+            item {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(8.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { showAboutDialog = true }
+                                .padding(horizontal = 12.dp, vertical = 14.dp)
+                                .testTag("settings_about_button"),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text("v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • BHU Varanasi", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        HorizontalDivider()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { showPrivacyDialog = true }
+                                .padding(horizontal = 12.dp, vertical = 14.dp)
+                                .testTag("settings_privacy_button"),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(stringResource(R.string.privacy_policy_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        }
+                        HorizontalDivider()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    val mailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                                        data = Uri.parse("mailto:support@aiubhu-fest.org")
+                                        putExtra(Intent.EXTRA_SUBJECT, "AIU Youth Fest App Issue (v${BuildConfig.VERSION_NAME})")
+                                    }
+                                    runCatching { context.startActivity(mailIntent) }
+                                        .onFailure { onShowMessage(context.getString(R.string.email_open_failed)) }
+                                }
+                                .padding(horizontal = 12.dp, vertical = 14.dp)
+                                .testTag("settings_report_problem_button"),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Rounded.BugReport, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(stringResource(R.string.report_problem_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -307,11 +372,7 @@ fun SettingsAndScheduleScreen(
                                         Text(stringResource(R.string.tile_admin))
                                     }
                                     OutlinedButton(
-                                        onClick = {
-                                            StaffAuthHelper.signOut(credentialManager, scope) {
-                                                onStaffSignedOut()
-                                            }
-                                        },
+                                        onClick = onStaffSignedOut,
                                         modifier = Modifier.testTag("staff_logout_button")
                                     ) {
                                         Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -374,6 +435,32 @@ fun SettingsAndScheduleScreen(
                 TextButton(onClick = { showContingentPicker = false }) {
                     Text("Close")
                 }
+            }
+        )
+    }
+
+    if (showAboutDialog) {
+        AlertDialog(
+            onDismissRequest = { showAboutDialog = false },
+            title = { Text(stringResource(R.string.about_title)) },
+            text = {
+                Text(stringResource(R.string.about_body, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
+            },
+            confirmButton = {
+                TextButton(onClick = { showAboutDialog = false }) { Text("OK") }
+            }
+        )
+    }
+
+    if (showPrivacyDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyDialog = false },
+            title = { Text(stringResource(R.string.privacy_policy_title)) },
+            text = {
+                Text(stringResource(R.string.privacy_policy_body))
+            },
+            confirmButton = {
+                TextButton(onClick = { showPrivacyDialog = false }) { Text("OK") }
             }
         )
     }

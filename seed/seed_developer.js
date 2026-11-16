@@ -5,7 +5,10 @@
  * Usage:
  *   GOOGLE_APPLICATION_CREDENTIALS=./seed/serviceAccountKey.json \
  *   FIRESTORE_DATABASE_ID=ai-studio-android-aiuyouth-3967d755-2e34-4566-ab7f-1cd97e331e18 \
- *   node seed/seed_developer.js <userId> <password> [displayName]
+ *   node seed/seed_developer.js <userId_or_full_email> <password> [displayName]
+ *
+ * Example:
+ *   node seed/seed_developer.js sumit_kcc StrongTempPass#26 "Sumit Kumar (KCC)"
  */
 
 const fs = require("node:fs");
@@ -19,7 +22,10 @@ if (!userIdArg || !passwordArg) {
   process.exit(1);
 }
 
-const normalizedUserId = userIdArg.trim().toLowerCase();
+const INTERNAL_DOMAIN = "aiuBHU.internal";
+const trimmed = userIdArg.trim();
+const normalizedUserId = (trimmed.includes("@") ? trimmed.split("@")[0] : trimmed).toLowerCase();
+
 if (!/^[a-z0-9._-]{2,64}$/.test(normalizedUserId)) {
   console.error("Invalid userId: must be 2-64 alphanumeric, dot, underscore, or hyphen characters.");
   process.exit(1);
@@ -30,14 +36,15 @@ if (passwordArg.length < 8) {
 }
 
 admin.initializeApp();
-const databaseId = process.env.FIRESTORE_DATABASE_ID || "ai-studio-android-aiuyouth-3967d755-2e34-4566-ab7f-1cd97e331e18";
+const databaseId =
+  process.env.FIRESTORE_DATABASE_ID || "ai-studio-android-aiuyouth-3967d755-2e34-4566-ab7f-1cd97e331e18";
 const db = admin.firestore();
 if (databaseId && databaseId !== "(default)") {
   db.settings({ databaseId });
 }
 
 async function run() {
-  const email = `${normalizedUserId}@aiufest.internal`;
+  const email = `${normalizedUserId}@${INTERNAL_DOMAIN}`;
   let userRecord;
   try {
     userRecord = await admin.auth().getUserByEmail(email);
@@ -60,13 +67,25 @@ async function run() {
   await admin.auth().setCustomUserClaims(userRecord.uid, { role: "developer" });
   await db.collection("staff").doc(userRecord.uid).set({
     userId: normalizedUserId,
-    displayName: displayNameArg || "Lead Developer",
+    displayName: displayNameArg || "KCC Lead Developer",
     email,
     role: "developer",
     disabled: false,
     mustChangePassword: false,
     createdBy: "seed_script",
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+
+  // Ensure authoritative active developer set exists in staffMeta/developers
+  const activeDevsSnap = await db
+    .collection("staff")
+    .where("role", "==", "developer")
+    .where("disabled", "==", false)
+    .get();
+  const activeUids = Array.from(new Set([userRecord.uid, ...activeDevsSnap.docs.map((d) => d.id)]));
+  await db.collection("staffMeta").doc("developers").set({
+    activeUids,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
 
@@ -125,6 +144,7 @@ async function run() {
     batch.set(db.collection("appConfig").doc("maintenance"), {
       maintenanceMode: false,
       bannerMessage: "",
+      minSupportedVersionCode: 1,
       updatedBy: userRecord.uid,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
