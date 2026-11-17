@@ -17,12 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.Help
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.rounded.BookmarkAdded
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Event
@@ -44,8 +39,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -55,7 +52,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -104,16 +105,15 @@ object FestRoutes {
 private data class BottomTab(
     val route: String,
     val labelRes: Int,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector
+    val icon: ImageVector
 )
 
 private val MAIN_TABS = listOf(
-    BottomTab(FestRoutes.HOME, R.string.nav_home, Icons.Rounded.Home, Icons.Outlined.Home),
-    BottomTab(FestRoutes.EVENTS, R.string.nav_events, Icons.Rounded.Event, Icons.Outlined.Event),
-    BottomTab(FestRoutes.VENUES, R.string.nav_venues, Icons.Rounded.LocationOn, Icons.Outlined.LocationOn),
-    BottomTab(FestRoutes.NOTICES, R.string.nav_notices, Icons.Rounded.Campaign, Icons.Outlined.Campaign),
-    BottomTab(FestRoutes.HELP, R.string.nav_help, Icons.AutoMirrored.Rounded.Help, Icons.AutoMirrored.Outlined.HelpOutline)
+    BottomTab(FestRoutes.HOME, R.string.nav_home, Icons.Rounded.Home),
+    BottomTab(FestRoutes.EVENTS, R.string.nav_events, Icons.Rounded.Event),
+    BottomTab(FestRoutes.VENUES, R.string.nav_venues, Icons.Rounded.LocationOn),
+    BottomTab(FestRoutes.NOTICES, R.string.nav_notices, Icons.Rounded.Campaign),
+    BottomTab(FestRoutes.HELP, R.string.nav_help, Icons.AutoMirrored.Rounded.Help)
 )
 
 private val SECONDARY_MAIN_TABS = setOf(
@@ -153,6 +153,8 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
     val participantsList by viewModel.participantsList.collectAsStateWithLifecycle()
     val importBatches by viewModel.importBatches.collectAsStateWithLifecycle()
     val importUiState by viewModel.importUiState.collectAsStateWithLifecycle()
+    val staffLoginBanner by viewModel.staffLoginBanner.collectAsStateWithLifecycle()
+    val prefilledStaffUserId by viewModel.prefilledStaffUserId.collectAsStateWithLifecycle()
 
     val baseContext = LocalContext.current
     val existingRegistryOwner = LocalActivityResultRegistryOwner.current
@@ -186,10 +188,33 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentDestination = navBackStackEntry?.destination
             val currentRoute = currentDestination?.route
+            val lifecycleOwner = LocalLifecycleOwner.current
+
+            DisposableEffect(lifecycleOwner, viewModel) {
+                val observer = LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_START) {
+                        viewModel.onAppForegrounded()
+                    }
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+            }
 
             LaunchedEffect(Unit) {
                 viewModel.snackbarMessages.collect { msg ->
                     snackbarHostState.showSnackbar(msg)
+                }
+            }
+
+            LaunchedEffect(Unit) {
+                viewModel.navigateToStaffLogin.collect {
+                    val activeRoute = navController.currentBackStackEntry?.destination?.route
+                    if (activeRoute != FestRoutes.STAFF_LOGIN) {
+                        navController.navigate(FestRoutes.STAFF_LOGIN) {
+                            popUpTo(FestRoutes.ADMIN) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
                 }
             }
 
@@ -231,6 +256,10 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                         topBar = {
                             if (isMainTab) {
                                 TopAppBar(
+                                    colors = TopAppBarDefaults.topAppBarColors(
+                                        containerColor = MaterialTheme.colorScheme.background,
+                                        titleContentColor = MaterialTheme.colorScheme.onBackground
+                                    ),
                                     title = {
                                         val titleRes = MAIN_TABS.find { it.route == currentRoute }?.labelRes ?: R.string.app_name
                                         Text(
@@ -238,7 +267,8 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                                 stringResource(R.string.app_name)
                                             } else {
                                                 stringResource(titleRes)
-                                            }
+                                            },
+                                            fontWeight = FontWeight.Bold
                                         )
                                     },
                                     actions = {
@@ -463,7 +493,11 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onSignInWithUserId = viewModel::signInWithUserId,
                                         onCompletePasswordChange = viewModel::completePasswordChange,
                                         onSignOut = viewModel::onStaffSignedOut,
-                                        onClearDenied = viewModel::clearDeniedState
+                                        onClearDenied = viewModel::clearDeniedState,
+                                        loginBanner = staffLoginBanner,
+                                        prefilledUserId = prefilledStaffUserId,
+                                        onClearLoginBanner = viewModel::clearStaffLoginBanner,
+                                        onClearPrefilledUserId = viewModel::clearPrefilledStaffUserId
                                     )
                                 }
 
@@ -507,7 +541,16 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onSaveStaffMember = viewModel::saveStaffMember,
                                         onDeleteStaffMember = viewModel::deleteStaffMember,
                                         onUpdateAppConfig = viewModel::updateAppConfig,
-                                        onSeedCloud = viewModel::seedSampleDataToCloud
+                                        onSeedCloud = viewModel::seedSampleDataToCloud,
+                                        onLogOut = {
+                                            viewModel.onStaffSignedOut()
+                                            navController.navigate(FestRoutes.HOME) {
+                                                popUpTo(navController.graph.findStartDestination().id) {
+                                                    inclusive = true
+                                                }
+                                                launchSingleTop = true
+                                            }
+                                        }
                                     )
                                 }
                             }
@@ -533,7 +576,7 @@ private fun TabIconWithBadge(
         }
     ) {
         Icon(
-            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+            imageVector = tab.icon,
             contentDescription = stringResource(tab.labelRes)
         )
     }

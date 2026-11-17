@@ -1,8 +1,6 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,19 +18,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -56,14 +54,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.Notice
+import com.example.ui.components.DetailErrorBoundary
+import com.example.ui.components.FestCard
 import com.example.ui.components.StateContainer
 import com.example.ui.theme.AlertCrimson
-import com.example.ui.theme.BhuSaffron
+import com.example.ui.theme.BhuSaffronDeep
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
 import com.example.ui.viewmodel.UiState
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -84,8 +85,8 @@ fun NoticesScreen(
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = FestSpacing.md, vertical = FestSpacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
         ) {
             val filters = listOf(
                 "all" to R.string.filter_all,
@@ -112,15 +113,17 @@ fun NoticesScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = FestSpacing.md),
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(
                     onClick = { onMarkAllRead(noticesState.data) },
-                    modifier = Modifier.testTag("mark_all_notices_read")
+                    modifier = Modifier
+                        .heightIn(min = FestDimens.MinTouchTarget)
+                        .testTag("mark_all_notices_read")
                 ) {
                     Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(FestSpacing.xxs))
                     Text(
                         text = stringResource(R.string.mark_all_read),
                         style = MaterialTheme.typography.labelMedium,
@@ -148,47 +151,38 @@ fun NoticesScreen(
             } else {
                 LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(FestSpacing.md),
+                    verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                 ) {
                     items(filtered, key = { it.id }) { notice ->
                         val isUnread = !readNoticeIds.contains(notice.id)
                         val isAlert = notice.type.equals("alert", ignoreCase = true)
 
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
-                                .clickable {
-                                    onMarkRead(notice.id)
-                                    onOpenNotice(notice.id)
-                                }
-                                .testTag("notice_card_${notice.id}"),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isAlert) {
-                                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
-                                } else {
-                                    MaterialTheme.colorScheme.surface
-                                }
-                            ),
-                            border = BorderStroke(
-                                width = if (isAlert || isUnread) 1.5.dp else 1.dp,
-                                color = when {
-                                    isAlert -> AlertCrimson
-                                    isUnread -> BhuSaffron
-                                    else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                                }
-                            )
+                        FestCard(
+                            onClick = {
+                                onMarkRead(notice.id)
+                                onOpenNotice(notice.id)
+                            },
+                            containerColor = if (isAlert) {
+                                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                            borderColor = when {
+                                isAlert -> AlertCrimson.copy(alpha = 0.7f)
+                                isUnread -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f)
+                                else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+                            },
+                            modifier = Modifier.testTag("notice_card_${notice.id}")
                         ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
+                            Column(modifier = Modifier.padding(FestSpacing.md)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
@@ -199,22 +193,22 @@ fun NoticesScreen(
                                         )
                                         Surface(
                                             color = if (isAlert) AlertCrimson else MaterialTheme.colorScheme.secondaryContainer,
-                                            shape = RoundedCornerShape(50)
+                                            shape = FestDimens.PillShape
                                         ) {
                                             Text(
                                                 text = if (isAlert) stringResource(R.string.alert_badge) else notice.type.uppercase(),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = if (isAlert) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                                modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = 2.dp)
                                             )
                                         }
                                         if (notice.pinned) {
                                             Surface(
                                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                                shape = RoundedCornerShape(50)
+                                                shape = FestDimens.PillShape
                                             ) {
                                                 Row(
-                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                                    modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = 2.dp),
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     Icon(
@@ -223,7 +217,7 @@ fun NoticesScreen(
                                                         modifier = Modifier.size(11.dp),
                                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                                                     )
-                                                    Spacer(modifier = Modifier.width(3.dp))
+                                                    Spacer(modifier = Modifier.width(FestSpacing.xxs))
                                                     Text(
                                                         text = stringResource(R.string.pinned_badge),
                                                         style = MaterialTheme.typography.labelSmall,
@@ -238,39 +232,51 @@ fun NoticesScreen(
                                             modifier = Modifier
                                                 .size(10.dp)
                                                 .clip(CircleShape)
-                                                .background(BhuSaffron)
+                                                .background(BhuSaffronDeep)
                                         )
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(FestSpacing.xs))
                                 Text(
                                     text = notice.title,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(FestSpacing.xxs))
                                 Text(
                                     text = notice.body,
-                                    style = MaterialTheme.typography.bodyMedium
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(FestSpacing.sm))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = notice.createdAt?.toDate()?.let { dateFormatter.format(it) } ?: "Just now",
+                                        text = notice.createdAt?.toDate()?.let { dateFormatter.format(it) }
+                                            ?: stringResource(R.string.just_now),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     if (!notice.eventId.isNullOrBlank()) {
-                                        Text(
-                                            text = "View details →",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                text = stringResource(R.string.view_details),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                            Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -305,45 +311,33 @@ fun NoticeDetailScreen(
         }
     ) { innerPadding ->
         if (noticesState is UiState.Loading && notice == null) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                    .padding(innerPadding)
+                    .padding(FestSpacing.lg),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(FestSpacing.sm))
+                Text(
+                    text = stringResource(R.string.loading_data),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             return@Scaffold
         }
 
         if (noticesState is UiState.Error || notice == null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(24.dp)
-                    .testTag("notice_error_boundary"),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = stringResource(R.string.something_went_wrong),
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(52.dp)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.something_went_wrong),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(18.dp))
-                Button(onClick = onBack, modifier = Modifier.testTag("notice_error_go_back")) {
-                    Text(stringResource(R.string.go_back))
-                }
-            }
+            DetailErrorBoundary(
+                message = (noticesState as? UiState.Error)?.message,
+                containerTag = "notice_error_boundary",
+                buttonTag = "notice_error_go_back",
+                onBack = onBack,
+                modifier = Modifier.padding(innerPadding)
+            )
             return@Scaffold
         }
 
@@ -352,23 +346,28 @@ fun NoticeDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(FestSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(FestSpacing.md)
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Surface(
                     color = if (isAlert) AlertCrimson else MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(50)
+                    shape = FestDimens.PillShape
                 ) {
                     Text(
                         text = if (isAlert) stringResource(R.string.alert_badge) else notice.type.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isAlert) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
                     )
                 }
                 Text(
-                    text = notice.createdAt?.toDate()?.let { dateFormatter.format(it) } ?: "Just now",
+                    text = notice.createdAt?.toDate()?.let { dateFormatter.format(it) }
+                        ?: stringResource(R.string.just_now),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -376,20 +375,15 @@ fun NoticeDetailScreen(
 
             Text(
                 text = notice.title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground
             )
 
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            FestCard {
                 Text(
                     text = notice.body,
                     style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(FestSpacing.md)
                 )
             }
 
@@ -397,15 +391,15 @@ fun NoticeDetailScreen(
             if (!linkedEventId.isNullOrBlank()) {
                 Button(
                     onClick = { onOpenEvent(linkedEventId) },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = FestDimens.CardShape,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .heightIn(min = FestDimens.MinTouchTarget)
                         .testTag("notice_open_linked_event")
                 ) {
                     Icon(Icons.Rounded.Event, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("View Linked Event")
+                    Spacer(modifier = Modifier.width(FestSpacing.xs))
+                    Text(stringResource(R.string.view_linked_event))
                 }
             }
         }

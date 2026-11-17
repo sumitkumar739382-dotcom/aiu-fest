@@ -8,37 +8,37 @@
     <string name="nav_help">Help</string>
 
     <string name="welcome_title">Welcome to AIU National Youth Fest</string>
-    <string name="welcome_desc">Hosted by Banaras Hindu University, Varanasi. Explore events, campus venues, live notices, and emergency assistance without signing in.</string>
+    <string name="welcome_desc">Hosted at Banaras Hindu University, Varanasi. Browse stages, live schedules, campus maps, and 24x7 support—no sign-in needed.</string>
     <string name="quick_access">Quick Services</string>
     <string name="tile_events">Events</string>
-    <string name="tile_events_sub">Competitions &amp; Rules</string>
+    <string name="tile_events_sub">Stages &amp; rules</string>
     <string name="tile_venues">Venues</string>
-    <string name="tile_venues_sub">Campus Map &amp; Status</string>
+    <string name="tile_venues_sub">Campus map &amp; status</string>
     <string name="tile_notices">Notice Board</string>
-    <string name="tile_notices_sub">Live Announcements</string>
+    <string name="tile_notices_sub">Live updates</string>
     <string name="tile_emergency">Emergency</string>
     <string name="tile_emergency_sub">24x7 Campus SOS</string>
     <string name="tile_schedule">My Schedule</string>
-    <string name="tile_schedule_sub">Saved Reminders</string>
+    <string name="tile_schedule_sub">Saved reminders</string>
     <string name="tile_contingents">Contingents</string>
-    <string name="tile_contingents_sub">Universities &amp; Teams</string>
+    <string name="tile_contingents_sub">Universities &amp; teams</string>
     <string name="tile_settings">Settings</string>
-    <string name="tile_settings_sub">Language &amp; Theme</string>
+    <string name="tile_settings_sub">Language &amp; theme</string>
     <string name="tile_admin">Admin Panel</string>
-    <string name="tile_admin_sub">Staff Management</string>
+    <string name="tile_admin_sub">Staff desk</string>
 
     <string name="featured_highlights">Featured Highlights</string>
     <string name="emergency_banner_title">24x7 Campus Emergency &amp; Proctorial Control</string>
     <string name="call_now">Call Now</string>
 
-    <string name="search_events">Search events, rules, or venues</string>
+    <string name="search_events">Search competitions, rules, or venues</string>
     <string name="all_categories">All</string>
     <string name="all_days">All Days</string>
     <string name="day_label">Day %1$d</string>
     <string name="duration_minutes">%1$d mins</string>
     <string name="save_to_schedule">Save to My Schedule</string>
     <string name="saved_in_schedule">Saved in My Schedule</string>
-    <string name="reminder_set_msg">Reminder scheduled 30 minutes before start</string>
+    <string name="reminder_set_msg">Reminder set for 30 minutes before start</string>
     <string name="rules_heading">Rules &amp; Guidelines</string>
     <string name="judging_heading">Judging Criteria</string>
     <string name="coordinator_heading">Event Coordinator</string>
@@ -50,6 +50,8 @@
     <string name="directions_heading">Step-by-Step Campus Directions</string>
     <string name="open_in_maps">Open in Maps</string>
     <string name="campus_map_title">BHU Campus Interactive Map</string>
+    <string name="all_venues_heading">Campus Venues</string>
+    <string name="from_landmark">From %1$s</string>
 
     <string name="filter_all">All</string>
     <string name="filter_general">General</string>
@@ -58,6 +60,9 @@
     <string name="mark_all_read">Mark all read</string>
     <string name="pinned_badge">PINNED</string>
     <string name="alert_badge">ALERT</string>
+    <string name="just_now">Just now</string>
+    <string name="view_details">View details</string>
+    <string name="view_linked_event">View Linked Event</string>
 
     <string name="emergency_contacts_title">Emergency Contacts (Tap to Call)</string>
     <string name="contingents_title">Participating Universities &amp; Contingents</string>
@@ -67,7 +72,7 @@
 
     <string name="settings_title">My Schedule &amp; Settings</string>
     <string name="my_schedule_title">My Schedule</string>
-    <string name="no_saved_events">No saved events yet. Open any event to save it and schedule a 30-minute reminder.</string>
+    <string name="no_saved_events">No events saved yet. Open any competition to bookmark it and receive a 30-minute reminder before it begins.</string>
     <string name="language_setting">App Language</string>
     <string name="theme_setting">Appearance</string>
     <string name="theme_system">System</string>
@@ -78,37 +83,47 @@
 
     <string name="staff_login_link">Staff Login (Organisers, Officials &amp; Dev Team)</string>
     <string name="staff_login_title">Festival Staff Portal</string>
-    <string name="staff_login_desc">Participants and visitors do not need an account. Authorised staff sign in with their @aiuBHU.internal User ID and password.</string>
-    <string name="forgot_password_help">Need access or password reset? Contact the development team.</string>
+    <string name="staff_login_desc">Participants and guests do not need an account. Authorised festival staff sign in with their @aiuBHU.internal User ID and password.</string>
+    <string name="forgot_password_help">Need access or a password reset? Contact the dev team.</string>
     <string name="staff_userid_label">Staff User ID</string>
     <string name="staff_userid_hint">e.g. ananya_stagecoordinator</string>
     <string name="staff_password_label">Password</string>
     <string name="staff_login_button">Sign In</string>
     <string name="set_new_password_title">Set new password</string>
-    <string name="set_new_password_desc">Your account requires setting a new password (at least 8 characters) before accessing staff tools.</string>
+    <string name="set_new_password_desc">Before opening staff tools, choose a new password of at least 8 characters.</string>
     <string name="new_password_label">New Password</string>
     <string name="confirm_password_label">Confirm New Password</string>
     <string name="save_password_button">Save New Password</string>
     <string name="ask_dev_reset_hint">Ask the dev team to run the reset script</string>
     <string name="logout_button">Log Out</string>
-    <string name="maintenance_active_banner">Maintenance Mode Active: Some live updates may be paused.</string>
-    <string name="update_required_title">App Update Required</string>
-    <string name="update_required_desc">A newer version of AIU Youth Fest is available. Please update from the Play Store or official release link for the latest schedules and alerts.</string>
+    <string name="logout_confirm_message">Log out of the staff portal?</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="close_button">Close</string>
+    <string name="ok_button">OK</string>
+    <string name="password_updated_relogin">Password updated. Please sign in again with your new password.</string>
+    <string name="token_revoked_relogin">Your password was changed or your account was updated. Please sign in again.</string>
+    <string name="maintenance_active_banner">Festival Desk Notice: Live updates are temporarily paused for maintenance.</string>
+    <string name="update_required_title">App Update Available</string>
+    <string name="update_required_desc">A newer release of AIU Youth Fest is available. Please update for the latest stage times and live alerts.</string>
 
-    <string name="empty_results">No matching records found.</string>
-    <string name="schedule_publish_soon">Schedule will be published soon.</string>
-    <string name="venues_publish_soon">Venue directory will be published soon.</string>
-    <string name="notices_publish_soon">No official notices published yet.</string>
-    <string name="retry_button">Retry</string>
+    <string name="loading_data">Fetching live festival updates…</string>
+    <string name="empty_state_title">Nothing here yet</string>
+    <string name="error_state_title">Unable to load updates</string>
+    <string name="empty_results">No matching entries found. Try clearing a filter or searching another term.</string>
+    <string name="schedule_publish_soon">Event timings are being finalised and will appear here shortly.</string>
+    <string name="venues_publish_soon">BHU campus venue details will be published here shortly.</string>
+    <string name="notices_publish_soon">No official notices posted yet. Check back soon for stage announcements.</string>
+    <string name="retry_button">Try Again</string>
     <string name="back_cd">Navigate back</string>
 
     <string name="about_event_heading">About this event</string>
     <string name="program_schedule_heading">Program schedule</string>
+    <string name="slots_count">%1$d slots</string>
     <string name="venue_and_map_heading">Venue and map</string>
     <string name="how_to_reach_heading">How to reach</string>
     <string name="get_directions_google_maps">Get Directions on Google Maps</string>
-    <string name="performers_empty_placeholder">Schedule will be published soon by the stage desk.</string>
-    <string name="venue_missing_placeholder">Venue details are being updated. Check with the central helpdesk near Singh Dwar.</string>
+    <string name="performers_empty_placeholder">Stage slots will appear here as soon as the coordinator publishes the order.</string>
+    <string name="venue_missing_placeholder">Venue details are being updated. Please check with the central helpdesk near Singh Dwar.</string>
     <string name="event_description_placeholder">Flagship AIU National Youth Fest competition hosted at Banaras Hindu University.</string>
     <string name="status_upcoming">Upcoming</string>
     <string name="status_live">Performing now</string>
@@ -117,10 +132,13 @@
     <string name="pinch_zoom_hint">Pinch to zoom • Drag to pan</string>
     <string name="reset_zoom">Reset zoom</string>
     <string name="something_went_wrong">Something went wrong</string>
+    <string name="error_boundary_desc">We could not load this item right now. Return to the previous screen and try again.</string>
     <string name="go_back">Go back</string>
-    <string name="maps_open_failed">Could not open Google Maps or browser on this device.</string>
-    <string name="phone_open_failed">Could not open phone dialer on this device.</string>
-    <string name="email_open_failed">No email app found on this device. Contact support@aiubhu-fest.org</string>
+    <string name="saved_tag">Saved in schedule</string>
+    <string name="not_saved_tag">Not saved in schedule</string>
+    <string name="maps_open_failed">Could not open Google Maps or a web browser on this device.</string>
+    <string name="phone_open_failed">Could not open the phone dialer on this device.</string>
+    <string name="email_open_failed">No email app found on this device. Contact demogorgan1373@gmail.com</string>
 
     <string name="about_title">About</string>
     <string name="privacy_policy_title">Privacy Policy</string>

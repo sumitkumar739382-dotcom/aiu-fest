@@ -1,5 +1,6 @@
 package com.example.ui
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -8,15 +9,22 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -24,6 +32,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.BuildConfig
+import com.example.R
 import com.example.data.local.LocalUserPrefs
 import com.example.data.model.AppConfig
 import com.example.data.model.FestEvent
@@ -33,14 +43,21 @@ import com.example.data.model.StaffRole
 import com.example.data.model.Venue
 import com.example.ui.navigation.FestRoutes
 import com.example.ui.navigation.navigateToTopLevelTab
+import com.example.ui.screens.AdminPanelScreen
 import com.example.ui.screens.EventDetailScreen
 import com.example.ui.screens.EventsScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.SettingsAndScheduleScreen
 import com.example.ui.screens.StaffAuthScreen
+import com.example.ui.screens.buildReportProblemIntent
 import com.example.ui.theme.AiuYouthFestTheme
+import com.example.ui.viewmodel.ImportUiState
+import com.example.ui.viewmodel.StaffLoginBanner
 import com.example.ui.viewmodel.StaffSessionState
 import com.example.ui.viewmodel.UiState
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -458,5 +475,236 @@ class FestComposeUiTest {
         composeTestRule.onNodeWithText("Something went wrong").assertIsDisplayed()
         composeTestRule.onNodeWithTag("event_error_go_back").performClick()
         assertTrue(backClicked)
+    }
+
+    @Test
+    fun adminPanel_logoutButton_showsConfirmationAndClearsBackStackToHome() {
+        val activeSession = StaffSessionState.Authenticated(
+            uid = "u1",
+            staff = StaffMember(
+                id = "u1",
+                userId = "ananya_stagecoordinator",
+                displayName = "Ananya",
+                role = "organiser",
+                mustChangePassword = false
+            ),
+            role = StaffRole.ORGANISER
+        )
+        var signedOutCalled = false
+        lateinit var navRef: NavHostController
+
+        composeTestRule.setContent {
+            AiuYouthFestTheme {
+                val navController = rememberNavController()
+                navRef = navController
+                var sessionState by remember { mutableStateOf<StaffSessionState>(activeSession) }
+
+                NavHost(navController = navController, startDestination = FestRoutes.HOME) {
+                    composable(FestRoutes.HOME) {
+                        HomeScreen(
+                            highlightsState = UiState.Success(emptyList()),
+                            emergencyContactsState = UiState.Success(emptyList()),
+                            appConfig = AppConfig(),
+                            unreadNoticesCount = 0,
+                            myContingent = null,
+                            staffSession = sessionState,
+                            onNavigateToEvents = {},
+                            onNavigateToVenues = {},
+                            onNavigateToNotices = {},
+                            onNavigateToHelp = {},
+                            onNavigateToSettings = {},
+                            onNavigateToAdmin = { navController.navigate(FestRoutes.ADMIN) },
+                            onOpenEvent = {}
+                        )
+                    }
+                    composable(FestRoutes.ADMIN) {
+                        AdminPanelScreen(
+                            staffSession = sessionState,
+                            eventsState = UiState.Success(emptyList()),
+                            venuesState = UiState.Success(emptyList()),
+                            noticesState = UiState.Success(emptyList()),
+                            contingentsState = UiState.Success(emptyList()),
+                            participantsList = emptyList(),
+                            importBatches = emptyList(),
+                            importUiState = ImportUiState(),
+                            staffList = emptyList(),
+                            auditLogs = emptyList(),
+                            appConfig = AppConfig(),
+                            observePerformers = { flowOf(emptyList()) },
+                            onBack = { navController.popBackStack() },
+                            onOpenPasswordChange = {},
+                            onSaveEvent = {},
+                            onDeleteEvent = {},
+                            onSavePerformer = { _, _ -> },
+                            onDeletePerformer = { _, _ -> },
+                            onReorderPerformers = { _, _ -> },
+                            onSaveVenue = {},
+                            onSetVenueStatus = { _, _ -> },
+                            onPostNotice = {},
+                            onDeleteNotice = {},
+                            onSaveContingent = {},
+                            onDeleteContingent = {},
+                            onSelectImportMode = {},
+                            onLoadImportFile = {},
+                            onUpdateRegistrationColumn = { _, _ -> },
+                            onUpdateScheduleColumn = { _, _ -> },
+                            onCommitImport = {},
+                            onUndoLastImport = {},
+                            onSaveStaffMember = {},
+                            onDeleteStaffMember = {},
+                            onUpdateAppConfig = { _, _, _ -> },
+                            onSeedCloud = {},
+                            onLogOut = {
+                                signedOutCalled = true
+                                sessionState = StaffSessionState.PublicVisitor
+                                navController.navigate(FestRoutes.HOME) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        inclusive = true
+                                    }
+                                    launchSingleTop = true
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle { navRef.navigate(FestRoutes.ADMIN) }
+        composeTestRule.waitForIdle()
+        assertEquals(FestRoutes.ADMIN, navRef.currentBackStackEntry?.destination?.route)
+
+        // Tap Log Out in Admin top app bar -> Cancel keeps user in Admin Panel
+        composeTestRule.onNodeWithTag("admin_logout_button").assertIsDisplayed().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("admin_logout_dialog").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Log out of the staff portal?").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("admin_logout_cancel").performClick()
+        composeTestRule.waitForIdle()
+        assertFalse(signedOutCalled)
+        assertEquals(FestRoutes.ADMIN, navRef.currentBackStackEntry?.destination?.route)
+
+        // Confirm Log Out -> returns to Home and clears Admin from back stack
+        composeTestRule.onNodeWithTag("admin_logout_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("admin_logout_confirm").performClick()
+        composeTestRule.waitForIdle()
+        assertTrue(signedOutCalled)
+        assertEquals(FestRoutes.HOME, navRef.currentBackStackEntry?.destination?.route)
+        composeTestRule.runOnIdle {
+            assertFalse("Back from Home after logout must not return to Admin Panel", navRef.popBackStack())
+        }
+    }
+
+    @Test
+    fun staffAuthScreen_passwordChangeSuccess_signsOutPrefillsUserIdAndShowsNotice() {
+        val tempSession = StaffSessionState.Authenticated(
+            uid = "u1",
+            staff = StaffMember(
+                id = "u1",
+                userId = "ananya_stagecoordinator",
+                displayName = "Ananya",
+                role = "organiser",
+                mustChangePassword = true
+            ),
+            role = StaffRole.ORGANISER
+        )
+
+        composeTestRule.setContent {
+            AiuYouthFestTheme {
+                var session by remember { mutableStateOf<StaffSessionState>(tempSession) }
+                var banner by remember { mutableStateOf<StaffLoginBanner?>(null) }
+                var prefilled by remember { mutableStateOf<String?>(null) }
+
+                StaffAuthScreen(
+                    staffSession = session,
+                    prefs = LocalUserPrefs(),
+                    onBack = {},
+                    onAuthenticated = {},
+                    onSignInWithUserId = { _, _ -> Result.success("u1") },
+                    onCompletePasswordChange = {
+                        session = StaffSessionState.PublicVisitor
+                        prefilled = "ananya_stagecoordinator"
+                        banner = StaffLoginBanner("Password updated. Please sign in again with your new password.")
+                        Result.success(Unit)
+                    },
+                    onSignOut = {},
+                    onClearDenied = {},
+                    loginBanner = banner,
+                    prefilledUserId = prefilled,
+                    onClearLoginBanner = { banner = null },
+                    onClearPrefilledUserId = { prefilled = null }
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("set_new_password_input").performScrollTo().performTextInput("StrongPass#2026")
+        composeTestRule.onNodeWithTag("confirm_new_password_input").performScrollTo().performTextInput("StrongPass#2026")
+        composeTestRule.onNodeWithTag("save_new_password_button").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("staff_auth_notice_banner").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Password updated. Please sign in again with your new password.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("staff_userid_input").performScrollTo().assertTextContains("ananya_stagecoordinator")
+        composeTestRule.onNodeWithTag("staff_password_input").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsReportProblem_usesDemogorganEmailSubjectDiagnosticsAndNoPii() {
+        val intent = buildReportProblemIntent()
+        assertEquals(Intent.ACTION_SENDTO, intent.action)
+        assertEquals("mailto:demogorgan1373@gmail.com", intent.dataString)
+        assertEquals("AIU Youth Fest - Problem report", intent.getStringExtra(Intent.EXTRA_SUBJECT))
+        val body = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        assertTrue(body.contains(BuildConfig.VERSION_NAME))
+        assertTrue(body.contains(BuildConfig.VERSION_CODE.toString()))
+        assertTrue(body.contains("Android version:"))
+        assertTrue(body.contains("Device model:"))
+        assertTrue(body.contains("\n\n"))
+        assertFalse(body.contains("@aiuBHU.internal", ignoreCase = true))
+
+        var shownFallbackMsg: String? = null
+        var emailFailedString = ""
+        composeTestRule.setContent {
+            val ctx = LocalContext.current
+            emailFailedString = ctx.getString(R.string.email_open_failed)
+            AiuYouthFestTheme {
+                SettingsAndScheduleScreen(
+                    prefs = LocalUserPrefs(),
+                    eventsState = UiState.Success(emptyList()),
+                    venuesState = UiState.Success(emptyList()),
+                    contingentsState = UiState.Success(emptyList()),
+                    staffSession = StaffSessionState.PublicVisitor,
+                    onBack = {},
+                    onOpenEvent = {},
+                    onRemoveSavedEvent = { _, _ -> },
+                    onLanguageChange = {},
+                    onThemeChange = {},
+                    onContingentChange = {},
+                    onOpenStaffLogin = {},
+                    onOpenAdmin = {},
+                    onStaffSignedOut = {},
+                    onShowMessage = { shownFallbackMsg = it }
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        assertTrue(emailFailedString.contains("demogorgan1373@gmail.com"))
+        assertFalse(emailFailedString.contains("support@aiubhu-fest.org"))
+        composeTestRule.onNode(
+            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(
+                androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
+            )
+        ).performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_report_problem_button"))
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("settings_report_problem_button").performClick()
+        composeTestRule.waitForIdle()
+        // Under Robolectric without an installed email client, startActivity throws and triggers the fallback message
+        if (shownFallbackMsg != null) {
+            assertTrue(shownFallbackMsg!!.contains("demogorgan1373@gmail.com"))
+        }
     }
 }

@@ -32,6 +32,7 @@ async function run() {
   const newTempPassword = generateRandomTempPassword(10);
 
   await admin.auth().updateUser(userRecord.uid, { password: newTempPassword });
+  await admin.auth().revokeRefreshTokens(userRecord.uid);
   await db.collection("staff").doc(userRecord.uid).update({
     mustChangePassword: true,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),

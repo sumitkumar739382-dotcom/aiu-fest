@@ -1,26 +1,71 @@
 package com.example.ui.theme
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+
+/**
+ * Fixed spacing scale (4, 8, 12, 16, 24 dp) used consistently across every screen.
+ */
+object FestSpacing {
+    val xxs = 4.dp
+    val xs = 8.dp
+    val sm = 12.dp
+    val md = 16.dp
+    val lg = 24.dp
+}
+
+/**
+ * Unified corner radius, elevation, and touch-target dimensions for the AIU Youth Fest design system.
+ */
+object FestDimens {
+    val CornerRadius = 16.dp
+    val CardElevation = 1.dp
+    val BorderWidth = 1.dp
+    val MinTouchTarget = 48.dp
+    val CardShape = RoundedCornerShape(CornerRadius)
+    val PillShape = RoundedCornerShape(50)
+}
+
+object FestCardDefaults {
+    @Composable
+    fun colors(containerColor: Color = MaterialTheme.colorScheme.surface): CardColors =
+        CardDefaults.cardColors(containerColor = containerColor)
+
+    @Composable
+    fun elevation(): CardElevation =
+        CardDefaults.cardElevation(defaultElevation = FestDimens.CardElevation)
+
+    @Composable
+    fun border(color: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)): BorderStroke =
+        BorderStroke(FestDimens.BorderWidth, color)
+}
+
+val LocalFestDarkTheme = staticCompositionLocalOf { false }
 
 private val LightColorScheme = lightColorScheme(
     primary = BhuMaroon,
     onPrimary = Color.White,
     primaryContainer = BhuMaroonContainer,
     onPrimaryContainer = BhuOnMaroonContainer,
-    secondary = BhuSaffron,
+    secondary = BhuSaffronDeep,
     onSecondary = Color.White,
     secondaryContainer = BhuSaffronContainer,
     onSecondaryContainer = BhuOnSaffronContainer,
-    tertiary = BhuSaffronDeep,
-    onTertiary = Color.White,
+    tertiary = BhuSaffron,
+    onTertiary = BhuInk,
     background = BhuCream,
     onBackground = BhuInk,
     surface = BhuIvory,
@@ -44,7 +89,7 @@ private val DarkColorScheme = darkColorScheme(
     secondaryContainer = BhuDarkSecondaryContainer,
     onSecondaryContainer = BhuDarkCreamText,
     tertiary = BhuSaffron,
-    onTertiary = Color.White,
+    onTertiary = BhuDarkOnSecondary,
     background = BhuDarkBg,
     onBackground = BhuDarkCreamText,
     surface = BhuDarkSurface,
@@ -58,11 +103,13 @@ private val DarkColorScheme = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6)
 )
 
+// One corner radius (16.dp) across all cards, surfaces, inputs, and buttons.
 val FestShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = FestDimens.CardShape,
+    small = FestDimens.CardShape,
+    medium = FestDimens.CardShape,
+    large = FestDimens.CardShape,
+    extraLarge = FestDimens.CardShape
 )
 
 @Composable
@@ -77,10 +124,12 @@ fun AiuYouthFestTheme(
     }
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = FestShapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalFestDarkTheme provides darkTheme) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            shapes = FestShapes,
+            content = content
+        )
+    }
 }

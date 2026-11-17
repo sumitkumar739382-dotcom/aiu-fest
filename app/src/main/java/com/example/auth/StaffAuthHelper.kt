@@ -83,6 +83,39 @@ object StaffAuthHelper {
         }
     }
 
+    suspend fun forceRefreshCurrentUserToken(): Result<Unit> {
+        val user = runCatching { Firebase.auth.currentUser }.getOrNull()
+            ?: return Result.success(Unit)
+        return runCatching {
+            user.getIdToken(true).await()
+            Unit
+        }.onFailure { err ->
+            if (err is kotlinx.coroutines.CancellationException) throw err
+        }
+    }
+
+    fun isTokenInvalidationError(error: Throwable): Boolean {
+        val authEx = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseAuthException>()
+            .firstOrNull()
+        val code = authEx?.errorCode.orEmpty().uppercase()
+        val msg = generateSequence(error) { it.cause }
+            .mapNotNull { it.message }
+            .joinToString(" ")
+            .lowercase()
+        return code in setOf(
+            "ERROR_INVALID_CREDENTIAL",
+            "ERROR_USER_TOKEN_EXPIRED",
+            "ERROR_INVALID_USER_TOKEN",
+            "ERROR_USER_DISABLED"
+        ) ||
+            msg.contains("invalid-credential") ||
+            msg.contains("user-token-expired") ||
+            msg.contains("user-disabled") ||
+            msg.contains("token_expired") ||
+            msg.contains("invalid_refresh_token")
+    }
+
     fun signOut() {
         runCatching { Firebase.auth.signOut() }
     }

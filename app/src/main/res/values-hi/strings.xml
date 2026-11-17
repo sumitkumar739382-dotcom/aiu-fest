@@ -8,10 +8,10 @@
     <string name="nav_help">सहायता</string>
 
     <string name="welcome_title">AIU राष्ट्रीय युवा महोत्सव में स्वागत है</string>
-    <string name="welcome_desc">काशी हिन्दू विश्वविद्यालय, वाराणसी द्वारा आयोजित। बिना लॉगिन के कार्यक्रम, परिसर के स्थल, लाइव सूचनाएँ और आपातकालीन सहायता देखें।</string>
+    <string name="welcome_desc">काशी हिन्दू विश्वविद्यालय, वाराणसी द्वारा आयोजित। बिना साइन-इन किए मंच कार्यक्रम, परिसर मानचित्र और 24x7 सहायता देखें।</string>
     <string name="quick_access">त्वरित सेवाएँ</string>
     <string name="tile_events">प्रतियोगिताएँ</string>
-    <string name="tile_events_sub">समय-सारणी व नियम</string>
+    <string name="tile_events_sub">मंच व नियम</string>
     <string name="tile_venues">स्थल</string>
     <string name="tile_venues_sub">मानचित्र व स्थिति</string>
     <string name="tile_notices">सूचना पट्ट</string>
@@ -25,7 +25,7 @@
     <string name="tile_settings">सेटिंग्स</string>
     <string name="tile_settings_sub">भाषा व थीम</string>
     <string name="tile_admin">प्रबंधन पैनल</string>
-    <string name="tile_admin_sub">स्टाफ़ नियंत्रण</string>
+    <string name="tile_admin_sub">स्टाफ़ डेस्क</string>
 
     <string name="featured_highlights">प्रमुख आकर्षण</string>
     <string name="emergency_banner_title">24x7 परिसर आपातकाल व प्रॉक्टोरियल कंट्रोल</string>
@@ -38,7 +38,7 @@
     <string name="duration_minutes">%1$d मिनट</string>
     <string name="save_to_schedule">मेरी समय-सारणी में सहेजें</string>
     <string name="saved_in_schedule">समय-सारणी में सहेजा गया</string>
-    <string name="reminder_set_msg">शुरू होने से 30 मिनट पहले रिमाइंडर सेट किया गया</string>
+    <string name="reminder_set_msg">शुरू होने से 30 मिनट पहले रिमाइंडर सेट है</string>
     <string name="rules_heading">नियम एवं दिशानिर्देश</string>
     <string name="judging_heading">निर्णायक मानदंड</string>
     <string name="coordinator_heading">कार्यक्रम समन्वयक</string>
@@ -50,6 +50,8 @@
     <string name="directions_heading">परिसर दिशा-निर्देश</string>
     <string name="open_in_maps">मैप्स में खोलें</string>
     <string name="campus_map_title">बीएचयू परिसर मानचित्र</string>
+    <string name="all_venues_heading">परिसर के आयोजन स्थल</string>
+    <string name="from_landmark">%1$s से</string>
 
     <string name="filter_all">सभी</string>
     <string name="filter_general">सामान्य</string>
@@ -58,6 +60,9 @@
     <string name="mark_all_read">सभी पढ़ा हुआ चिह्नित करें</string>
     <string name="pinned_badge">प्रमुख</string>
     <string name="alert_badge">चेतावनी</string>
+    <string name="just_now">अभी</string>
+    <string name="view_details">विवरण देखें</string>
+    <string name="view_linked_event">संबंधित प्रतियोगिता देखें</string>
 
     <string name="emergency_contacts_title">आपातकालीन संपर्क (कॉल करने हेतु टैप करें)</string>
     <string name="contingents_title">प्रतिभागी विश्वविद्यालय एवं दल</string>
@@ -67,7 +72,7 @@
 
     <string name="settings_title">मेरी समय-सारणी व सेटिंग्स</string>
     <string name="my_schedule_title">मेरी समय-सारणी</string>
-    <string name="no_saved_events">अभी कोई कार्यक्रम सहेजा नहीं गया है। 30 मिनट पहले रिमाइंडर पाने के लिए किसी भी कार्यक्रम को सहेजें।</string>
+    <string name="no_saved_events">अभी कोई प्रतियोगिता सहेजी नहीं गई है। 30 मिनट पहले रिमाइंडर पाने के लिए किसी भी कार्यक्रम को सहेजें।</string>
     <string name="language_setting">ऐप भाषा</string>
     <string name="theme_setting">दिखावट (थीम)</string>
     <string name="theme_system">सिस्टम</string>
@@ -78,37 +83,47 @@
 
     <string name="staff_login_link">स्टाफ़ लॉगिन (आयोजक, अधिकारी व डेव टीम)</string>
     <string name="staff_login_title">महोत्सव स्टाफ़ पोर्टल</string>
-    <string name="staff_login_desc">प्रतिभागियों और आगंतुकों को खाते की आवश्यकता नहीं है। अधिकृत स्टाफ़ अपने @aiuBHU.internal यूज़र आईडी और पासवर्ड से लॉगिन करें।</string>
-    <string name="forgot_password_help">पहुँच या पासवर्ड रीसेट के लिए डेवलपमेंट टीम से संपर्क करें।</string>
+    <string name="staff_login_desc">प्रतिभागियों और अतिथियों को खाते की आवश्यकता नहीं है। अधिकृत स्टाफ़ अपने @aiuBHU.internal यूज़र आईडी और पासवर्ड से लॉगिन करें।</string>
+    <string name="forgot_password_help">पहुँच या पासवर्ड रीसेट के लिए डेव टीम से संपर्क करें।</string>
     <string name="staff_userid_label">स्टाफ़ यूज़र आईडी</string>
     <string name="staff_userid_hint">उदा. ananya_stagecoordinator</string>
     <string name="staff_password_label">पासवर्ड</string>
     <string name="staff_login_button">लॉगिन करें</string>
     <string name="set_new_password_title">नया पासवर्ड सेट करें</string>
-    <string name="set_new_password_desc">स्टाफ़ टूल्स खोलने से पहले आपको कम से कम 8 अक्षरों का नया पासवर्ड सेट करना होगा।</string>
+    <string name="set_new_password_desc">स्टाफ़ टूल्स खोलने से पहले कम से कम 8 अक्षरों का नया पासवर्ड चुनें।</string>
     <string name="new_password_label">नया पासवर्ड</string>
     <string name="confirm_password_label">नए पासवर्ड की पुष्टि करें</string>
     <string name="save_password_button">नया पासवर्ड सहेजें</string>
     <string name="ask_dev_reset_hint">रीसेट स्क्रिप्ट चलाने के लिए डेव टीम से कहें</string>
     <string name="logout_button">लॉग आउट</string>
-    <string name="maintenance_active_banner">रखरखाव मोड सक्रिय: कुछ लाइव अपडेट अस्थायी रूप से रुके हैं।</string>
-    <string name="update_required_title">ऐप अपडेट आवश्यक है</string>
-    <string name="update_required_desc">AIU युवा महोत्सव का नया संस्करण उपलब्ध है। कृपया नवीनतम अनुसूची और सूचनाओं के लिए ऐप अपडेट करें।</string>
+    <string name="logout_confirm_message">स्टाफ़ पोर्टल से लॉग आउट करें?</string>
+    <string name="cancel_button">रद्द करें</string>
+    <string name="close_button">बंद करें</string>
+    <string name="ok_button">ठीक है</string>
+    <string name="password_updated_relogin">पासवर्ड अपडेट हो गया। कृपया अपने नए पासवर्ड से फिर से लॉगिन करें।</string>
+    <string name="token_revoked_relogin">आपका पासवर्ड बदल दिया गया है या आपका खाता अपडेट हुआ है। कृपया फिर से लॉगिन करें।</string>
+    <string name="maintenance_active_banner">महोत्सव डेस्क सूचना: रखरखाव के कारण लाइव अपडेट अस्थायी रूप से रुके हैं।</string>
+    <string name="update_required_title">ऐप अपडेट उपलब्ध है</string>
+    <string name="update_required_desc">AIU युवा महोत्सव का नया संस्करण उपलब्ध है। नवीनतम समय-सारणी व सूचनाओं के लिए कृपया ऐप अपडेट करें।</string>
 
-    <string name="empty_results">कोई परिणाम नहीं मिला।</string>
-    <string name="schedule_publish_soon">कार्यक्रम अनुसूची शीघ्र प्रकाशित की जाएगी।</string>
-    <string name="venues_publish_soon">स्थल निर्देशिका शीघ्र प्रकाशित की जाएगी।</string>
-    <string name="notices_publish_soon">अभी कोई आधिकारिक सूचना प्रकाशित नहीं हुई है।</string>
+    <string name="loading_data">महोत्सव अपडेट लोड हो रहे हैं…</string>
+    <string name="empty_state_title">अभी कोई जानकारी नहीं है</string>
+    <string name="error_state_title">अपडेट लोड नहीं हो सके</string>
+    <string name="empty_results">कोई मेल खाती जानकारी नहीं मिली। फ़िल्टर हटाकर या दूसरा शब्द खोजकर देखें।</string>
+    <string name="schedule_publish_soon">कार्यक्रम समय-सारणी अंतिम रूप से तैयार हो रही है और शीघ्र यहाँ दिखेगी।</string>
+    <string name="venues_publish_soon">बीएचयू परिसर के स्थलों की जानकारी शीघ्र प्रकाशित की जाएगी।</string>
+    <string name="notices_publish_soon">अभी कोई आधिकारिक सूचना प्रकाशित नहीं हुई है। मंच घोषणाओं के लिए जल्द देखें।</string>
     <string name="retry_button">पुनः प्रयास करें</string>
     <string name="back_cd">पीछे जाएँ</string>
 
     <string name="about_event_heading">इस प्रतियोगिता के बारे में</string>
     <string name="program_schedule_heading">कार्यक्रम अनुसूची</string>
+    <string name="slots_count">%1$d क्रम</string>
     <string name="venue_and_map_heading">स्थल एवं मानचित्र</string>
     <string name="how_to_reach_heading">कैसे पहुँचें</string>
     <string name="get_directions_google_maps">Google Maps पर दिशा-निर्देश देखें</string>
-    <string name="performers_empty_placeholder">कार्यक्रम अनुसूची मंच डेस्क द्वारा शीघ्र प्रकाशित की जाएगी।</string>
-    <string name="venue_missing_placeholder">स्थल विवरण अपडेट किया जा रहा है। कृपया सिंह द्वार हेल्पडेस्क से संपर्क करें।</string>
+    <string name="performers_empty_placeholder">मंच समन्वयक द्वारा क्रम जारी होते ही प्रतिभागियों की सूची यहाँ दिखेगी।</string>
+    <string name="venue_missing_placeholder">स्थल विवरण अपडेट किया जा रहा है। कृपया सिंह द्वार स्थित केंद्रीय हेल्पडेस्क से संपर्क करें।</string>
     <string name="event_description_placeholder">काशी हिन्दू विश्वविद्यालय में आयोजित AIU राष्ट्रीय युवा महोत्सव की प्रमुख प्रतियोगिता।</string>
     <string name="status_upcoming">आगामी</string>
     <string name="status_live">अभी प्रस्तुत</string>
@@ -117,10 +132,13 @@
     <string name="pinch_zoom_hint">ज़ूम करने के लिए पिंच करें • खींचकर देखें</string>
     <string name="reset_zoom">ज़ूम रीसेट करें</string>
     <string name="something_went_wrong">कुछ गलत हो गया</string>
+    <string name="error_boundary_desc">यह विवरण अभी लोड नहीं हो सका। कृपया पिछली स्क्रीन पर लौटें और पुनः प्रयास करें।</string>
     <string name="go_back">वापस जाएँ</string>
-    <string name="maps_open_failed">इस डिवाइस पर Google Maps या ब्राउज़र नहीं खुल सका।</string>
+    <string name="saved_tag">समय-सारणी में सहेजा गया</string>
+    <string name="not_saved_tag">सहेजा नहीं गया</string>
+    <string name="maps_open_failed">इस डिवाइस पर Google Maps या वेब ब्राउज़र नहीं खुल सका।</string>
     <string name="phone_open_failed">इस डिवाइस पर फ़ोन डायलर नहीं खुल सका।</string>
-    <string name="email_open_failed">इस डिवाइस पर ईमेल ऐप नहीं मिला। support@aiubhu-fest.org पर संपर्क करें</string>
+    <string name="email_open_failed">इस डिवाइस पर ईमेल ऐप नहीं मिला। demogorgan1373@gmail.com पर संपर्क करें</string>
 
     <string name="about_title">ऐप के बारे में</string>
     <string name="privacy_policy_title">गोपनीयता नीति</string>

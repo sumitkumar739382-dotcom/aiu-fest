@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -21,9 +19,6 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -51,6 +46,9 @@ import com.example.data.model.Performer
 import com.example.data.model.StaffMember
 import com.example.data.model.Venue
 import com.example.ui.components.BhuCampusMapWithPin
+import com.example.ui.components.FestCard
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
 import java.util.Locale
 
 @Composable
@@ -74,41 +72,43 @@ fun EventEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = FestDimens.CardShape,
         title = { Text(if (initial == null) "Add Event" else "Edit Event") },
         text = {
             Column(
                 modifier = Modifier
                     .height(400.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") })
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, shape = FestDimens.CardShape)
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("About this event") },
-                    minLines = 2
+                    minLines = 2,
+                    shape = FestDimens.CardShape
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                     listOf("Music", "Dance", "Theatre").forEach { cat ->
                         FilterChip(selected = category == cat, onClick = { category = cat }, label = { Text(cat) })
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                     listOf("Literary", "Fine Arts").forEach { cat ->
                         FilterChip(selected = category == cat, onClick = { category = cat }, label = { Text(cat) })
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = dayText, onValueChange = { dayText = it }, label = { Text("Day (1-4)") }, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = durationText, onValueChange = { durationText = it }, label = { Text("Duration (m)") }, modifier = Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                    OutlinedTextField(value = dayText, onValueChange = { dayText = it }, label = { Text("Day (1-4)") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = durationText, onValueChange = { durationText = it }, label = { Text("Duration (m)") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
                 }
-                OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text("Start Time (e.g. 10:00 AM)") })
-                OutlinedTextField(value = venueId, onValueChange = { venueId = it }, label = { Text("Venue ID") })
-                OutlinedTextField(value = rules, onValueChange = { rules = it }, label = { Text("Rules") }, minLines = 2)
-                OutlinedTextField(value = judging, onValueChange = { judging = it }, label = { Text("Judging Criteria") }, minLines = 2)
-                OutlinedTextField(value = coordName, onValueChange = { coordName = it }, label = { Text("Coordinator Name") })
-                OutlinedTextField(value = coordPhone, onValueChange = { coordPhone = it }, label = { Text("Coordinator Phone") })
+                OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text("Start Time (e.g. 10:00 AM)") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = venueId, onValueChange = { venueId = it }, label = { Text("Venue ID") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = rules, onValueChange = { rules = it }, label = { Text("Rules") }, minLines = 2, shape = FestDimens.CardShape)
+                OutlinedTextField(value = judging, onValueChange = { judging = it }, label = { Text("Judging Criteria") }, minLines = 2, shape = FestDimens.CardShape)
+                OutlinedTextField(value = coordName, onValueChange = { coordName = it }, label = { Text("Coordinator Name") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = coordPhone, onValueChange = { coordPhone = it }, label = { Text("Coordinator Phone") }, shape = FestDimens.CardShape)
             }
         },
         confirmButton = {
@@ -154,22 +154,25 @@ fun PerformerScheduleManagerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = FestDimens.CardShape,
         title = { Text("Program Schedule • ${event.title}") },
         text = {
             Column(
                 modifier = Modifier
                     .heightIn(min = 180.dp, max = 440.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
             ) {
                 OutlinedButton(
                     onClick = { showAddPerformer = true },
+                    shape = FestDimens.CardShape,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = FestDimens.MinTouchTarget)
                         .testTag("admin_add_performer_button")
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(FestSpacing.xs))
                     Text("Add Performer / Team Slot")
                 }
 
@@ -181,13 +184,10 @@ fun PerformerScheduleManagerDialog(
                     )
                 } else {
                     sorted.forEachIndexed { index, performer ->
-                        Card(
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
-                            modifier = Modifier.fillMaxWidth()
+                        FestCard(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                         ) {
-                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(modifier = Modifier.padding(FestSpacing.sm), verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -235,7 +235,7 @@ fun PerformerScheduleManagerDialog(
                                         }
                                     }
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                                     listOf(
                                         "upcoming" to "Upcoming",
                                         "live" to "Performing now",
@@ -292,22 +292,23 @@ private fun PerformerEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = FestDimens.CardShape,
         title = { Text(if (initial == null) "Add Performer" else "Edit Performer") },
         text = {
             Column(
                 modifier = Modifier
                     .heightIn(max = 380.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
-                OutlinedTextField(value = orderText, onValueChange = { orderText = it }, label = { Text("Order #") })
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Performer / Team Name") })
-                OutlinedTextField(value = university, onValueChange = { university = it }, label = { Text("University") })
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text("Start") }, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = endTime, onValueChange = { endTime = it }, label = { Text("End") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = orderText, onValueChange = { orderText = it }, label = { Text("Order #") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Performer / Team Name") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = university, onValueChange = { university = it }, label = { Text("University") }, shape = FestDimens.CardShape)
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                    OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text("Start") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = endTime, onValueChange = { endTime = it }, label = { Text("End") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                     listOf("upcoming" to "Upcoming", "live" to "Live", "done" to "Done").forEach { (wire, label) ->
                         FilterChip(selected = status == wire, onClick = { status = wire }, label = { Text(label) })
                     }
@@ -365,29 +366,30 @@ fun VenueEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = FestDimens.CardShape,
         title = { Text(if (initial == null) "Add Venue & Pin" else "Edit Venue & Pin") },
         text = {
             Column(
                 modifier = Modifier
                     .height(430.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Venue Name") })
-                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, minLines = 2)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = capacityText, onValueChange = { capacityText = it }, label = { Text("Capacity") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Venue Name") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, minLines = 2, shape = FestDimens.CardShape)
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                    OutlinedTextField(value = capacityText, onValueChange = { capacityText = it }, label = { Text("Capacity") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                     listOf("Open", "In Progress", "Crowded", "Closed").forEach { s ->
                         FilterChip(selected = liveStatus == s, onClick = { liveStatus = s }, label = { Text(s) })
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = latText, onValueChange = { latText = it }, label = { Text("Latitude") }, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = lngText, onValueChange = { lngText = it }, label = { Text("Longitude") }, modifier = Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                    OutlinedTextField(value = latText, onValueChange = { latText = it }, label = { Text("Latitude") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = lngText, onValueChange = { lngText = it }, label = { Text("Longitude") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
                 }
-                OutlinedTextField(value = howToReach, onValueChange = { howToReach = it }, label = { Text("How to reach") }, minLines = 2)
+                OutlinedTextField(value = howToReach, onValueChange = { howToReach = it }, label = { Text("How to reach") }, minLines = 2, shape = FestDimens.CardShape)
 
                 Text(
                     text = "Tap on map to place pin (${String.format(Locale.US, "%.2f", mapX)}, ${String.format(Locale.US, "%.2f", mapY)})",
@@ -447,27 +449,28 @@ fun NoticeComposerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = FestDimens.CardShape,
         title = { Text("Publish Notice / Push Alert") },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") })
-                OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Message Body") }, minLines = 3)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Message Body") }, minLines = 3, shape = FestDimens.CardShape)
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                     listOf("general", "event", "alert").forEach { t ->
                         FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.uppercase()) })
                     }
                 }
                 Text("Push Audience Topic:")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                     listOf("all", "event", "contingent").forEach { a ->
                         FilterChip(selected = audience == a, onClick = { audience = a }, label = { Text(a) })
                     }
                 }
                 if (type == "event" || audience == "event") {
-                    OutlinedTextField(value = eventId, onValueChange = { eventId = it }, label = { Text("Linked Event ID") })
+                    OutlinedTextField(value = eventId, onValueChange = { eventId = it }, label = { Text("Linked Event ID") }, shape = FestDimens.CardShape)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = pinned, onCheckedChange = { pinned = it })
@@ -509,12 +512,13 @@ fun ContingentEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = FestDimens.CardShape,
         title = { Text("Add Contingent") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = university, onValueChange = { university = it }, label = { Text("University Name") })
-                OutlinedTextField(value = state, onValueChange = { state = it }, label = { Text("State") })
-                OutlinedTextField(value = contact, onValueChange = { contact = it }, label = { Text("Contact Person & Phone") })
+            Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                OutlinedTextField(value = university, onValueChange = { university = it }, label = { Text("University Name") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = state, onValueChange = { state = it }, label = { Text("State") }, shape = FestDimens.CardShape)
+                OutlinedTextField(value = contact, onValueChange = { contact = it }, label = { Text("Contact Person & Phone") }, shape = FestDimens.CardShape)
             }
         },
         confirmButton = {
@@ -554,28 +558,31 @@ fun StaffEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = FestDimens.CardShape,
         title = { Text(if (initial == null) "Register Staff Profile" else "Edit Staff Role & Status") },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
                 OutlinedTextField(
                     value = uid,
                     onValueChange = { uid = it },
                     label = { Text("Firebase Auth UID") },
-                    enabled = initial == null
+                    enabled = initial == null,
+                    shape = FestDimens.CardShape
                 )
                 OutlinedTextField(
                     value = userId,
                     onValueChange = { userId = it.lowercase() },
                     label = { Text("Staff User ID (before @)") },
-                    supportingText = { Text("${userId.trim().lowercase().substringBefore("@")}@aiuBHU.internal") }
+                    supportingText = { Text("${userId.trim().lowercase().substringBefore("@")}@aiuBHU.internal") },
+                    shape = FestDimens.CardShape
                 )
-                OutlinedTextField(value = displayName, onValueChange = { displayName = it }, label = { Text("Display Name") })
+                OutlinedTextField(value = displayName, onValueChange = { displayName = it }, label = { Text("Display Name") }, shape = FestDimens.CardShape)
 
                 Text("Role (enforced in Firestore)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                     listOf("official", "organiser", "developer").forEach { r ->
                         FilterChip(
                             selected = role == r,
@@ -638,4 +645,3 @@ fun StaffEditorDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
-

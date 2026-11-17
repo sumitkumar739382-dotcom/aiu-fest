@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,16 +12,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.BookmarkAdded
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Info
@@ -29,8 +31,6 @@ import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -61,6 +61,10 @@ import com.example.data.local.LocalUserPrefs
 import com.example.data.model.Contingent
 import com.example.data.model.FestEvent
 import com.example.data.model.Venue
+import com.example.ui.components.FestCard
+import com.example.ui.components.FestSectionHeader
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
 import com.example.ui.viewmodel.StaffSessionState
 import com.example.ui.viewmodel.UiState
 
@@ -114,47 +118,39 @@ fun SettingsAndScheduleScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(FestSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(FestSpacing.md)
         ) {
             // My Schedule section
             item {
-                Text(
-                    text = stringResource(R.string.my_schedule_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary
+                FestSectionHeader(
+                    title = stringResource(R.string.my_schedule_title),
+                    icon = Icons.Rounded.BookmarkAdded,
+                    trailing = if (savedEvents.isNotEmpty()) "${savedEvents.size}" else null
                 )
             }
 
             if (savedEvents.isEmpty()) {
                 item {
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        modifier = Modifier.fillMaxWidth()
+                    FestCard(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                     ) {
                         Text(
                             text = stringResource(R.string.no_saved_events),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(16.dp)
+                            modifier = Modifier.padding(FestSpacing.md)
                         )
                     }
                 }
             } else {
                 items(savedEvents, key = { it.id }) { event ->
                     val venueName = venueMap[event.venueId]?.name ?: event.venueId
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onOpenEvent(event.id) },
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
+                    FestCard(onClick = { onOpenEvent(event.id) }) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp),
+                                .padding(FestSpacing.md),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -164,12 +160,13 @@ fun SettingsAndScheduleScreen(
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
+                                Spacer(modifier = Modifier.height(FestSpacing.xxs))
                                 Text(
                                     text = "${stringResource(R.string.day_label, event.day)} • ${event.startTime} • $venueName",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(FestSpacing.xxs))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         imageVector = Icons.Rounded.NotificationsActive,
@@ -177,7 +174,7 @@ fun SettingsAndScheduleScreen(
                                         tint = MaterialTheme.colorScheme.secondary,
                                         modifier = Modifier.size(14.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Spacer(modifier = Modifier.width(FestSpacing.xxs))
                                     Text(
                                         text = stringResource(R.string.reminder_set_msg),
                                         style = MaterialTheme.typography.labelSmall,
@@ -198,20 +195,16 @@ fun SettingsAndScheduleScreen(
 
             // Preferences Card: Language, Theme, My Contingent
             item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                FestCard {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        modifier = Modifier.padding(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         Text(
                             text = stringResource(R.string.language_setting),
                             style = MaterialTheme.typography.titleMedium
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                             FilterChip(
                                 selected = prefs.languageCode == "en",
                                 onClick = { onLanguageChange("en") },
@@ -226,11 +219,13 @@ fun SettingsAndScheduleScreen(
                             )
                         }
 
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+
                         Text(
                             text = stringResource(R.string.theme_setting),
                             style = MaterialTheme.typography.titleMedium
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                             FilterChip(
                                 selected = prefs.themeMode == "system",
                                 onClick = { onThemeChange("system") },
@@ -251,15 +246,18 @@ fun SettingsAndScheduleScreen(
                             )
                         }
 
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+
                         Text(
                             text = stringResource(R.string.contingent_setting),
                             style = MaterialTheme.typography.titleMedium
                         )
                         OutlinedButton(
                             onClick = { showContingentPicker = true },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = FestDimens.CardShape,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = FestDimens.MinTouchTarget)
                                 .testTag("choose_contingent_button")
                         ) {
                             Text(
@@ -272,61 +270,57 @@ fun SettingsAndScheduleScreen(
 
             // About, Privacy Policy, Report a Problem
             item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(8.dp)) {
+                FestCard {
+                    Column(modifier = Modifier.padding(FestSpacing.xs)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .heightIn(min = FestDimens.MinTouchTarget)
+                                .clip(FestDimens.CardShape)
                                 .clickable { showAboutDialog = true }
-                                .padding(horizontal = 12.dp, vertical = 14.dp)
+                                .padding(horizontal = FestSpacing.sm, vertical = FestSpacing.sm)
                                 .testTag("settings_about_button"),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.sm))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                 Text("v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • BHU Varanasi", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
-                        HorizontalDivider()
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .heightIn(min = FestDimens.MinTouchTarget)
+                                .clip(FestDimens.CardShape)
                                 .clickable { showPrivacyDialog = true }
-                                .padding(horizontal = 12.dp, vertical = 14.dp)
+                                .padding(horizontal = FestSpacing.sm, vertical = FestSpacing.sm)
                                 .testTag("settings_privacy_button"),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.sm))
                             Text(stringResource(R.string.privacy_policy_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         }
-                        HorizontalDivider()
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .heightIn(min = FestDimens.MinTouchTarget)
+                                .clip(FestDimens.CardShape)
                                 .clickable {
-                                    val mailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                                        data = Uri.parse("mailto:support@aiubhu-fest.org")
-                                        putExtra(Intent.EXTRA_SUBJECT, "AIU Youth Fest App Issue (v${BuildConfig.VERSION_NAME})")
-                                    }
+                                    val mailIntent = buildReportProblemIntent()
                                     runCatching { context.startActivity(mailIntent) }
                                         .onFailure { onShowMessage(context.getString(R.string.email_open_failed)) }
                                 }
-                                .padding(horizontal = 12.dp, vertical = 14.dp)
+                                .padding(horizontal = FestSpacing.sm, vertical = FestSpacing.sm)
                                 .testTag("settings_report_problem_button"),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Rounded.BugReport, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.sm))
                             Text(stringResource(R.string.report_problem_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         }
                     }
@@ -335,18 +329,16 @@ fun SettingsAndScheduleScreen(
 
             // Staff Portal Card
             item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
-                    modifier = Modifier.fillMaxWidth()
+                FestCard(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.padding(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(
                                 text = stringResource(R.string.staff_login_title),
                                 style = MaterialTheme.typography.titleMedium,
@@ -360,23 +352,28 @@ fun SettingsAndScheduleScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
                                     Button(
                                         onClick = onOpenAdmin,
+                                        shape = FestDimens.CardShape,
                                         modifier = Modifier
                                             .weight(1f)
+                                            .heightIn(min = FestDimens.MinTouchTarget)
                                             .testTag("settings_open_admin")
                                     ) {
                                         Icon(Icons.Rounded.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Spacer(modifier = Modifier.width(FestSpacing.xs))
                                         Text(stringResource(R.string.tile_admin))
                                     }
                                     OutlinedButton(
                                         onClick = onStaffSignedOut,
-                                        modifier = Modifier.testTag("staff_logout_button")
+                                        shape = FestDimens.CardShape,
+                                        modifier = Modifier
+                                            .heightIn(min = FestDimens.MinTouchTarget)
+                                            .testTag("staff_logout_button")
                                     ) {
                                         Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Spacer(modifier = Modifier.width(FestSpacing.xs))
                                         Text(stringResource(R.string.logout_button))
                                     }
                                 }
@@ -389,7 +386,9 @@ fun SettingsAndScheduleScreen(
                                 )
                                 TextButton(
                                     onClick = onOpenStaffLogin,
-                                    modifier = Modifier.testTag("settings_staff_login_link")
+                                    modifier = Modifier
+                                        .heightIn(min = FestDimens.MinTouchTarget)
+                                        .testTag("settings_staff_login_link")
                                 ) {
                                     Text(stringResource(R.string.staff_login_link))
                                 }
@@ -404,6 +403,7 @@ fun SettingsAndScheduleScreen(
     if (showContingentPicker) {
         AlertDialog(
             onDismissRequest = { showContingentPicker = false },
+            shape = FestDimens.CardShape,
             title = { Text(stringResource(R.string.contingent_setting)) },
             text = {
                 LazyColumn(modifier = Modifier.height(300.dp)) {
@@ -413,7 +413,9 @@ fun SettingsAndScheduleScreen(
                                 onContingentChange(null)
                                 showContingentPicker = false
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = FestDimens.MinTouchTarget)
                         ) {
                             Text(stringResource(R.string.not_selected))
                         }
@@ -424,7 +426,9 @@ fun SettingsAndScheduleScreen(
                                 onContingentChange(c.id)
                                 showContingentPicker = false
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = FestDimens.MinTouchTarget)
                         ) {
                             Text("${c.universityName} (${c.state})")
                         }
@@ -433,7 +437,7 @@ fun SettingsAndScheduleScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showContingentPicker = false }) {
-                    Text("Close")
+                    Text(stringResource(R.string.close_button))
                 }
             }
         )
@@ -442,12 +446,13 @@ fun SettingsAndScheduleScreen(
     if (showAboutDialog) {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
+            shape = FestDimens.CardShape,
             title = { Text(stringResource(R.string.about_title)) },
             text = {
                 Text(stringResource(R.string.about_body, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
             },
             confirmButton = {
-                TextButton(onClick = { showAboutDialog = false }) { Text("OK") }
+                TextButton(onClick = { showAboutDialog = false }) { Text(stringResource(R.string.ok_button)) }
             }
         )
     }
@@ -455,13 +460,36 @@ fun SettingsAndScheduleScreen(
     if (showPrivacyDialog) {
         AlertDialog(
             onDismissRequest = { showPrivacyDialog = false },
+            shape = FestDimens.CardShape,
             title = { Text(stringResource(R.string.privacy_policy_title)) },
             text = {
                 Text(stringResource(R.string.privacy_policy_body))
             },
             confirmButton = {
-                TextButton(onClick = { showPrivacyDialog = false }) { Text("OK") }
+                TextButton(onClick = { showPrivacyDialog = false }) { Text(stringResource(R.string.ok_button)) }
             }
         )
+    }
+}
+
+internal fun buildReportProblemIntent(): Intent {
+    val deviceModel = listOfNotNull(
+        Build.MANUFACTURER?.takeIf { it.isNotBlank() },
+        Build.MODEL?.takeIf { it.isNotBlank() }
+    ).joinToString(" ").ifBlank { "Unknown" }
+
+    val body = buildString {
+        appendLine("Please describe the problem:")
+        appendLine()
+        appendLine()
+        appendLine("App version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        appendLine("Android version: ${Build.VERSION.RELEASE ?: "Unknown"} (API ${Build.VERSION.SDK_INT})")
+        appendLine("Device model: $deviceModel")
+    }
+
+    return Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("mailto:demogorgan1373@gmail.com")
+        putExtra(Intent.EXTRA_SUBJECT, "AIU Youth Fest - Problem report")
+        putExtra(Intent.EXTRA_TEXT, body)
     }
 }

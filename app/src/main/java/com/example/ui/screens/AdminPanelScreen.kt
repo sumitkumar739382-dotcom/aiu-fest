@@ -10,16 +10,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Delete
@@ -28,9 +29,8 @@ import androidx.compose.material.icons.rounded.LockReset
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -40,9 +40,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.BuildConfig
@@ -73,7 +74,10 @@ import com.example.data.model.Performer
 import com.example.data.model.RoleGuard
 import com.example.data.model.StaffMember
 import com.example.data.model.Venue
+import com.example.ui.components.FestCard
 import com.example.ui.components.LiveStatusBadge
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
 import com.example.ui.viewmodel.ImportMode
 import com.example.ui.viewmodel.ImportUiState
 import com.example.ui.viewmodel.StaffSessionState
@@ -119,7 +123,8 @@ fun AdminPanelScreen(
     onSaveStaffMember: (StaffMember) -> Unit,
     onDeleteStaffMember: (String) -> Unit,
     onUpdateAppConfig: (Boolean, String, Int) -> Unit,
-    onSeedCloud: () -> Unit
+    onSeedCloud: () -> Unit,
+    onLogOut: () -> Unit = {}
 ) {
     val authSession = staffSession as? StaffSessionState.Authenticated
     if (authSession == null || !RoleGuard.canAccessAdmin(authSession.role, authSession.staff.disabled)) {
@@ -164,15 +169,21 @@ fun AdminPanelScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(24.dp),
+                    .padding(FestSpacing.lg),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Icon(Icons.Rounded.LockReset, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.sm))
                 Text(stringResource(R.string.set_new_password_desc), style = MaterialTheme.typography.bodyMedium)
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = onOpenPasswordChange, modifier = Modifier.testTag("admin_goto_set_password")) {
+                Spacer(modifier = Modifier.height(FestSpacing.md))
+                Button(
+                    onClick = onOpenPasswordChange,
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier
+                        .heightIn(min = FestDimens.MinTouchTarget)
+                        .testTag("admin_goto_set_password")
+                ) {
                     Text(stringResource(R.string.set_new_password_title))
                 }
             }
@@ -213,6 +224,7 @@ fun AdminPanelScreen(
     var showAddContingent by remember { mutableStateOf(false) }
     var editingStaff by remember { mutableStateOf<StaffMember?>(null) }
     var showAddStaff by remember { mutableStateOf(false) }
+    var showLogoutConfirmDialog by remember { mutableStateOf(false) }
 
     val events = (eventsState as? UiState.Success)?.data.orEmpty()
     val venues = (venuesState as? UiState.Success)?.data.orEmpty()
@@ -227,29 +239,71 @@ fun AdminPanelScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("${stringResource(R.string.tile_admin)} • ${authSession.role.wireValue.uppercase()}") },
+                title = {
+                    Text(
+                        text = "${stringResource(R.string.tile_admin)} • ${authSession.role.wireValue.uppercase()}",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("admin_back")) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                    }
+                },
+                actions = {
+                    TextButton(
+                        onClick = { showLogoutConfirmDialog = true },
+                        modifier = Modifier
+                            .heightIn(min = FestDimens.MinTouchTarget)
+                            .testTag("admin_logout_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Logout,
+                            contentDescription = stringResource(R.string.logout_button),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                        Text(stringResource(R.string.logout_button))
                     }
                 }
             )
         },
         floatingActionButton = {
             when (activeTab) {
-                "Events" -> FloatingActionButton(onClick = { showAddEvent = true }, modifier = Modifier.testTag("admin_add_event")) {
+                "Events" -> FloatingActionButton(
+                    onClick = { showAddEvent = true },
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.testTag("admin_add_event")
+                ) {
                     Icon(Icons.Rounded.Add, contentDescription = "Add Event")
                 }
-                "Venues" -> FloatingActionButton(onClick = { showAddVenue = true }, modifier = Modifier.testTag("admin_add_venue")) {
+                "Venues" -> FloatingActionButton(
+                    onClick = { showAddVenue = true },
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.testTag("admin_add_venue")
+                ) {
                     Icon(Icons.Rounded.Add, contentDescription = "Add Venue")
                 }
-                "Notices" -> FloatingActionButton(onClick = { showNoticeDialog = true }, modifier = Modifier.testTag("admin_add_notice")) {
+                "Notices" -> FloatingActionButton(
+                    onClick = { showNoticeDialog = true },
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.testTag("admin_add_notice")
+                ) {
                     Icon(Icons.Rounded.NotificationsActive, contentDescription = "Publish Notice")
                 }
-                "Contingents" -> FloatingActionButton(onClick = { showAddContingent = true }, modifier = Modifier.testTag("admin_add_contingent")) {
+                "Contingents" -> FloatingActionButton(
+                    onClick = { showAddContingent = true },
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.testTag("admin_add_contingent")
+                ) {
                     Icon(Icons.Rounded.Add, contentDescription = "Add Contingent")
                 }
-                "Dev & Staff" -> FloatingActionButton(onClick = { showAddStaff = true }, modifier = Modifier.testTag("admin_add_staff")) {
+                "Dev & Staff" -> FloatingActionButton(
+                    onClick = { showAddStaff = true },
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.testTag("admin_add_staff")
+                ) {
                     Icon(Icons.Rounded.Add, contentDescription = "Add Staff")
                 }
             }
@@ -261,8 +315,8 @@ fun AdminPanelScreen(
                 .padding(innerPadding)
         ) {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(horizontal = FestSpacing.md, vertical = FestSpacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
                 items(tabs.size) { index ->
                     val label = tabs[index]
@@ -278,21 +332,21 @@ fun AdminPanelScreen(
             when (activeTab) {
                 "Events" -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        contentPadding = PaddingValues(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         items(events, key = { it.id }) { ev ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
+                            FestCard {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(14.dp),
+                                        .padding(FestSpacing.md),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(ev.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text("Day ${ev.day} • ${ev.startTime} • ${ev.category}", style = MaterialTheme.typography.bodySmall)
+                                        Text("Day ${ev.day} • ${ev.startTime} • ${ev.category}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Row {
                                         IconButton(
@@ -316,12 +370,12 @@ fun AdminPanelScreen(
 
                 "Venues" -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        contentPadding = PaddingValues(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         items(venues, key = { it.id }) { venue ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.padding(14.dp)) {
+                            FestCard {
+                                Column(modifier = Modifier.padding(FestSpacing.md)) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -343,8 +397,8 @@ fun AdminPanelScreen(
                                             Icon(Icons.Rounded.Edit, contentDescription = "Edit venue and pin")
                                         }
                                     }
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Spacer(modifier = Modifier.height(FestSpacing.xs))
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                                         items(listOf("Open", "In Progress", "Crowded", "Closed")) { status ->
                                             FilterChip(
                                                 selected = venue.liveStatus == status,
@@ -361,21 +415,21 @@ fun AdminPanelScreen(
 
                 "Notices" -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        contentPadding = PaddingValues(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         items(notices, key = { it.id }) { notice ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
+                            FestCard {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(14.dp),
+                                        .padding(FestSpacing.md),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text("[${notice.type.uppercase()}] ${notice.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text(notice.body, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                        Text(notice.body, style = MaterialTheme.typography.bodySmall, maxLines = 2, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     if (canDeleteNotices) {
                                         IconButton(onClick = { onDeleteNotice(notice.id) }) {
@@ -390,21 +444,21 @@ fun AdminPanelScreen(
 
                 "Contingents" -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        contentPadding = PaddingValues(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         items(contingents, key = { it.id }) { c ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
+                            FestCard {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(14.dp),
+                                        .padding(FestSpacing.md),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(c.universityName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text("${c.state} • ${c.contactPerson}", style = MaterialTheme.typography.bodySmall)
+                                        Text("${c.state} • ${c.contactPerson}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     IconButton(onClick = { onDeleteContingent(c.id) }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = "Delete contingent")
@@ -440,35 +494,35 @@ fun AdminPanelScreen(
                         }
                     }
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        contentPadding = PaddingValues(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         item {
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.fillMaxWidth()
+                            FestCard(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
                             ) {
                                 Text(
                                     text = "Private Staff View (${participantsList.size} registered participants). Contact information is never exposed to public screens.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.padding(12.dp)
+                                    modifier = Modifier.padding(FestSpacing.sm)
                                 )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(FestSpacing.xs))
                             OutlinedTextField(
                                 value = participantQuery,
                                 onValueChange = { participantQuery = it },
                                 placeholder = { Text("Filter participants, university, or event") },
                                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                                 singleLine = true,
+                                shape = FestDimens.CardShape,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
                         items(filteredParticipants, key = { it.id }) { p ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            FestCard {
+                                Column(modifier = Modifier.padding(FestSpacing.md), verticalArrangement = Arrangement.spacedBy(FestSpacing.xxs)) {
                                     Text("${p.name} (Team: ${p.teamSize})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                     Text("${p.university} • ${p.event}", style = MaterialTheme.typography.bodySmall)
                                     if (p.phone.isNotBlank() || p.email.isNotBlank()) {
@@ -492,21 +546,24 @@ fun AdminPanelScreen(
                     }
 
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        contentPadding = PaddingValues(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         item {
-                            Card(
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FestCard {
+                                Column(modifier = Modifier.padding(FestSpacing.md), verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
                                     Text("Festival Counts & Config", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Text("Events: ${events.size} • Venues: ${venues.size} • Notices: ${notices.size} • Contingents: ${contingents.size} • Participants: ${participantsList.size}")
                                     if (BuildConfig.DEBUG) {
-                                        Button(onClick = onSeedCloud, modifier = Modifier.fillMaxWidth()) {
+                                        Button(
+                                            onClick = onSeedCloud,
+                                            shape = FestDimens.CardShape,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = FestDimens.MinTouchTarget)
+                                        ) {
                                             Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Spacer(modifier = Modifier.width(FestSpacing.xs))
                                             Text("Sync Sample Spandan Data to Firestore")
                                         }
                                     }
@@ -532,6 +589,7 @@ fun AdminPanelScreen(
                                         value = bannerText,
                                         onValueChange = { bannerText = it },
                                         label = { Text("Maintenance Banner Message") },
+                                        shape = FestDimens.CardShape,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     OutlinedTextField(
@@ -539,6 +597,7 @@ fun AdminPanelScreen(
                                         onValueChange = { minVersionText = it.filter { ch -> ch.isDigit() } },
                                         label = { Text("Minimum Supported Version Code (current=${BuildConfig.VERSION_CODE})") },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        shape = FestDimens.CardShape,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     OutlinedButton(
@@ -549,7 +608,10 @@ fun AdminPanelScreen(
                                                 minVersionText.toIntOrNull()?.coerceAtLeast(1) ?: 1
                                             )
                                         },
-                                        modifier = Modifier.fillMaxWidth()
+                                        shape = FestDimens.CardShape,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = FestDimens.MinTouchTarget)
                                     ) {
                                         Text("Save App Config")
                                     }
@@ -558,16 +620,15 @@ fun AdminPanelScreen(
                         }
 
                         item {
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.fillMaxWidth()
+                            FestCard(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
                             ) {
                                 Text(
                                     text = "Password Reset Policy: ${stringResource(R.string.ask_dev_reset_hint)} (admin/reset_password.js). Passwords cannot be viewed or reset from the app.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.padding(12.dp)
+                                    modifier = Modifier.padding(FestSpacing.sm)
                                 )
                             }
                         }
@@ -582,11 +643,11 @@ fun AdminPanelScreen(
                                 !member.disabled &&
                                 activeDeveloperCount <= 1
                             val lastLoginText = member.lastLoginAt?.toDate()?.let { dateFormatter.format(it) } ?: "Never"
-                            Card(modifier = Modifier.fillMaxWidth()) {
+                            FestCard {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(14.dp),
+                                        .padding(FestSpacing.md),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -617,12 +678,12 @@ fun AdminPanelScreen(
 
                 "Audit Log" -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        contentPadding = PaddingValues(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
                     ) {
                         items(auditLogs, key = { it.id }) { entry ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.padding(12.dp)) {
+                            FestCard {
+                                Column(modifier = Modifier.padding(FestSpacing.sm)) {
                                     Text(entry.action, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                     Text("Target: ${entry.targetPath}", style = MaterialTheme.typography.bodySmall)
                                     if (!entry.details.isNullOrBlank()) {
@@ -716,6 +777,36 @@ fun AdminPanelScreen(
                 showAddStaff = false
                 editingStaff = null
             }
+        )
+    }
+
+    if (showLogoutConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutConfirmDialog = false },
+            shape = FestDimens.CardShape,
+            title = { Text(stringResource(R.string.logout_button)) },
+            text = { Text(stringResource(R.string.logout_confirm_message)) },
+            dismissButton = {
+                TextButton(
+                    onClick = { showLogoutConfirmDialog = false },
+                    modifier = Modifier.testTag("admin_logout_cancel")
+                ) {
+                    Text(stringResource(R.string.cancel_button))
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLogoutConfirmDialog = false
+                        onLogOut()
+                    },
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.testTag("admin_logout_confirm")
+                ) {
+                    Text(stringResource(R.string.logout_button))
+                }
+            },
+            modifier = Modifier.testTag("admin_logout_dialog")
         )
     }
 }

@@ -19,31 +19,33 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.TheaterComedy
 import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,10 +81,18 @@ import com.example.R
 import com.example.data.model.BhuCampusConstants
 import com.example.data.model.Venue
 import com.example.ui.theme.BhuMaroon
+import com.example.ui.theme.FestCardDefaults
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
+import com.example.ui.theme.LocalFestDarkTheme
 import com.example.ui.theme.StatusClosedRed
+import com.example.ui.theme.StatusClosedRedDark
 import com.example.ui.theme.StatusCrowdedOrange
+import com.example.ui.theme.StatusCrowdedOrangeDark
 import com.example.ui.theme.StatusOpenGreen
+import com.example.ui.theme.StatusOpenGreenDark
 import com.example.ui.theme.StatusProgressAmber
+import com.example.ui.theme.StatusProgressAmberDark
 import com.example.ui.viewmodel.UiState
 import kotlin.math.roundToInt
 
@@ -155,6 +165,147 @@ fun categoryIcon(category: String): ImageVector = when (category.lowercase()) {
     else -> Icons.Rounded.MusicNote
 }
 
+/**
+ * Standard festival card following the unified corner radius (16.dp),
+ * border (1.dp), and elevation (1.dp) design tokens.
+ */
+@Composable
+fun FestCard(
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val shapedModifier = modifier
+        .fillMaxWidth()
+        .clip(FestDimens.CardShape)
+        .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+
+    Card(
+        modifier = shapedModifier,
+        shape = FestDimens.CardShape,
+        colors = FestCardDefaults.colors(containerColor),
+        elevation = FestCardDefaults.elevation(),
+        border = FestCardDefaults.border(borderColor),
+        content = content
+    )
+}
+
+@Composable
+fun FestSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
+    trailing: String? = null
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(FestSpacing.xs))
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (!trailing.isNullOrBlank()) {
+            Spacer(modifier = Modifier.width(FestSpacing.xs))
+            Text(
+                text = trailing,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+fun DetailErrorBoundary(
+    message: String? = null,
+    containerTag: String,
+    buttonTag: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(FestSpacing.lg)
+            .testTag(containerTag),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        FestCard(
+            borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(FestSpacing.lg),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.errorContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ErrorOutline,
+                        contentDescription = stringResource(R.string.something_went_wrong),
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(FestSpacing.md))
+                Text(
+                    text = stringResource(R.string.something_went_wrong),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(FestSpacing.xs))
+                Text(
+                    text = message?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.error_boundary_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(FestSpacing.md))
+                Button(
+                    onClick = onBack,
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = FestDimens.MinTouchTarget)
+                        .testTag(buttonTag)
+                ) {
+                    Text(stringResource(R.string.go_back))
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun <T> StateContainer(
     state: UiState<List<T>>,
@@ -164,61 +315,126 @@ fun <T> StateContainer(
 ) {
     when (state) {
         is UiState.Loading -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
-        }
-        is UiState.Error -> {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(FestSpacing.lg),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = "Error",
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(44.dp)
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 3.dp
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.sm))
                 Text(
-                    text = state.message,
+                    text = stringResource(R.string.loading_data),
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-                if (onRetry != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Button(onClick = onRetry) { Text(stringResource(R.string.retry_button)) }
+            }
+        }
+        is UiState.Error -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(FestSpacing.md)
+            ) {
+                FestCard(borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.45f)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(FestSpacing.lg),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.errorContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ErrorOutline,
+                                contentDescription = stringResource(R.string.error_state_title),
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(FestSpacing.sm))
+                        Text(
+                            text = stringResource(R.string.error_state_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(FestSpacing.xxs))
+                        Text(
+                            text = state.message,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        if (onRetry != null) {
+                            Spacer(modifier = Modifier.height(FestSpacing.md))
+                            Button(
+                                onClick = onRetry,
+                                shape = FestDimens.CardShape,
+                                modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
+                            ) {
+                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(FestSpacing.xs))
+                                Text(stringResource(R.string.retry_button))
+                            }
+                        }
+                    }
                 }
             }
         }
         is UiState.Success -> {
             if (state.data.isEmpty()) {
-                Column(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .padding(FestSpacing.md)
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(40.dp)
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = emptyMessage,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
+                    FestCard(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(FestSpacing.lg),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Info,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(FestSpacing.sm))
+                            Text(
+                                text = stringResource(R.string.empty_state_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(FestSpacing.xxs))
+                            Text(
+                                text = emptyMessage,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
                 }
             } else {
                 content(state.data)
@@ -229,34 +445,35 @@ fun <T> StateContainer(
 
 @Composable
 fun LiveStatusBadge(status: String, modifier: Modifier = Modifier) {
-    val bgColor = when (status.lowercase()) {
-        "open" -> StatusOpenGreen
-        "in progress" -> StatusProgressAmber
-        "crowded" -> StatusCrowdedOrange
-        "closed" -> StatusClosedRed
+    val isDark = LocalFestDarkTheme.current
+    val statusColor = when (status.lowercase()) {
+        "open" -> if (isDark) StatusOpenGreenDark else StatusOpenGreen
+        "in progress" -> if (isDark) StatusProgressAmberDark else StatusProgressAmber
+        "crowded" -> if (isDark) StatusCrowdedOrangeDark else StatusCrowdedOrange
+        "closed" -> if (isDark) StatusClosedRedDark else StatusClosedRed
         else -> MaterialTheme.colorScheme.secondary
     }
     Surface(
         modifier = modifier,
-        color = bgColor.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(50),
-        border = BorderStroke(1.dp, bgColor.copy(alpha = 0.5f))
+        color = statusColor.copy(alpha = if (isDark) 0.18f else 0.12f),
+        shape = FestDimens.PillShape,
+        border = BorderStroke(FestDimens.BorderWidth, statusColor.copy(alpha = 0.45f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .size(7.dp)
                     .clip(CircleShape)
-                    .background(bgColor)
+                    .background(statusColor)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = status,
                 style = MaterialTheme.typography.labelSmall,
-                color = bgColor,
+                color = statusColor,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -268,10 +485,10 @@ fun CategoryBadge(category: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = RoundedCornerShape(50)
+        shape = FestDimens.PillShape
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -327,16 +544,20 @@ fun BhuCampusMapWithPin(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
+            .clip(FestDimens.CardShape)
+            .border(
+                FestDimens.BorderWidth,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
+                FestDimens.CardShape
+            )
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-            .padding(10.dp)
+            .padding(FestSpacing.sm)
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(4f / 3f)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(FestDimens.CardShape)
                 .background(MaterialTheme.colorScheme.surface)
                 .testTag("bhu_campus_map_viewer")
                 .pointerInput(Unit) {
@@ -389,7 +610,7 @@ fun BhuCampusMapWithPin(
                     }
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_bhu_campus_map),
+                    painter = painterResource(id = FestArtwork.drawableForSlot(ArtworkSlot.CAMPUS_MAP)),
                     contentDescription = stringResource(R.string.campus_map_title),
                     contentScale = ContentScale.FillBounds,
                     modifier = Modifier.fillMaxSize()
@@ -414,7 +635,7 @@ fun BhuCampusMapWithPin(
                         color = BhuMaroon,
                         shape = CircleShape,
                         border = BorderStroke(1.5.dp, Color.White),
-                        shadowElevation = 3.dp,
+                        shadowElevation = 2.dp,
                         modifier = Modifier.size(22.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -426,16 +647,16 @@ fun BhuCampusMapWithPin(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.width(3.dp))
+                    Spacer(modifier = Modifier.width(FestSpacing.xxs))
                     Surface(
-                        color = Color.Black.copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(6.dp)
+                        color = Color.Black.copy(alpha = 0.78f),
+                        shape = FestDimens.PillShape
                     ) {
                         Text(
                             text = stringResource(R.string.singh_dwar_gate),
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                 }
@@ -450,7 +671,7 @@ fun BhuCampusMapWithPin(
                             color = MaterialTheme.colorScheme.secondary,
                             shape = CircleShape,
                             border = BorderStroke(1.5.dp, Color.White),
-                            shadowElevation = 3.dp,
+                            shadowElevation = 2.dp,
                             modifier = Modifier
                                 .offset {
                                     IntOffset(
@@ -534,16 +755,16 @@ fun BhuCampusMapWithPin(
             Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    .padding(FestSpacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
-                    shape = RoundedCornerShape(10.dp),
-                    shadowElevation = 2.dp
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                    shape = FestDimens.CardShape,
+                    shadowElevation = FestDimens.CardElevation
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = FestSpacing.xxs),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -552,7 +773,7 @@ fun BhuCampusMapWithPin(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(14.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.xxs))
                         Text(
                             text = stringResource(R.string.pinch_zoom_hint),
                             style = MaterialTheme.typography.labelSmall,
@@ -563,10 +784,10 @@ fun BhuCampusMapWithPin(
                 if (scale > 1.05f) {
                     Surface(
                         color = MaterialTheme.colorScheme.primary,
-                        shape = RoundedCornerShape(10.dp),
-                        shadowElevation = 2.dp,
+                        shape = FestDimens.CardShape,
+                        shadowElevation = FestDimens.CardElevation,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FestDimens.CardShape)
                             .clickable {
                                 scale = 1f
                                 offset = Offset.Zero
@@ -574,7 +795,7 @@ fun BhuCampusMapWithPin(
                             .testTag("reset_map_zoom_button")
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -583,7 +804,7 @@ fun BhuCampusMapWithPin(
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(14.dp)
                             )
-                            Spacer(modifier = Modifier.width(3.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.xxs))
                             Text(
                                 text = stringResource(R.string.reset_zoom),
                                 style = MaterialTheme.typography.labelSmall,
@@ -596,41 +817,44 @@ fun BhuCampusMapWithPin(
         }
 
         if (showVenueChips && allVenues.isNotEmpty() && onSelectVenue != null) {
-            Spacer(modifier = Modifier.height(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Spacer(modifier = Modifier.height(FestSpacing.sm))
+            Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                 allVenues.chunked(2).forEach { rowVenues ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
                     ) {
                         rowVenues.forEach { venue ->
                             val selected = venue.id == focusedVenue?.id
                             Surface(
+                                shape = FestDimens.CardShape,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .heightIn(min = FestDimens.MinTouchTarget)
+                                    .clip(FestDimens.CardShape)
                                     .clickable { onSelectVenue(venue) }
                                     .semantics { contentDescription = "Select venue ${venue.name}" },
                                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(
-                                    1.dp,
+                                    FestDimens.BorderWidth,
                                     if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
                                 )
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                                    modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.sm),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.LocationOn,
                                         contentDescription = null,
-                                        tint = if (selected) CampusPinRed else MaterialTheme.colorScheme.secondary,
+                                        tint = if (selected) CampusPinRed else MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Spacer(modifier = Modifier.width(FestSpacing.xs))
                                     Text(
                                         text = venue.name,
                                         style = MaterialTheme.typography.labelMedium,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium

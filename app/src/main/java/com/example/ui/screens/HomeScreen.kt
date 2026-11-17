@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.BookmarkAdded
@@ -36,7 +37,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -62,11 +62,17 @@ import com.example.data.model.Contingent
 import com.example.data.model.EmergencyContact
 import com.example.data.model.Highlight
 import com.example.data.model.RoleGuard
+import com.example.ui.components.ArtworkSlot
+import com.example.ui.components.FestArtwork
+import com.example.ui.components.FestCard
+import com.example.ui.components.FestSectionHeader
 import com.example.ui.components.StateContainer
 import com.example.ui.components.dialPhoneNumber
 import com.example.ui.theme.AlertCrimson
-import com.example.ui.theme.BhuMaroon
-import com.example.ui.theme.BhuSaffron
+import com.example.ui.theme.BhuSaffronDeep
+import com.example.ui.theme.FestCardDefaults
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
 import com.example.ui.viewmodel.StaffSessionState
 import com.example.ui.viewmodel.UiState
 
@@ -74,7 +80,7 @@ private data class QuickServiceTile(
     val title: String,
     val subtitle: String,
     val icon: ImageVector,
-    val accent: Color,
+    val isEmergency: Boolean = false,
     val badgeCount: Int = 0,
     val testTag: String,
     val onClick: () -> Unit
@@ -107,7 +113,6 @@ fun HomeScreen(
                 title = stringResource(R.string.tile_events),
                 subtitle = stringResource(R.string.tile_events_sub),
                 icon = Icons.Rounded.Event,
-                accent = BhuMaroon,
                 testTag = "tile_events",
                 onClick = onNavigateToEvents
             )
@@ -117,7 +122,6 @@ fun HomeScreen(
                 title = stringResource(R.string.tile_venues),
                 subtitle = stringResource(R.string.tile_venues_sub),
                 icon = Icons.Rounded.LocationOn,
-                accent = BhuSaffron,
                 testTag = "tile_venues",
                 onClick = onNavigateToVenues
             )
@@ -127,7 +131,6 @@ fun HomeScreen(
                 title = stringResource(R.string.tile_notices),
                 subtitle = stringResource(R.string.tile_notices_sub),
                 icon = Icons.Rounded.Campaign,
-                accent = BhuMaroon,
                 badgeCount = unreadNoticesCount,
                 testTag = "tile_notices",
                 onClick = onNavigateToNotices
@@ -138,7 +141,7 @@ fun HomeScreen(
                 title = stringResource(R.string.tile_emergency),
                 subtitle = stringResource(R.string.tile_emergency_sub),
                 icon = Icons.Rounded.Emergency,
-                accent = AlertCrimson,
+                isEmergency = true,
                 testTag = "tile_emergency",
                 onClick = onNavigateToHelp
             )
@@ -148,7 +151,6 @@ fun HomeScreen(
                 title = stringResource(R.string.tile_schedule),
                 subtitle = stringResource(R.string.tile_schedule_sub),
                 icon = Icons.Rounded.BookmarkAdded,
-                accent = BhuSaffron,
                 testTag = "tile_schedule",
                 onClick = onNavigateToSettings
             )
@@ -158,7 +160,6 @@ fun HomeScreen(
                 title = stringResource(R.string.tile_contingents),
                 subtitle = stringResource(R.string.tile_contingents_sub),
                 icon = Icons.Rounded.Groups,
-                accent = BhuMaroon,
                 testTag = "tile_contingents",
                 onClick = onNavigateToHelp
             )
@@ -168,7 +169,6 @@ fun HomeScreen(
                 title = stringResource(R.string.tile_settings),
                 subtitle = stringResource(R.string.tile_settings_sub),
                 icon = Icons.Rounded.Settings,
-                accent = BhuSaffron,
                 testTag = "tile_settings",
                 onClick = onNavigateToSettings
             )
@@ -179,7 +179,6 @@ fun HomeScreen(
                     title = stringResource(R.string.tile_admin),
                     subtitle = stringResource(R.string.tile_admin_sub),
                     icon = Icons.Rounded.AdminPanelSettings,
-                    accent = BhuMaroon,
                     testTag = "tile_admin",
                     onClick = onNavigateToAdmin
                 )
@@ -189,20 +188,18 @@ fun HomeScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        contentPadding = PaddingValues(FestSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(FestSpacing.lg)
     ) {
         if (appConfig.minSupportedVersionCode > com.example.BuildConfig.VERSION_CODE) {
             item {
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("update_required_banner")
+                FestCard(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f),
+                    modifier = Modifier.testTag("update_required_banner")
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(FestSpacing.md),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -210,7 +207,7 @@ fun HomeScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.sm))
                         Column {
                             Text(
                                 text = stringResource(R.string.update_required_title),
@@ -218,6 +215,7 @@ fun HomeScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
+                            Spacer(modifier = Modifier.height(FestSpacing.xxs))
                             Text(
                                 text = stringResource(R.string.update_required_desc),
                                 style = MaterialTheme.typography.bodySmall,
@@ -231,13 +229,12 @@ fun HomeScreen(
 
         if (appConfig.maintenanceMode) {
             item {
-                Surface(
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
+                FestCard(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(FestSpacing.md),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -245,7 +242,7 @@ fun HomeScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.sm))
                         Text(
                             text = appConfig.bannerMessage.ifBlank { stringResource(R.string.maintenance_active_banner) },
                             style = MaterialTheme.typography.bodyMedium,
@@ -260,14 +257,15 @@ fun HomeScreen(
         // Welcome Hero Banner
         item {
             Card(
-                shape = RoundedCornerShape(24.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                shape = FestDimens.CardShape,
+                elevation = FestCardDefaults.elevation(),
+                border = FestCardDefaults.border(),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Box(modifier = Modifier.height(215.dp)) {
+                Box(modifier = Modifier.height(216.dp)) {
                     Image(
-                        painter = painterResource(id = R.drawable.img_bhu_hero_banner),
-                        contentDescription = "Banaras Hindu University Campus Banner",
+                        painter = painterResource(id = FestArtwork.drawableForSlot(ArtworkSlot.HOME_HERO_BANNER)),
+                        contentDescription = stringResource(R.string.fest_subtitle),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -277,8 +275,8 @@ fun HomeScreen(
                             .background(
                                 Brush.verticalGradient(
                                     colors = listOf(
-                                        Color(0x331E090D),
-                                        Color(0xD94B0F18)
+                                        Color(0x281E090D),
+                                        Color(0xE0450D15)
                                     )
                                 )
                             )
@@ -286,28 +284,27 @@ fun HomeScreen(
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
-                            .padding(18.dp)
+                            .padding(FestSpacing.md)
                     ) {
                         Surface(
-                            color = BhuSaffron,
-                            shape = RoundedCornerShape(50)
+                            color = BhuSaffronDeep,
+                            shape = FestDimens.PillShape
                         ) {
                             Text(
                                 text = stringResource(R.string.fest_subtitle),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
                             )
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(FestSpacing.xs))
                         Text(
                             text = stringResource(R.string.welcome_title),
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
+                            color = Color.White
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(FestSpacing.xxs))
                         Text(
                             text = if (myContingent != null) {
                                 "${myContingent.universityName} (${myContingent.state})"
@@ -315,7 +312,7 @@ fun HomeScreen(
                                 stringResource(R.string.welcome_desc)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFFBF4E6),
+                            color = Color(0xFFFDF6EA),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -326,19 +323,15 @@ fun HomeScreen(
 
         // Namaste BHU style Quick-Access Service Grid
         item {
-            Text(
-                text = stringResource(R.string.quick_access),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+            FestSectionHeader(title = stringResource(R.string.quick_access))
+            Spacer(modifier = Modifier.height(FestSpacing.sm))
             BoxWithConstraints {
                 val columns = if (maxWidth >= 600.dp) 4 else 2
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
                     tiles.chunked(columns).forEach { rowTiles ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                         ) {
                             rowTiles.forEach { tile ->
                                 ServiceGridCard(
@@ -357,52 +350,44 @@ fun HomeScreen(
 
         // Featured Highlights Carousel
         item {
-            Text(
-                text = stringResource(R.string.featured_highlights),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+            FestSectionHeader(title = stringResource(R.string.featured_highlights))
+            Spacer(modifier = Modifier.height(FestSpacing.sm))
             StateContainer(
                 state = highlightsState,
                 emptyMessage = stringResource(R.string.empty_results)
             ) { highlights ->
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                 ) {
                     items(highlights, key = { it.id }) { highlight ->
-                        val imageRes = if (highlight.order % 2 == 1) {
-                            R.drawable.img_cultural_music_dance
-                        } else {
-                            R.drawable.img_theatre_literary_arts
-                        }
                         Card(
                             modifier = Modifier
-                                .width(270.dp)
-                                .clip(RoundedCornerShape(20.dp))
+                                .width(272.dp)
+                                .clip(FestDimens.CardShape)
                                 .clickable { onOpenEvent(highlight.eventId) }
                                 .testTag("highlight_card_${highlight.id}"),
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                            shape = FestDimens.CardShape,
+                            colors = FestCardDefaults.colors(),
+                            elevation = FestCardDefaults.elevation(),
+                            border = FestCardDefaults.border()
                         ) {
                             Column {
                                 Image(
-                                    painter = painterResource(id = imageRes),
+                                    painter = painterResource(id = FestArtwork.highlightBannerRes(highlight.order)),
                                     contentDescription = highlight.title,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(124.dp)
+                                        .height(128.dp)
                                 )
-                                Column(modifier = Modifier.padding(14.dp)) {
+                                Column(modifier = Modifier.padding(FestSpacing.md)) {
                                     Text(
                                         text = highlight.title,
                                         style = MaterialTheme.typography.titleMedium,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Spacer(modifier = Modifier.height(FestSpacing.xxs))
                                     Text(
                                         text = highlight.subtitle,
                                         style = MaterialTheme.typography.bodySmall,
@@ -420,30 +405,27 @@ fun HomeScreen(
 
         // Prominent Namaste BHU Emergency SOS Section
         item {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
-                ),
-                modifier = Modifier.fillMaxWidth()
+            FestCard(
+                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.72f),
+                borderColor = AlertCrimson.copy(alpha = 0.45f)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(FestSpacing.md)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(40.dp)
                                 .clip(CircleShape)
                                 .background(AlertCrimson),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Emergency,
-                                contentDescription = "Emergency SOS",
+                                contentDescription = stringResource(R.string.tile_emergency),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.sm))
                         Text(
                             text = stringResource(R.string.emergency_banner_title),
                             style = MaterialTheme.typography.titleMedium,
@@ -451,19 +433,23 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(FestSpacing.sm))
                     val topContacts = (emergencyContactsState as? UiState.Success)?.data?.take(2).orEmpty()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
                     ) {
                         topContacts.forEach { contact ->
                             Button(
                                 onClick = { dialPhoneNumber(context, contact.phone) },
-                                colors = ButtonDefaults.buttonColors(containerColor = AlertCrimson),
-                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AlertCrimson,
+                                    contentColor = Color.White
+                                ),
+                                shape = FestDimens.CardShape,
                                 modifier = Modifier
                                     .weight(1f)
+                                    .heightIn(min = FestDimens.MinTouchTarget)
                                     .testTag("home_sos_${contact.id}")
                             ) {
                                 Icon(
@@ -471,12 +457,12 @@ fun HomeScreen(
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(FestSpacing.xs))
                                 Text(
                                     text = contact.label.substringBefore("(").trim(),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.labelMedium
+                                    style = MaterialTheme.typography.labelLarge
                                 )
                             }
                         }
@@ -492,17 +478,33 @@ private fun ServiceGridCard(
     tile: QuickServiceTile,
     modifier: Modifier = Modifier
 ) {
+    val iconBg = if (tile.isEmergency) {
+        MaterialTheme.colorScheme.errorContainer
+    } else {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+    }
+    val iconTint = if (tile.isEmergency) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+
     Card(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .heightIn(min = 108.dp)
+            .clip(FestDimens.CardShape)
             .clickable(onClick = tile.onClick)
             .testTag(tile.testTag),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.5.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+        shape = FestDimens.CardShape,
+        colors = FestCardDefaults.colors(),
+        elevation = FestCardDefaults.elevation(),
+        border = if (tile.isEmergency) {
+            BorderStroke(FestDimens.BorderWidth, AlertCrimson.copy(alpha = 0.4f))
+        } else {
+            FestCardDefaults.border()
+        }
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(FestSpacing.md)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -510,16 +512,16 @@ private fun ServiceGridCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(tile.accent.copy(alpha = 0.14f)),
+                        .size(40.dp)
+                        .clip(FestDimens.CardShape)
+                        .background(iconBg),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = tile.icon,
                         contentDescription = tile.title,
-                        tint = tile.accent,
-                        modifier = Modifier.size(22.dp)
+                        tint = iconTint,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 if (tile.badgeCount > 0) {
@@ -528,13 +530,14 @@ private fun ServiceGridCard(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(FestSpacing.sm))
             Text(
                 text = tile.title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = tile.subtitle,
                 style = MaterialTheme.typography.bodySmall,

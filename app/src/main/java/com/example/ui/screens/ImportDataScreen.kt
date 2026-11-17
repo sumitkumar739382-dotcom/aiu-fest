@@ -3,7 +3,6 @@ package com.example.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,14 +11,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudUpload
@@ -30,8 +28,6 @@ import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -49,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,9 +53,16 @@ import com.example.data.importexport.ImportRowStatus
 import com.example.data.importexport.RegistrationField
 import com.example.data.importexport.ScheduleField
 import com.example.data.model.ImportBatchRecord
+import com.example.ui.components.FestCard
 import com.example.ui.theme.AlertCrimson
-import com.example.ui.theme.BhuSaffron
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
+import com.example.ui.theme.LocalFestDarkTheme
+import com.example.ui.theme.StatusClosedRedDark
+import com.example.ui.theme.StatusCrowdedOrange
+import com.example.ui.theme.StatusCrowdedOrangeDark
 import com.example.ui.theme.StatusOpenGreen
+import com.example.ui.theme.StatusOpenGreenDark
 import com.example.ui.viewmodel.ImportMode
 import com.example.ui.viewmodel.ImportUiState
 
@@ -85,16 +87,12 @@ fun ImportDataTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(FestSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
     ) {
         item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FestCard {
+                Column(modifier = Modifier.padding(FestSpacing.md), verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
                     Text("Import Dataset", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
                         text = "Select CSV (UTF-8) or Excel (.xlsx) up to 5,000 rows. Registrations stay private; schedules update public events and performer slots.",
@@ -102,7 +100,7 @@ fun ImportDataTab(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                         FilterChip(
                             selected = importUiState.mode == ImportMode.REGISTRATIONS,
                             onClick = { onSelectMode(ImportMode.REGISTRATIONS) },
@@ -119,7 +117,7 @@ fun ImportDataTab(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         Button(
                             onClick = {
@@ -133,12 +131,14 @@ fun ImportDataTab(
                                 )
                             },
                             enabled = !importUiState.isBusy,
+                            shape = FestDimens.CardShape,
                             modifier = Modifier
                                 .weight(1f)
+                                .heightIn(min = FestDimens.MinTouchTarget)
                                 .testTag("import_pick_file_button")
                         ) {
                             Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(if (importUiState.fileName.isBlank()) "Choose CSV / XLSX" else "Change File")
                         }
 
@@ -146,10 +146,13 @@ fun ImportDataTab(
                             OutlinedButton(
                                 onClick = onUndoLastImport,
                                 enabled = !importUiState.isBusy,
-                                modifier = Modifier.testTag("import_undo_button")
+                                shape = FestDimens.CardShape,
+                                modifier = Modifier
+                                    .heightIn(min = FestDimens.MinTouchTarget)
+                                    .testTag("import_undo_button")
                             ) {
                                 Icon(Icons.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(FestSpacing.xs))
                                 Text("Undo last")
                             }
                         }
@@ -158,7 +161,7 @@ fun ImportDataTab(
                     if (importUiState.fileName.isNotBlank()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Description, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(
                                 text = "Loaded: ${importUiState.fileName} (${importUiState.sheet?.rows?.size ?: 0} rows)",
                                 style = MaterialTheme.typography.labelMedium,
@@ -170,24 +173,24 @@ fun ImportDataTab(
                     if (importUiState.isBusy) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
                         ) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Text("Processing import...", style = MaterialTheme.typography.bodySmall)
+                            Text("Processing import…", style = MaterialTheme.typography.bodySmall)
                         }
                     }
 
                     if (!importUiState.statusMessage.isNullOrBlank()) {
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = FestDimens.CardShape,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = importUiState.statusMessage,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(10.dp)
+                                modifier = Modifier.padding(FestSpacing.sm)
                             )
                         }
                     }
@@ -198,11 +201,8 @@ fun ImportDataTab(
         val sheet = importUiState.sheet
         if (sheet != null && sheet.headers.isNotEmpty()) {
             item {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FestCard {
+                    Column(modifier = Modifier.padding(FestSpacing.md), verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                         Text("Column Mapping", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         if (importUiState.mode == ImportMode.REGISTRATIONS) {
                             RegistrationField.entries.forEach { field ->
@@ -285,11 +285,11 @@ fun ImportDataTab(
                 Text("Recent Import Batches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
             items(importBatches, key = { it.id }) { batch ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                FestCard {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .padding(FestSpacing.md),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -332,7 +332,11 @@ private fun ColumnMappingRow(
             modifier = Modifier.weight(1f)
         )
         Box {
-            OutlinedButton(onClick = { expanded = true }) {
+            OutlinedButton(
+                onClick = { expanded = true },
+                shape = FestDimens.CardShape,
+                modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
+            ) {
                 Text(
                     text = selectedCol?.let { headers.getOrNull(it) } ?: "Unmapped",
                     maxLines = 1,
@@ -372,46 +376,44 @@ private fun PreviewSummaryCard(
     isBusy: Boolean,
     onCommit: () -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val isDark = LocalFestDarkTheme.current
+    val validColor = if (isDark) StatusOpenGreenDark else StatusOpenGreen
+    val dupColor = if (isDark) StatusCrowdedOrangeDark else StatusCrowdedOrange
+    val invColor = if (isDark) StatusClosedRedDark else AlertCrimson
+
+    FestCard {
+        Column(modifier = Modifier.padding(FestSpacing.md), verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
             Text("Validation Preview (first 20 of $total rows)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    SummaryChip("Valid: $valid", StatusOpenGreen)
-                }
-                item {
-                    SummaryChip("Duplicate: $duplicate", BhuSaffron)
-                }
-                item {
-                    SummaryChip("Invalid: $invalid", AlertCrimson)
-                }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                item { SummaryChip("Valid: $valid", validColor) }
+                item { SummaryChip("Duplicate: $duplicate", dupColor) }
+                item { SummaryChip("Invalid: $invalid", invColor) }
             }
             if (!extraWarning.isNullOrBlank()) {
                 Surface(
-                    color = BhuSaffron.copy(alpha = 0.14f),
-                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = FestDimens.CardShape,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = BhuSaffron, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(extraWarning, style = MaterialTheme.typography.bodySmall)
+                    Row(modifier = Modifier.padding(FestSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.xs))
+                        Text(extraWarning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
             }
             Button(
                 onClick = onCommit,
                 enabled = valid > 0 && !isBusy,
+                shape = FestDimens.CardShape,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = FestDimens.MinTouchTarget)
                     .testTag("import_commit_button")
             ) {
                 Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(FestSpacing.xs))
                 Text("Commit $valid Valid Records")
             }
         }
@@ -422,14 +424,14 @@ private fun PreviewSummaryCard(
 private fun SummaryChip(text: String, color: Color) {
     Surface(
         color = color.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(50)
+        shape = FestDimens.PillShape
     ) {
         Text(
             text = text,
             color = color,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
         )
     }
 }
@@ -442,21 +444,21 @@ private fun PreviewRowCard(
     status: ImportRowStatus,
     message: String?
 ) {
+    val isDark = LocalFestDarkTheme.current
     val (tint, icon) = when (status) {
-        ImportRowStatus.VALID -> StatusOpenGreen to Icons.Rounded.CheckCircle
-        ImportRowStatus.DUPLICATE -> BhuSaffron to Icons.Rounded.WarningAmber
-        ImportRowStatus.INVALID -> AlertCrimson to Icons.Rounded.Error
+        ImportRowStatus.VALID -> (if (isDark) StatusOpenGreenDark else StatusOpenGreen) to Icons.Rounded.CheckCircle
+        ImportRowStatus.DUPLICATE -> (if (isDark) StatusCrowdedOrangeDark else StatusCrowdedOrange) to Icons.Rounded.WarningAmber
+        ImportRowStatus.INVALID -> (if (isDark) StatusClosedRedDark else AlertCrimson) to Icons.Rounded.Error
     }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.35f))
+    FestCard(
+        borderColor = tint.copy(alpha = 0.4f)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(FestSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)
         ) {
             Icon(icon, contentDescription = status.name, tint = tint, modifier = Modifier.size(20.dp))
             Column(modifier = Modifier.weight(1f)) {

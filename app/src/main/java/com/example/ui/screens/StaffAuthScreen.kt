@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,8 +21,6 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -31,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -58,6 +55,10 @@ import com.example.R
 import com.example.auth.StaffAuthHelper
 import com.example.data.local.LocalUserPrefs
 import com.example.data.model.UserIdMapper
+import com.example.ui.components.FestCard
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
+import com.example.ui.viewmodel.StaffLoginBanner
 import com.example.ui.viewmodel.StaffSessionState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -72,7 +73,11 @@ fun StaffAuthScreen(
     onSignInWithUserId: suspend (String, String) -> Result<String>,
     onCompletePasswordChange: suspend (String) -> Result<Unit>,
     onSignOut: () -> Unit,
-    onClearDenied: () -> Unit
+    onClearDenied: () -> Unit,
+    loginBanner: StaffLoginBanner? = null,
+    prefilledUserId: String? = null,
+    onClearLoginBanner: () -> Unit = {},
+    onClearPrefilledUserId: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
 
@@ -95,6 +100,16 @@ fun StaffAuthScreen(
             delay(1000L)
         }
         nowMillis = System.currentTimeMillis()
+    }
+
+    LaunchedEffect(prefilledUserId) {
+        if (!prefilledUserId.isNullOrBlank()) {
+            userIdInput = prefilledUserId
+            passwordInput = ""
+            newPasswordInput = ""
+            confirmPasswordInput = ""
+            onClearPrefilledUserId()
+        }
     }
 
     val authSession = staffSession as? StaffSessionState.Authenticated
@@ -131,7 +146,7 @@ fun StaffAuthScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(FestSpacing.lg),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -145,7 +160,7 @@ fun StaffAuthScreen(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(64.dp)
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(FestSpacing.md))
 
             if (mustChangePassword && authSession != null) {
                 Text(
@@ -154,18 +169,18 @@ fun StaffAuthScreen(
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.xs))
                 Text(
                     text = "${authSession.staff.userId}: ${stringResource(R.string.set_new_password_desc)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.lg))
 
                 if (!localError.isNullOrBlank()) {
                     ErrorBannerCard(localError!!)
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(FestSpacing.sm))
                 }
 
                 OutlinedTextField(
@@ -176,6 +191,7 @@ fun StaffAuthScreen(
                     },
                     label = { Text(stringResource(R.string.new_password_label)) },
                     singleLine = true,
+                    shape = FestDimens.CardShape,
                     visualTransformation = if (showNewPassword) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
                     trailingIcon = {
@@ -190,7 +206,7 @@ fun StaffAuthScreen(
                         .fillMaxWidth()
                         .testTag("set_new_password_input")
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.sm))
                 OutlinedTextField(
                     value = confirmPasswordInput,
                     onValueChange = {
@@ -199,13 +215,14 @@ fun StaffAuthScreen(
                     },
                     label = { Text(stringResource(R.string.confirm_password_label)) },
                     singleLine = true,
+                    shape = FestDimens.CardShape,
                     visualTransformation = if (showNewPassword) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("confirm_new_password_input")
                 )
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.md))
                 Button(
                     onClick = {
                         localError = null
@@ -221,16 +238,20 @@ fun StaffAuthScreen(
                         scope.launch {
                             val res = onCompletePasswordChange(newPasswordInput)
                             isLoading = false
-                            res.onFailure { err ->
+                            res.onSuccess {
+                                newPasswordInput = ""
+                                confirmPasswordInput = ""
+                                passwordInput = ""
+                            }.onFailure { err ->
                                 localError = err.localizedMessage ?: "Failed to update password."
                             }
                         }
                     },
                     enabled = !isLoading && newPasswordInput.isNotEmpty() && confirmPasswordInput.isNotEmpty(),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = FestDimens.CardShape,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .heightIn(min = 52.dp)
                         .testTag("save_new_password_button")
                 ) {
                     if (isLoading) {
@@ -243,10 +264,13 @@ fun StaffAuthScreen(
                         Text(stringResource(R.string.save_password_button))
                     }
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.sm))
                 OutlinedButton(
                     onClick = onSignOut,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = FestDimens.MinTouchTarget)
                 ) {
                     Text(stringResource(R.string.logout_button))
                 }
@@ -257,35 +281,33 @@ fun StaffAuthScreen(
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.xs))
                 Text(
                     text = stringResource(R.string.staff_login_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.lg))
 
                 if (isLockedOut) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = "Too many failed attempts. Please wait ${remainingSec / 60}m ${remainingSec % 60}s before retrying.",
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(14.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
+                    ErrorBannerCard(
+                        "Too many failed attempts. Please wait ${remainingSec / 60}m ${remainingSec % 60}s before retrying."
+                    )
+                    Spacer(modifier = Modifier.height(FestSpacing.md))
                 }
 
                 val displayedError = localError ?: (staffSession as? StaffSessionState.Denied)?.message
                 if (!displayedError.isNullOrBlank()) {
                     ErrorBannerCard(displayedError)
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(FestSpacing.md))
+                } else if (loginBanner != null && loginBanner.message.isNotBlank()) {
+                    if (loginBanner.isError) {
+                        ErrorBannerCard(loginBanner.message)
+                    } else {
+                        NoticeBannerCard(loginBanner.message)
+                    }
+                    Spacer(modifier = Modifier.height(FestSpacing.md))
                 }
 
                 OutlinedTextField(
@@ -294,17 +316,19 @@ fun StaffAuthScreen(
                         userIdInput = it
                         localError = null
                         onClearDenied()
+                        onClearLoginBanner()
                     },
                     label = { Text(stringResource(R.string.staff_userid_label)) },
                     placeholder = { Text(stringResource(R.string.staff_userid_hint)) },
                     supportingText = { Text("Domain @${UserIdMapper.INTERNAL_DOMAIN} is added automatically") },
                     singleLine = true,
+                    shape = FestDimens.CardShape,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("staff_userid_input")
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.sm))
 
                 OutlinedTextField(
                     value = passwordInput,
@@ -312,9 +336,11 @@ fun StaffAuthScreen(
                         passwordInput = it
                         localError = null
                         onClearDenied()
+                        onClearLoginBanner()
                     },
                     label = { Text(stringResource(R.string.staff_password_label)) },
                     singleLine = true,
+                    shape = FestDimens.CardShape,
                     visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                     trailingIcon = {
@@ -332,12 +358,13 @@ fun StaffAuthScreen(
                         .fillMaxWidth()
                         .testTag("staff_password_input")
                 )
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.md))
 
                 Button(
                     onClick = {
                         localError = null
                         onClearDenied()
+                        onClearLoginBanner()
                         isLoading = true
                         scope.launch {
                             val res = onSignInWithUserId(userIdInput, passwordInput)
@@ -348,10 +375,10 @@ fun StaffAuthScreen(
                         }
                     },
                     enabled = !isLoading && !isLockedOut && staffSession !is StaffSessionState.Checking,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = FestDimens.CardShape,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .heightIn(min = 52.dp)
                         .testTag("staff_signin_button")
                 ) {
                     if (isLoading || staffSession is StaffSessionState.Checking) {
@@ -365,10 +392,12 @@ fun StaffAuthScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(FestSpacing.sm))
                 TextButton(
                     onClick = { showHelpDialog = true },
-                    modifier = Modifier.testTag("staff_forgot_help_button")
+                    modifier = Modifier
+                        .heightIn(min = FestDimens.MinTouchTarget)
+                        .testTag("staff_forgot_help_button")
                 ) {
                     Text(stringResource(R.string.forgot_password_help))
                 }
@@ -379,6 +408,7 @@ fun StaffAuthScreen(
     if (showHelpDialog) {
         AlertDialog(
             onDismissRequest = { showHelpDialog = false },
+            shape = FestDimens.CardShape,
             title = { Text("Staff Access & Password Reset") },
             text = {
                 Text(
@@ -387,7 +417,7 @@ fun StaffAuthScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showHelpDialog = false }) {
-                    Text("OK")
+                    Text(stringResource(R.string.ok_button))
                 }
             }
         )
@@ -396,18 +426,32 @@ fun StaffAuthScreen(
 
 @Composable
 private fun ErrorBannerCard(message: String) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        shape = RoundedCornerShape(14.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("staff_auth_error_banner")
+    FestCard(
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.45f),
+        modifier = Modifier.testTag("staff_auth_error_banner")
     ) {
         Text(
             text = message,
             color = MaterialTheme.colorScheme.onErrorContainer,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(14.dp)
+            modifier = Modifier.padding(FestSpacing.md)
+        )
+    }
+}
+
+@Composable
+private fun NoticeBannerCard(message: String) {
+    FestCard(
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f),
+        modifier = Modifier.testTag("staff_auth_notice_banner")
+    ) {
+        Text(
+            text = message,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(FestSpacing.md)
         )
     }
 }

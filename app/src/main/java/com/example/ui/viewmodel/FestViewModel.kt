@@ -92,16 +92,23 @@ data class ImportUiState(
     val statusMessage: String? = null
 )
 
+data class StaffLoginBanner(
+    val message: String,
+    val isError: Boolean = false
+)
+
 class FestViewModel(
     private val repository: FestRepository,
     private val prefsRepo: UserPreferencesRepository,
-    private val importRepository: FestImportRepository = FestImportRepository(repository)
+    private val importRepository: FestImportRepository = FestImportRepository(repository),
+    private val tokenRefresher: suspend () -> Result<Unit> = { StaffAuthHelper.forceRefreshCurrentUserToken() }
 ) : ViewModel() {
 
     private val authOrNull: FirebaseAuth?
         get() = runCatching { Firebase.auth }.getOrNull()
     private var staffObserveJob: Job? = null
     private var adminStreamsJob: Job? = null
+    private var tokenRefreshJob: Job? = null
     private var recordedLoginForUid: String? = null
 
     val prefs: StateFlow<LocalUserPrefs> = prefsRepo.preferences
@@ -182,6 +189,15 @@ class FestViewModel(
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val snackbarMessages = _snackbarMessages.asSharedFlow()
 
+    private val _staffLoginBanner = MutableStateFlow<StaffLoginBanner?>(null)
+    val staffLoginBanner: StateFlow<StaffLoginBanner?> = _staffLoginBanner.asStateFlow()
+
+    private val _prefilledStaffUserId = MutableStateFlow<String?>(null)
+    val prefilledStaffUserId: StateFlow<String?> = _prefilledStaffUserId.asStateFlow()
+
+    private val _navigateToStaffLogin = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+    val navigateToStaffLogin = _navigateToStaffLogin.asSharedFlow()
+
     private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         handleAuthStateChanged(firebaseAuth.currentUser)
     }
@@ -214,6 +230,7 @@ class FestViewModel(
     private fun handleAuthStateChanged(user: FirebaseUser?) {
         staffObserveJob?.cancel()
         adminStreamsJob?.cancel()
+        tokenRefreshJob?.cancel()
         _staffList.value = emptyList()
         _auditLogs.value = emptyList()
         _participantsList.value = emptyList()
@@ -248,6 +265,7 @@ class FestViewModel(
                     )
                     StaffAuthHelper.signOut()
                 } else if (member.disabled) {
+                    tokenRefreshJob?.cancel()
                     _staffSession.value = StaffSessionState.Denied(
                         "Your staff account is currently disabled. Contact the development team."
                     )
@@ -266,9 +284,83 @@ class FestViewModel(
                         role = role
                     )
                     startPrivilegedStreams(role)
+                    startTokenRefreshLoop()
                 }
             }
         }
+    }
+
+    private fun startTokenRefreshLoop() {
+        tokenRefreshJob?.cancel()
+        tokenRefreshJob = viewModelScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(TOKEN_REFRESH_INTERVAL_MS)
+                verifyActiveStaffToken()
+            }
+        }
+    }
+
+    fun onAppForegrounded() {
+        if (_staffSession.value !is StaffSessionState.Authenticated) return
+        viewModelScope.launch {
+            verifyActiveStaffToken()
+        }
+    }
+
+    internal suspend fun verifyActiveStaffToken() {
+        val session = _staffSession.value as? StaffSessionState.Authenticated ?: return
+        if (session.staff.disabled) return
+
+        val localPrefs = runCatching { prefsRepo.preferences.first() }.getOrNull()
+        val lastActive = localPrefs?.staffLastActiveMillis ?: 0L
+        if (lastActive > 0L &&
+            System.currentTimeMillis() - lastActive > UserPreferencesRepository.INACTIVITY_TIMEOUT_MS
+        ) {
+            staffObserveJob?.cancel()
+            adminStreamsJob?.cancel()
+            tokenRefreshJob?.cancel()
+            prefsRepo.clearStaffSession()
+            _staffSession.value = StaffSessionState.Denied("Staff session expired after 12 hours of inactivity.")
+            StaffAuthHelper.signOut()
+            return
+        }
+
+        val refreshRes = runCatching { tokenRefresher() }.getOrElse { err ->
+            if (err is CancellationException) throw err
+            Result.failure(err)
+        }
+        val err = refreshRes.exceptionOrNull()
+        if (err is CancellationException) throw err
+        if (err != null && StaffAuthHelper.isTokenInvalidationError(err)) {
+            if (_staffSession.value is StaffSessionState.Authenticated) {
+                forceSignOutToStaffLogin(
+                    message = TOKEN_REVOKED_RELOGIN_MSG,
+                    isError = true,
+                    prefillUserId = null
+                )
+            }
+        }
+    }
+
+    private suspend fun forceSignOutToStaffLogin(
+        message: String,
+        isError: Boolean,
+        prefillUserId: String?
+    ) {
+        staffObserveJob?.cancel()
+        adminStreamsJob?.cancel()
+        tokenRefreshJob?.cancel()
+        recordedLoginForUid = null
+        _staffList.value = emptyList()
+        _auditLogs.value = emptyList()
+        _participantsList.value = emptyList()
+        _importBatches.value = emptyList()
+        prefsRepo.clearStaffSession()
+        _prefilledStaffUserId.value = prefillUserId
+        _staffLoginBanner.value = StaffLoginBanner(message = message, isError = isError)
+        _staffSession.value = StaffSessionState.PublicVisitor
+        StaffAuthHelper.signOut()
+        _navigateToStaffLogin.tryEmit(Unit)
     }
 
     private fun startPrivilegedStreams(role: StaffRole) {
@@ -302,6 +394,7 @@ class FestViewModel(
     }
 
     suspend fun signInWithUserId(userId: String, password: String): Result<String> {
+        _staffLoginBanner.value = null
         val currentPrefs = prefsRepo.preferences.first()
         if (currentPrefs.lockoutUntilMillis > System.currentTimeMillis()) {
             return Result.failure(IllegalStateException("Too many failed attempts. Please wait until lockout expires."))
@@ -319,17 +412,32 @@ class FestViewModel(
     suspend fun completePasswordChange(newPassword: String): Result<Unit> {
         val session = _staffSession.value as? StaffSessionState.Authenticated
             ?: return Result.failure(IllegalStateException("No active staff session."))
+        val userIdToPrefill = session.staff.userId
         val authRes = StaffAuthHelper.updateCurrentUserPassword(newPassword)
         if (authRes.isFailure) return authRes
         val dbRes = repository.completeInitialPasswordChange(session.uid)
         if (dbRes.isSuccess) {
-            _snackbarMessages.tryEmit("Password updated successfully.")
+            forceSignOutToStaffLogin(
+                message = PASSWORD_UPDATED_RELOGIN_MSG,
+                isError = false,
+                prefillUserId = userIdToPrefill
+            )
         }
         return dbRes
     }
 
     fun onStaffSignedOut() {
         viewModelScope.launch {
+            staffObserveJob?.cancel()
+            adminStreamsJob?.cancel()
+            tokenRefreshJob?.cancel()
+            recordedLoginForUid = null
+            _staffList.value = emptyList()
+            _auditLogs.value = emptyList()
+            _participantsList.value = emptyList()
+            _importBatches.value = emptyList()
+            _staffLoginBanner.value = null
+            _prefilledStaffUserId.value = null
             StaffAuthHelper.signOut()
             prefsRepo.clearStaffSession()
             _staffSession.value = StaffSessionState.PublicVisitor
@@ -378,6 +486,14 @@ class FestViewModel(
         if (_staffSession.value is StaffSessionState.Denied) {
             _staffSession.value = StaffSessionState.PublicVisitor
         }
+    }
+
+    fun clearStaffLoginBanner() {
+        _staffLoginBanner.value = null
+    }
+
+    fun clearPrefilledStaffUserId() {
+        _prefilledStaffUserId.value = null
     }
 
     // --- Admin Actions (Guarded by RoleGuard + Firestore Security Rules) ---
@@ -701,11 +817,17 @@ class FestViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        tokenRefreshJob?.cancel()
         runCatching { authOrNull?.removeAuthStateListener(authStateListener) }
     }
 
     private companion object {
         const val TAG = "FestVM"
         const val STOP_TIMEOUT_MS = 5000L
+        const val TOKEN_REFRESH_INTERVAL_MS = 15L * 60L * 1000L
+        const val PASSWORD_UPDATED_RELOGIN_MSG =
+            "Password updated. Please sign in again with your new password."
+        const val TOKEN_REVOKED_RELOGIN_MSG =
+            "Your password was changed or your account was updated. Please sign in again."
     }
 }

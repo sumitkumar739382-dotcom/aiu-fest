@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,12 +8,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.BookmarkAdded
@@ -27,8 +25,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,12 +35,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -53,9 +48,13 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.Contingent
 import com.example.data.model.EmergencyContact
+import com.example.ui.components.FestCard
+import com.example.ui.components.FestSectionHeader
 import com.example.ui.components.StateContainer
 import com.example.ui.components.dialPhoneNumber
 import com.example.ui.theme.AlertCrimson
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
 import com.example.ui.viewmodel.StaffSessionState
 import com.example.ui.viewmodel.UiState
 
@@ -75,39 +74,40 @@ fun HelpScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(FestSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(FestSpacing.md)
     ) {
         // Quick Action: My Schedule & Settings
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .clickable(onClick = onOpenSettings)
-                    .testTag("help_open_settings"),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            FestCard(
+                onClick = onOpenSettings,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                modifier = Modifier.testTag("help_open_settings")
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .heightIn(min = FestDimens.MinTouchTarget)
+                        .padding(FestSpacing.md),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.BookmarkAdded,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.sm))
                         Column {
                             Text(
                                 text = stringResource(R.string.settings_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontWeight = FontWeight.Bold
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
                                 text = stringResource(R.string.tile_settings_sub),
@@ -127,19 +127,11 @@ fun HelpScreen(
 
         // Emergency Contacts Section
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Emergency,
-                    contentDescription = null,
-                    tint = AlertCrimson
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.emergency_contacts_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            FestSectionHeader(
+                title = stringResource(R.string.emergency_contacts_title),
+                icon = Icons.Rounded.Emergency,
+                iconTint = AlertCrimson
+            )
         }
 
         item {
@@ -147,18 +139,13 @@ fun HelpScreen(
                 state = emergencyContactsState,
                 emptyMessage = stringResource(R.string.empty_results)
             ) { contacts ->
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
                     contacts.forEach { contact ->
-                        Card(
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, AlertCrimson.copy(alpha = 0.35f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
+                        FestCard(borderColor = AlertCrimson.copy(alpha = 0.35f)) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp),
+                                    .padding(FestSpacing.md),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -168,21 +155,28 @@ fun HelpScreen(
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold
                                     )
+                                    Spacer(modifier = Modifier.height(FestSpacing.xxs))
                                     Text(
                                         text = contact.phone,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = AlertCrimson,
+                                        color = MaterialTheme.colorScheme.error,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
+                                Spacer(modifier = Modifier.width(FestSpacing.sm))
                                 Button(
                                     onClick = { dialPhoneNumber(context, contact.phone) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = AlertCrimson),
-                                    shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.testTag("call_emergency_${contact.id}")
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = AlertCrimson,
+                                        contentColor = Color.White
+                                    ),
+                                    shape = FestDimens.CardShape,
+                                    modifier = Modifier
+                                        .heightIn(min = FestDimens.MinTouchTarget)
+                                        .testTag("call_emergency_${contact.id}")
                                 ) {
                                     Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Spacer(modifier = Modifier.width(FestSpacing.xs))
                                     Text(stringResource(R.string.call_now))
                                 }
                             }
@@ -194,28 +188,19 @@ fun HelpScreen(
 
         // Searchable Contingents Directory
         item {
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Groups,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.contingents_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(FestSpacing.xs))
+            FestSectionHeader(
+                title = stringResource(R.string.contingents_title),
+                icon = Icons.Rounded.Groups
+            )
+            Spacer(modifier = Modifier.height(FestSpacing.xs))
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 placeholder = { Text(stringResource(R.string.search_contingents)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = FestDimens.CardShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("contingents_search_input")
@@ -233,26 +218,22 @@ fun HelpScreen(
                 }
                 if (filtered.isEmpty()) {
                     item {
-                        Text(
-                            text = stringResource(R.string.empty_results),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 16.dp)
-                        )
+                        StateContainer(
+                            state = UiState.Success(emptyList<Contingent>()),
+                            emptyMessage = stringResource(R.string.empty_results)
+                        ) {}
                     }
                 } else {
                     items(filtered, key = { it.id }) { contingent ->
                         val isSelected = contingent.id == myContingentId
-                        Card(
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(
-                                1.dp,
-                                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                            ),
-                            modifier = Modifier.fillMaxWidth()
+                        FestCard(
+                            borderColor = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+                            }
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
+                            Column(modifier = Modifier.padding(FestSpacing.md)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -264,45 +245,49 @@ fun HelpScreen(
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.weight(1f)
                                     )
+                                    Spacer(modifier = Modifier.width(FestSpacing.xs))
                                     Surface(
                                         color = MaterialTheme.colorScheme.secondaryContainer,
-                                        shape = RoundedCornerShape(50)
+                                        shape = FestDimens.PillShape
                                     ) {
                                         Text(
                                             text = contingent.state,
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = 3.dp)
                                         )
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(FestSpacing.xxs))
                                 Text(
                                     text = contingent.contactPerson,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(FestSpacing.sm))
                                 if (isSelected) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
+                                    ) {
                                         Icon(
                                             imageVector = Icons.Rounded.CheckCircle,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(16.dp)
+                                            modifier = Modifier.size(18.dp)
                                         )
-                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Spacer(modifier = Modifier.width(FestSpacing.xs))
                                         Text(
                                             text = stringResource(R.string.my_contingent_active),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontWeight = FontWeight.Bold
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                 } else {
                                     OutlinedButton(
                                         onClick = { onSelectMyContingent(contingent.id) },
-                                        shape = RoundedCornerShape(10.dp)
+                                        shape = FestDimens.CardShape,
+                                        modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
                                     ) {
                                         Text(stringResource(R.string.set_my_contingent))
                                     }
@@ -321,7 +306,7 @@ fun HelpScreen(
 
         // Discreet Staff Login / Admin Footer Link
         item {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(FestSpacing.sm))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
@@ -329,16 +314,20 @@ fun HelpScreen(
                 if (staffSession is StaffSessionState.Authenticated) {
                     TextButton(
                         onClick = onOpenAdmin,
-                        modifier = Modifier.testTag("help_admin_link")
+                        modifier = Modifier
+                            .heightIn(min = FestDimens.MinTouchTarget)
+                            .testTag("help_admin_link")
                     ) {
                         Icon(Icons.Rounded.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.xs))
                         Text("${stringResource(R.string.tile_admin)} (${staffSession.role.wireValue})")
                     }
                 } else {
                     TextButton(
                         onClick = onOpenStaffLogin,
-                        modifier = Modifier.testTag("staff_login_link")
+                        modifier = Modifier
+                            .heightIn(min = FestDimens.MinTouchTarget)
+                            .testTag("staff_login_link")
                     ) {
                         Text(
                             text = stringResource(R.string.staff_login_link),

@@ -10,6 +10,8 @@ import com.example.data.local.UserPreferencesRepository
 import com.example.data.model.Venue
 import com.example.ui.viewmodel.FestViewModel
 import com.example.ui.viewmodel.StaffSessionState
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -232,11 +234,110 @@ class StaffFlowAndImportEmulatorTest : FirestoreEmulatorTestBase() {
         assertTrue(!firestore.collection("contingents").document(regBatch.createdContingentIds.first()).get().await().exists())
     }
 
+    @Test
+    fun passwordChange_signsOutToStaffLoginWithPrefill_andTokenRefreshFailure_forcesSignOutWithoutInterference() = runBlocking {
+        val uniqueSuffix = UUID.randomUUID().toString().take(6)
+        val userId = "reset_org_$uniqueSuffix"
+        val email = "$userId@aiuBHU.internal"
+        val uid = signInTestUser(email)
+        seedOrganiserStaffDocViaEmulatorAdmin(
+            db = firestore,
+            databaseId = databaseId,
+            uid = uid,
+            disabled = false,
+            userId = userId,
+            mustChangePassword = true
+        )
+        auth.signOut()
+
+        val prefsRepo = UserPreferencesRepository(context)
+        prefsRepo.resetFailedAttempts()
+        prefsRepo.clearStaffSession()
+        val repo = FestRepository(firestore, context, enableDebugFallback = false)
+
+        // Control what tokenRefresher returns to test foreground/periodic token checks deterministically
+        var nextRefreshResult: Result<Unit> = Result.success(Unit)
+        val store = androidx.lifecycle.ViewModelStore()
+        val vm = androidx.lifecycle.ViewModelProvider(
+            store,
+            object : androidx.lifecycle.ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    return FestViewModel(
+                        repository = repo,
+                        prefsRepo = prefsRepo,
+                        tokenRefresher = { nextRefreshResult }
+                    ) as T
+                }
+            }
+        )[FestViewModel::class.java]
+
+        try {
+            // Public visitor: onAppForegrounded must not call signOut or set any banner
+            vm.onAppForegrounded()
+            assertEquals(null, vm.staffLoginBanner.value)
+
+            // Sign in as first-login user (mustChangePassword = true)
+            assertTrue(vm.signInWithUserId(userId, "password123").isSuccess)
+            withTimeout(6000L) {
+                while (vm.staffSession.value !is StaffSessionState.Authenticated) {
+                    kotlinx.coroutines.delay(40)
+                }
+            }
+            assertTrue((vm.staffSession.value as StaffSessionState.Authenticated).requiresPasswordChange)
+
+            // Complete password change -> automatically signs out, prefills User ID, sets re-login banner
+            val updateRes = withTimeout(6000L) {
+                vm.completePasswordChange("FreshPass#2026")
+            }
+            assertTrue("Expected password change to succeed: ${updateRes.exceptionOrNull()}", updateRes.isSuccess)
+            assertEquals(null, auth.currentUser)
+            assertEquals(StaffSessionState.PublicVisitor, vm.staffSession.value)
+            assertEquals(userId, vm.prefilledStaffUserId.value)
+            assertEquals(
+                "Password updated. Please sign in again with your new password.",
+                vm.staffLoginBanner.value?.message
+            )
+
+            // Sign back in with new password
+            assertTrue(vm.signInWithUserId(userId, "FreshPass#2026").isSuccess)
+            withTimeout(6000L) {
+                while (vm.staffSession.value !is StaffSessionState.Authenticated) {
+                    kotlinx.coroutines.delay(40)
+                }
+            }
+            assertEquals(false, (vm.staffSession.value as StaffSessionState.Authenticated).requiresPasswordChange)
+
+            // Network error during token refresh must NOT sign the staff user out
+            nextRefreshResult = Result.failure(FirebaseNetworkException("offline"))
+            vm.verifyActiveStaffToken()
+            assertTrue(vm.staffSession.value is StaffSessionState.Authenticated)
+            assertEquals(uid, auth.currentUser?.uid)
+
+            // Revoked / expired token failure forces sign out & shows re-login banner
+            nextRefreshResult = Result.failure(
+                FirebaseAuthInvalidCredentialsException("ERROR_USER_TOKEN_EXPIRED", "user-token-expired")
+            )
+            vm.verifyActiveStaffToken()
+            assertEquals(StaffSessionState.PublicVisitor, vm.staffSession.value)
+            assertEquals(null, auth.currentUser)
+            assertEquals(
+                "Your password was changed or your account was updated. Please sign in again.",
+                vm.staffLoginBanner.value?.message
+            )
+            assertEquals(true, vm.staffLoginBanner.value?.isError)
+        } finally {
+            store.clear()
+        }
+    }
+
     private suspend fun seedOrganiserStaffDocViaEmulatorAdmin(
         db: FirebaseFirestore,
         databaseId: String,
         uid: String,
-        disabled: Boolean = false
+        disabled: Boolean = false,
+        userId: String = "org_import_test",
+        mustChangePassword: Boolean = false
     ) = withContext(Dispatchers.IO) {
         // Use Firestore Emulator REST createDocument endpoint with "Authorization: Bearer owner" to bypass rules for test setup
         val url = URL("http://127.0.0.1:8085/v1/projects/demo-no-project/databases/$databaseId/documents/staff?documentId=$uid")
@@ -249,12 +350,12 @@ class StaffFlowAndImportEmulatorTest : FirestoreEmulatorTestBase() {
         val body = """
             {
               "fields": {
-                "userId": {"stringValue": "org_import_test"},
+                "userId": {"stringValue": "$userId"},
                 "displayName": {"stringValue": "Organiser Import Tester"},
-                "email": {"stringValue": "org_import_test@aiuBHU.internal"},
+                "email": {"stringValue": "$userId@aiuBHU.internal"},
                 "role": {"stringValue": "organiser"},
                 "disabled": {"booleanValue": $disabled},
-                "mustChangePassword": {"booleanValue": false},
+                "mustChangePassword": {"booleanValue": $mustChangePassword},
                 "createdBy": {"stringValue": "seed"},
                 "createdAt": {"timestampValue": "2026-01-01T00:00:00Z"}
               }

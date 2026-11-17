@@ -6,7 +6,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,30 +17,34 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.BookmarkAdded
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -64,13 +67,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -80,12 +80,25 @@ import com.example.data.model.Performer
 import com.example.data.model.Venue
 import com.example.ui.components.BhuCampusMapWithPin
 import com.example.ui.components.CategoryBadge
+import com.example.ui.components.DetailErrorBoundary
+import com.example.ui.components.FestArtwork
+import com.example.ui.components.FestArtworkBanner
+import com.example.ui.components.FestCard
+import com.example.ui.components.FestSectionHeader
 import com.example.ui.components.LiveStatusBadge
 import com.example.ui.components.StateContainer
 import com.example.ui.components.dialPhoneNumber
 import com.example.ui.components.openGoogleMapsDirections
 import com.example.ui.theme.BhuSaffron
+import com.example.ui.theme.BhuSaffronDeep
+import com.example.ui.theme.FestCardDefaults
+import com.example.ui.theme.FestDimens
+import com.example.ui.theme.FestSpacing
+import com.example.ui.theme.LocalFestDarkTheme
 import com.example.ui.theme.StatusOpenGreen
+import com.example.ui.theme.StatusOpenGreenDark
+import com.example.ui.theme.StatusProgressAmber
+import com.example.ui.theme.StatusProgressAmberDark
 import com.example.ui.viewmodel.UiState
 
 private val EVENT_CATEGORIES = listOf("All", "Music", "Dance", "Theatre", "Literary", "Fine Arts")
@@ -100,7 +113,7 @@ fun EventsScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("All") }
     var selectedDay by rememberSaveable { mutableIntStateOf(0) } // 0 = All Days
-    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val listState = rememberLazyListState()
 
     val venueMap = remember(venuesState) {
         (venuesState as? UiState.Success)?.data?.associateBy { it.id }.orEmpty()
@@ -113,16 +126,16 @@ fun EventsScreen(
             placeholder = { Text(stringResource(R.string.search_events)) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = FestDimens.CardShape,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .padding(horizontal = FestSpacing.md, vertical = FestSpacing.xs)
                 .testTag("events_search_input")
         )
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(horizontal = FestSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
         ) {
             items(EVENT_CATEGORIES) { category ->
                 FilterChip(
@@ -137,8 +150,8 @@ fun EventsScreen(
         }
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(horizontal = FestSpacing.md, vertical = FestSpacing.xxs),
+            horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
         ) {
             item {
                 FilterChip(
@@ -183,8 +196,8 @@ fun EventsScreen(
             } else {
                 LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(FestSpacing.md),
+                    verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                 ) {
                     items(filtered, key = { it.id }) { event ->
                         val venueName = venueMap[event.venueId]?.name
@@ -210,51 +223,48 @@ private fun EventListCard(
     isSaved: Boolean,
     onClick: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
-            .testTag("event_card_${event.id}"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+    FestCard(
+        onClick = onClick,
+        modifier = Modifier.testTag("event_card_${event.id}")
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(FestSpacing.md)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CategoryBadge(category = event.category.ifBlank { "Music" })
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                ) {
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(50)
+                        shape = FestDimens.PillShape
                     ) {
                         Text(
                             text = stringResource(R.string.day_label, event.day),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = FestSpacing.xxs)
                         )
                     }
-                    Spacer(modifier = Modifier.width(6.dp))
                     Icon(
-                        imageVector = if (isSaved) Icons.Rounded.BookmarkAdded else Icons.Outlined.BookmarkBorder,
-                        contentDescription = if (isSaved) "Saved" else "Not saved",
+                        imageVector = if (isSaved) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkBorder,
+                        contentDescription = stringResource(
+                            if (isSaved) R.string.saved_tag else R.string.not_saved_tag
+                        ),
                         tint = if (isSaved) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(FestSpacing.sm))
             Text(
                 text = event.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleLarge
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(FestSpacing.xs))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Rounded.AccessTime,
@@ -262,14 +272,14 @@ private fun EventListCard(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(5.dp))
+                Spacer(modifier = Modifier.width(FestSpacing.xs))
                 Text(
                     text = "${event.startTime.ifBlank { "--:--" }} • ${stringResource(R.string.duration_minutes, event.durationMin)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(FestSpacing.xxs))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Rounded.LocationOn,
@@ -277,7 +287,7 @@ private fun EventListCard(
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(5.dp))
+                Spacer(modifier = Modifier.width(FestSpacing.xs))
                 Text(
                     text = venueName,
                     style = MaterialTheme.typography.bodySmall,
@@ -337,59 +347,35 @@ fun EventDetailScreen(
     ) { innerPadding ->
         // Loading state before events load
         if (eventsState is UiState.Loading && event == null) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .padding(FestSpacing.lg)
                     .testTag("event_detail_loading"),
-                contentAlignment = Alignment.Center
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(FestSpacing.sm))
+                Text(
+                    text = stringResource(R.string.loading_data),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             return@Scaffold
         }
 
         // Error boundary / missing event fallback (never crash)
         if (eventsState is UiState.Error || event == null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(24.dp)
-                    .testTag("event_error_boundary"),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = stringResource(R.string.something_went_wrong),
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(52.dp)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.something_went_wrong),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                if (eventsState is UiState.Error && eventsState.message.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = eventsState.message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
-                Spacer(modifier = Modifier.height(18.dp))
-                Button(
-                    onClick = onBack,
-                    modifier = Modifier.testTag("event_error_go_back")
-                ) {
-                    Text(stringResource(R.string.go_back))
-                }
-            }
+            DetailErrorBoundary(
+                message = (eventsState as? UiState.Error)?.message,
+                containerTag = "event_error_boundary",
+                buttonTag = "event_error_go_back",
+                onBack = onBack,
+                modifier = Modifier.padding(innerPadding)
+            )
             return@Scaffold
         }
 
@@ -408,7 +394,7 @@ fun EventDetailScreen(
         val resolvedCoordName = event.coordinatorName.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.coordinator_heading)
         val resolvedHowToReach = venue?.howToReach?.takeIf { it.isNotBlank() }
-            ?: venue?.directions?.firstOrNull()?.steps?.joinToString(" -> ")?.takeIf { it.isNotBlank() }
+            ?: venue?.directions?.firstOrNull()?.steps?.joinToString(" • ")?.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.venue_missing_placeholder)
         val missingVenueSnack = stringResource(R.string.venue_missing_placeholder)
 
@@ -416,73 +402,62 @@ fun EventDetailScreen(
             performers.sortedBy { it.order }
         }
 
-        val bannerImg = if (resolvedCategory in listOf("Music", "Dance")) {
-            R.drawable.img_cultural_music_dance
-        } else {
-            R.drawable.img_theatre_literary_arts
-        }
-
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .testTag("event_detail_list"),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(FestSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(FestSpacing.md)
         ) {
-            // (a) HEADER: title, category tag, date, time, duration, venue name
+            // (a) HEADER: artwork slot, category tag, day/time/duration, strong title, venue
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Image(
-                        painter = painterResource(id = bannerImg),
-                        contentDescription = resolvedTitle,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(185.dp)
-                            .clip(RoundedCornerShape(22.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
+                    FestArtworkBanner(
+                        slot = FestArtwork.slotForCategory(resolvedCategory),
+                        contentDescription = resolvedTitle
                     )
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CategoryBadge(category = resolvedCategory)
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(50)
+                            shape = FestDimens.PillShape
                         ) {
                             Text(
                                 text = "${stringResource(R.string.day_label, event.day)} • $resolvedTime",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
                             )
                         }
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(50)
+                            shape = FestDimens.PillShape
                         ) {
                             Text(
                                 text = stringResource(R.string.duration_minutes, resolvedDuration),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
                             )
                         }
                     }
                     Text(
                         text = resolvedTitle,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.LocationOn,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.xs))
                         Text(
                             text = resolvedVenueName,
                             style = MaterialTheme.typography.bodyMedium,
@@ -495,23 +470,16 @@ fun EventDetailScreen(
 
             // (b) "About this event"
             item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = stringResource(R.string.about_event_heading),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                FestCard {
+                    Column(modifier = Modifier.padding(FestSpacing.md)) {
+                        FestSectionHeader(
+                            title = stringResource(R.string.about_event_heading),
+                            icon = Icons.Rounded.Info
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(FestSpacing.xs))
                         Text(
                             text = resolvedDescription,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyLarge
                         )
                     }
                 }
@@ -519,51 +487,28 @@ fun EventDetailScreen(
 
             // (c) "Program schedule"
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Rounded.Schedule,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.program_schedule_heading),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        if (sortedPerformers.isNotEmpty()) {
-                            Text(
-                                text = "${sortedPerformers.size} slots",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
+                    FestSectionHeader(
+                        title = stringResource(R.string.program_schedule_heading),
+                        icon = Icons.Rounded.Schedule,
+                        trailing = if (sortedPerformers.isNotEmpty()) {
+                            stringResource(R.string.slots_count, sortedPerformers.size)
+                        } else null
+                    )
 
                     if (sortedPerformers.isEmpty()) {
-                        Card(
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
-                            modifier = Modifier.fillMaxWidth()
+                        FestCard(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                         ) {
                             Text(
                                 text = stringResource(R.string.performers_empty_placeholder),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(16.dp)
+                                modifier = Modifier.padding(FestSpacing.md)
                             )
                         }
                     } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                             sortedPerformers.forEach { performer ->
                                 PerformerScheduleRow(performer = performer)
                             }
@@ -574,21 +519,14 @@ fun EventDetailScreen(
 
             // (d) "Venue and map"
             item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                FestCard {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.padding(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
-                        Text(
-                            text = stringResource(R.string.venue_and_map_heading),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                        FestSectionHeader(
+                            title = stringResource(R.string.venue_and_map_heading),
+                            icon = Icons.Rounded.LocationOn
                         )
 
                         BhuCampusMapWithPin(
@@ -600,11 +538,12 @@ fun EventDetailScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .heightIn(min = FestDimens.MinTouchTarget)
+                                .clip(FestDimens.CardShape)
                                 .clickable(enabled = venue != null) {
                                     venue?.let { onOpenVenue(it.id) }
                                 }
-                                .padding(vertical = 4.dp),
+                                .padding(vertical = FestSpacing.xxs),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -621,8 +560,13 @@ fun EventDetailScreen(
                                 )
                             }
                             if (venue != null) {
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(FestSpacing.xs))
                                 LiveStatusBadge(status = venue.liveStatus)
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = stringResource(R.string.tap_for_directions),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
 
@@ -640,14 +584,14 @@ fun EventDetailScreen(
                                     onShowMessage(missingVenueSnack)
                                 }
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = FestDimens.CardShape,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
+                                .heightIn(min = FestDimens.MinTouchTarget)
                                 .testTag("event_get_directions_button")
                         ) {
                             Icon(Icons.Rounded.Directions, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(stringResource(R.string.get_directions_google_maps))
                         }
                     }
@@ -656,21 +600,14 @@ fun EventDetailScreen(
 
             // (e) Rules and judging criteria
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = stringResource(R.string.rules_heading),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
+                Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
+                    FestCard {
+                        Column(modifier = Modifier.padding(FestSpacing.md)) {
+                            FestSectionHeader(
+                                title = stringResource(R.string.rules_heading),
+                                icon = Icons.Rounded.Rule
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(FestSpacing.xs))
                             Text(
                                 text = resolvedRules,
                                 style = MaterialTheme.typography.bodyMedium
@@ -678,20 +615,13 @@ fun EventDetailScreen(
                         }
                     }
 
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = stringResource(R.string.judging_heading),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
+                    FestCard {
+                        Column(modifier = Modifier.padding(FestSpacing.md)) {
+                            FestSectionHeader(
+                                title = stringResource(R.string.judging_heading),
+                                icon = Icons.Rounded.Gavel
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(FestSpacing.xs))
                             Text(
                                 text = resolvedJudging,
                                 style = MaterialTheme.typography.bodyMedium
@@ -703,29 +633,33 @@ fun EventDetailScreen(
 
             // (f) Coordinator contact, tap to call
             item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                FestCard {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(FestSpacing.md),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.coordinator_heading),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Person,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                                Text(
+                                    text = stringResource(R.string.coordinator_heading),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(FestSpacing.xxs))
                             Text(
                                 text = resolvedCoordName,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.titleMedium
                             )
                             if (event.coordinatorPhone.isNotBlank()) {
                                 Text(
@@ -735,16 +669,19 @@ fun EventDetailScreen(
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.width(FestSpacing.sm))
                         Button(
                             onClick = {
                                 dialPhoneNumber(context, event.coordinatorPhone, onError = onShowMessage)
                             },
                             enabled = event.coordinatorPhone.isNotBlank(),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.testTag("call_coordinator_button")
+                            shape = FestDimens.CardShape,
+                            modifier = Modifier
+                                .heightIn(min = FestDimens.MinTouchTarget)
+                                .testTag("call_coordinator_button")
                         ) {
                             Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(stringResource(R.string.call_now))
                         }
                     }
@@ -770,17 +707,17 @@ fun EventDetailScreen(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isSaved) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = FestDimens.CardShape,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .heightIn(min = 52.dp)
                         .testTag("save_schedule_button")
                 ) {
                     Icon(
                         imageVector = if (isSaved) Icons.Rounded.NotificationsActive else Icons.Rounded.BookmarkAdded,
                         contentDescription = null
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(FestSpacing.xs))
                     Text(
                         text = if (isSaved) stringResource(R.string.saved_in_schedule) else stringResource(R.string.save_to_schedule),
                         style = MaterialTheme.typography.labelLarge
@@ -793,6 +730,7 @@ fun EventDetailScreen(
 
 @Composable
 private fun PerformerScheduleRow(performer: Performer) {
+    val isDark = LocalFestDarkTheme.current
     val normalizedStatus = performer.status.lowercase()
     val isLive = normalizedStatus == "live"
     val isDone = normalizedStatus == "done"
@@ -803,26 +741,27 @@ private fun PerformerScheduleRow(performer: Performer) {
         else -> stringResource(R.string.status_upcoming)
     }
 
-    val statusColor = when {
-        isLive -> BhuSaffron
-        isDone -> StatusOpenGreen
+    val statusTextColor = when {
+        isLive -> if (isDark) StatusProgressAmberDark else StatusProgressAmber
+        isDone -> if (isDark) StatusOpenGreenDark else StatusOpenGreen
         else -> MaterialTheme.colorScheme.primary
     }
 
     val containerColor = if (isLive) {
-        BhuSaffron.copy(alpha = 0.12f)
+        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (isDark) 0.45f else 0.7f)
     } else {
         MaterialTheme.colorScheme.surface
     }
     val borderStroke = if (isLive) {
         BorderStroke(1.5.dp, BhuSaffron)
     } else {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+        FestCardDefaults.border()
     }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        shape = FestDimens.CardShape,
+        colors = FestCardDefaults.colors(containerColor),
+        elevation = FestCardDefaults.elevation(),
         border = borderStroke,
         modifier = Modifier
             .fillMaxWidth()
@@ -831,16 +770,16 @@ private fun PerformerScheduleRow(performer: Performer) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = FestSpacing.md, vertical = FestSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(if (isLive) BhuSaffron else MaterialTheme.colorScheme.primaryContainer)
+                    .background(if (isLive) BhuSaffronDeep else MaterialTheme.colorScheme.primaryContainer)
             ) {
                 Text(
                     text = "${performer.order}",
@@ -862,18 +801,18 @@ private fun PerformerScheduleRow(performer: Performer) {
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(FestSpacing.xs))
                     Surface(
-                        color = statusColor.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, statusColor.copy(alpha = 0.55f))
+                        color = statusTextColor.copy(alpha = if (isDark) 0.18f else 0.12f),
+                        shape = FestDimens.PillShape,
+                        border = BorderStroke(FestDimens.BorderWidth, statusTextColor.copy(alpha = 0.45f))
                     ) {
                         Text(
                             text = statusText,
                             style = MaterialTheme.typography.labelSmall,
-                            color = statusColor,
+                            color = statusTextColor,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = 3.dp)
                         )
                     }
                 }
