@@ -50,14 +50,16 @@ class AiuFirebaseMessagingService : FirebaseMessagingService() {
 
         fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channel = NotificationChannel(
-                    CHANNEL_ID,
-                    "Festival Notices & Alerts",
-                    NotificationManager.IMPORTANCE_HIGH
-                ).apply {
-                    description = "Official announcements, alerts, and contingent updates for AIU Youth Fest"
+                runCatching {
+                    val channel = NotificationChannel(
+                        CHANNEL_ID,
+                        "Festival Notices & Alerts",
+                        NotificationManager.IMPORTANCE_HIGH
+                    ).apply {
+                        description = "Official announcements, alerts, and contingent updates for AIU Youth Fest"
+                    }
+                    context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
                 }
-                context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
             }
         }
 
@@ -84,7 +86,7 @@ class AiuFirebaseMessagingService : FirebaseMessagingService() {
                 EventReminderScheduler.pendingIntentFlags()
             )
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_notification_fest)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -93,7 +95,9 @@ class AiuFirebaseMessagingService : FirebaseMessagingService() {
                 .setContentIntent(pendingIntent)
                 .build()
 
-            NotificationManagerCompat.from(context).notify(notifId, notification)
+            runCatching {
+                NotificationManagerCompat.from(context).notify(notifId, notification)
+            }
         }
     }
 }

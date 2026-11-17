@@ -98,7 +98,8 @@ class FestViewModel(
     private val importRepository: FestImportRepository = FestImportRepository(repository)
 ) : ViewModel() {
 
-    private val auth: FirebaseAuth = Firebase.auth
+    private val authOrNull: FirebaseAuth?
+        get() = runCatching { Firebase.auth }.getOrNull()
     private var staffObserveJob: Job? = null
     private var adminStreamsJob: Job? = null
     private var recordedLoginForUid: String? = null
@@ -186,14 +187,27 @@ class FestViewModel(
     }
 
     init {
-        auth.addAuthStateListener(authStateListener)
+        runCatching {
+            authOrNull?.addAuthStateListener(authStateListener)
+        }.onFailure { err ->
+            Log.w(TAG, "Auth state listener registration skipped", err)
+        }
         viewModelScope.launch {
-            prefsRepo.preferences.collect { localPrefs ->
-                FcmTopicManager.syncPreferencesTopics(
-                    myContingentId = localPrefs.myContingentId,
-                    savedEventIds = localPrefs.savedEventIds
-                )
-            }
+            prefsRepo.preferences
+                .catch { err ->
+                    Log.w(TAG, "Preferences stream recovered with defaults", err)
+                    emit(LocalUserPrefs())
+                }
+                .collect { localPrefs ->
+                    runCatching {
+                        FcmTopicManager.syncPreferencesTopics(
+                            myContingentId = localPrefs.myContingentId,
+                            savedEventIds = localPrefs.savedEventIds
+                        )
+                    }.onFailure { err ->
+                        Log.w(TAG, "FCM topic sync skipped cleanly", err)
+                    }
+                }
         }
     }
 
@@ -207,7 +221,9 @@ class FestViewModel(
 
         if (user == null) {
             recordedLoginForUid = null
-            _staffSession.value = StaffSessionState.PublicVisitor
+            if (_staffSession.value !is StaffSessionState.Denied) {
+                _staffSession.value = StaffSessionState.PublicVisitor
+            }
             return
         }
 
@@ -219,23 +235,23 @@ class FestViewModel(
                 System.currentTimeMillis() - lastActive > UserPreferencesRepository.INACTIVITY_TIMEOUT_MS
             ) {
                 prefsRepo.clearStaffSession()
-                StaffAuthHelper.signOut()
                 _staffSession.value = StaffSessionState.Denied("Staff session expired after 12 hours of inactivity.")
+                StaffAuthHelper.signOut()
                 return@launch
             }
 
             repository.observeCurrentStaffMember(user.uid).collect { member ->
                 if (member == null) {
                     prefsRepo.recordFailedStaffAttempt()
-                    StaffAuthHelper.signOut()
                     _staffSession.value = StaffSessionState.Denied(
                         "This account is not registered as festival staff. Contact the development team."
                     )
-                } else if (member.disabled) {
                     StaffAuthHelper.signOut()
+                } else if (member.disabled) {
                     _staffSession.value = StaffSessionState.Denied(
                         "Your staff account is currently disabled. Contact the development team."
                     )
+                    StaffAuthHelper.signOut()
                 } else {
                     prefsRepo.resetFailedAttempts()
                     prefsRepo.recordStaffActivity()
@@ -685,7 +701,7 @@ class FestViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        auth.removeAuthStateListener(authStateListener)
+        runCatching { authOrNull?.removeAuthStateListener(authStateListener) }
     }
 
     private companion object {

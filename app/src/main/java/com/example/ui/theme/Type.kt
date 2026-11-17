@@ -18,8 +18,7 @@ val BodyFontFamily = FontFamily(
     Font(R.font.plus_jakarta_sans, FontWeight.Normal),
     Font(R.font.plus_jakarta_sans, FontWeight.Medium),
     Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
-    Font(R.font.plus_jakarta_sans, FontWeight.Bold),
-    Font(R.font.noto_sans_devanagari, FontWeight.Normal)
+    Font(R.font.plus_jakarta_sans, FontWeight.Bold)
 )
 
 val Typography = Typography(

@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.Notice
@@ -80,40 +81,52 @@ fun NoticesScreen(
     val dateFormatter = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
+        LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            LazyRow(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                val filters = listOf(
-                    "all" to R.string.filter_all,
-                    "general" to R.string.filter_general,
-                    "event" to R.string.filter_event,
-                    "alert" to R.string.filter_alert
+            val filters = listOf(
+                "all" to R.string.filter_all,
+                "general" to R.string.filter_general,
+                "event" to R.string.filter_event,
+                "alert" to R.string.filter_alert
+            )
+            items(filters) { (key, labelRes) ->
+                FilterChip(
+                    selected = selectedFilter == key,
+                    onClick = { selectedFilter = key },
+                    label = {
+                        Text(
+                            text = stringResource(labelRes),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    modifier = Modifier.testTag("notice_filter_$key")
                 )
-                items(filters) { (key, labelRes) ->
-                    FilterChip(
-                        selected = selectedFilter == key,
-                        onClick = { selectedFilter = key },
-                        label = { Text(stringResource(labelRes)) },
-                        modifier = Modifier.testTag("notice_filter_$key")
-                    )
-                }
             }
-            if (noticesState is UiState.Success && noticesState.data.any { !readNoticeIds.contains(it.id) }) {
+        }
+        if (noticesState is UiState.Success && noticesState.data.any { !readNoticeIds.contains(it.id) }) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
                 TextButton(
                     onClick = { onMarkAllRead(noticesState.data) },
                     modifier = Modifier.testTag("mark_all_notices_read")
                 ) {
                     Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.mark_all_read), style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        text = stringResource(R.string.mark_all_read),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }

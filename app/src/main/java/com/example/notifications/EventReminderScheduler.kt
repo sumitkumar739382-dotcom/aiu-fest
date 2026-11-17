@@ -44,7 +44,7 @@ class EventReminderReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, EventReminderScheduler.CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification_fest)
             .setContentTitle("Starting in 30 mins: $eventTitle")
             .setContentText("$startTime • $venueName")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -52,7 +52,9 @@ class EventReminderReceiver : BroadcastReceiver() {
             .setContentIntent(contentIntent)
             .build()
 
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
+        runCatching {
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
+        }
     }
 
     companion object {
@@ -75,15 +77,17 @@ object EventReminderScheduler {
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Event Schedule Reminders",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "30-minute reminders for events saved in My Schedule"
+            runCatching {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    "Event Schedule Reminders",
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = "30-minute reminders for events saved in My Schedule"
+                }
+                val manager = context.getSystemService(NotificationManager::class.java)
+                manager?.createNotificationChannel(channel)
             }
-            val manager = context.getSystemService(NotificationManager::class.java)
-            manager?.createNotificationChannel(channel)
         }
     }
 
@@ -105,7 +109,9 @@ object EventReminderScheduler {
         )
 
         val triggerAtMillis = computeReminderTimeMillis(event)
-        alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+        runCatching {
+            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+        }
     }
 
     fun cancelReminder(context: Context, eventId: String) {

@@ -4,13 +4,16 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 private val Context.festDataStore: DataStore<Preferences> by preferencesDataStore(name = "aiu_youth_fest_prefs")
 
@@ -38,18 +41,26 @@ class UserPreferencesRepository(private val context: Context) {
         val LOCKOUT_UNTIL_MILLIS = longPreferencesKey("lockout_until_millis")
     }
 
-    val preferences: Flow<LocalUserPrefs> = context.festDataStore.data.map { prefs ->
-        LocalUserPrefs(
-            savedEventIds = prefs[Keys.SAVED_EVENT_IDS] ?: emptySet(),
-            readNoticeIds = prefs[Keys.READ_NOTICE_IDS] ?: emptySet(),
-            languageCode = prefs[Keys.LANGUAGE_CODE] ?: "en",
-            themeMode = prefs[Keys.THEME_MODE] ?: "system",
-            myContingentId = prefs[Keys.MY_CONTINGENT_ID]?.takeIf { it.isNotBlank() },
-            staffLastActiveMillis = prefs[Keys.STAFF_LAST_ACTIVE] ?: 0L,
-            failedLoginAttempts = prefs[Keys.FAILED_LOGIN_ATTEMPTS] ?: 0,
-            lockoutUntilMillis = prefs[Keys.LOCKOUT_UNTIL_MILLIS] ?: 0L
-        )
-    }
+    val preferences: Flow<LocalUserPrefs> = context.festDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { prefs ->
+            LocalUserPrefs(
+                savedEventIds = prefs[Keys.SAVED_EVENT_IDS] ?: emptySet(),
+                readNoticeIds = prefs[Keys.READ_NOTICE_IDS] ?: emptySet(),
+                languageCode = prefs[Keys.LANGUAGE_CODE] ?: "en",
+                themeMode = prefs[Keys.THEME_MODE] ?: "system",
+                myContingentId = prefs[Keys.MY_CONTINGENT_ID]?.takeIf { it.isNotBlank() },
+                staffLastActiveMillis = prefs[Keys.STAFF_LAST_ACTIVE] ?: 0L,
+                failedLoginAttempts = prefs[Keys.FAILED_LOGIN_ATTEMPTS] ?: 0,
+                lockoutUntilMillis = prefs[Keys.LOCKOUT_UNTIL_MILLIS] ?: 0L
+            )
+        }
 
     suspend fun toggleSavedEvent(eventId: String): Boolean {
         var isNowSaved = false

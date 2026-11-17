@@ -25,12 +25,10 @@ import java.util.UUID
 
 class FestImportRepository(private val base: FestRepository) {
 
-    private val db = base.db
-
     fun observeParticipants(): Flow<List<ParticipantRecord>> = flow {
         base.requireUserId()
         emitAll(
-            db.collection("participants")
+            base.requireDb().collection("participants")
                 .snapshots()
                 .map { snap ->
                     snap.toObjects(ParticipantRecord::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
@@ -50,7 +48,7 @@ class FestImportRepository(private val base: FestRepository) {
     fun observeImportBatches(): Flow<List<ImportBatchRecord>> = flow {
         base.requireUserId()
         emitAll(
-            db.collection("imports")
+            base.requireDb().collection("imports")
                 .snapshots()
                 .map { snap ->
                     snap.toObjects(ImportBatchRecord::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
@@ -84,7 +82,7 @@ class FestImportRepository(private val base: FestRepository) {
         val ops = ArrayList<(WriteBatch) -> Unit>(validRows.size + 32)
 
         validRows.forEach { row ->
-            val partRef = db.collection("participants").document()
+            val partRef = base.requireDb().collection("participants").document()
             createdParticipantIds.add(partRef.id)
             val payload = buildMap<String, Any> {
                 put("name", row.name.take(160))
@@ -103,7 +101,7 @@ class FestImportRepository(private val base: FestRepository) {
             val uniNorm = row.university.trim().lowercase()
             if (uniNorm.isNotBlank() && existingUniNames.add(uniNorm)) {
                 val contingentId = slugId("cont", row.university)
-                val contingentRef = db.collection("contingents").document(contingentId)
+                val contingentRef = base.requireDb().collection("contingents").document(contingentId)
                 createdContingentIds.add(contingentId)
                 // Contingent directory intentionally contains zero participant PII
                 val contingentPayload = mapOf(
@@ -116,7 +114,7 @@ class FestImportRepository(private val base: FestRepository) {
             }
         }
 
-        val importRef = db.collection("imports").document(importId)
+        val importRef = base.requireDb().collection("imports").document(importId)
         val importPayload = mapOf(
             "importType" to "registrations",
             "fileName" to preview.fileName.take(180),
@@ -185,10 +183,10 @@ class FestImportRepository(private val base: FestRepository) {
 
             val eventRef: DocumentReference
             if (existingEvent != null) {
-                eventRef = db.collection("events").document(existingEvent.id)
+                eventRef = base.requireDb().collection("events").document(existingEvent.id)
             } else {
                 val newEventId = slugId("ev", title)
-                eventRef = db.collection("events").document(newEventId)
+                eventRef = base.requireDb().collection("events").document(newEventId)
                 createdEventIds.add(newEventId)
                 val newEvent = FestEvent(
                     id = newEventId,
@@ -238,7 +236,7 @@ class FestImportRepository(private val base: FestRepository) {
             }
         }
 
-        val importRef = db.collection("imports").document(importId)
+        val importRef = base.requireDb().collection("imports").document(importId)
         val importPayload = mapOf(
             "importType" to "schedule",
             "fileName" to preview.fileName.take(180),
@@ -284,30 +282,30 @@ class FestImportRepository(private val base: FestRepository) {
 
         batchRecord.createdParticipantIds.forEach { pid ->
             if (pid.isNotBlank()) {
-                val ref = db.collection("participants").document(pid)
+                val ref = base.requireDb().collection("participants").document(pid)
                 ops.add { batch -> batch.delete(ref) }
             }
         }
         batchRecord.createdContingentIds.forEach { cid ->
             if (cid.isNotBlank()) {
-                val ref = db.collection("contingents").document(cid)
+                val ref = base.requireDb().collection("contingents").document(cid)
                 ops.add { batch -> batch.delete(ref) }
             }
         }
         batchRecord.createdPerformerPaths.forEach { path ->
             if (path.isNotBlank()) {
-                val ref = db.document(path)
+                val ref = base.requireDb().document(path)
                 ops.add { batch -> batch.delete(ref) }
             }
         }
         batchRecord.createdEventIds.forEach { eid ->
             if (eid.isNotBlank()) {
-                val ref = db.collection("events").document(eid)
+                val ref = base.requireDb().collection("events").document(eid)
                 ops.add { batch -> batch.delete(ref) }
             }
         }
         if (batchRecord.id.isNotBlank()) {
-            val impRef = db.collection("imports").document(batchRecord.id)
+            val impRef = base.requireDb().collection("imports").document(batchRecord.id)
             ops.add { batch -> batch.delete(impRef) }
         }
 
@@ -331,7 +329,7 @@ class FestImportRepository(private val base: FestRepository) {
     private suspend fun commitInBatches(operations: List<(WriteBatch) -> Unit>) {
         if (operations.isEmpty()) return
         operations.chunked(BATCH_CHUNK_SIZE).forEach { chunk ->
-            val batch = db.batch()
+            val batch = base.requireDb().batch()
             chunk.forEach { op -> op(batch) }
             batch.commit().await()
         }

@@ -44,22 +44,24 @@ data class SampleFestBundle(
 )
 
 class FestRepository(
-    internal val db: FirebaseFirestore,
+    internal val db: FirebaseFirestore?,
     private val context: Context? = null,
     private val enableDebugFallback: Boolean = BuildConfig.DEBUG
 ) {
     init {
-        try {
-            val settings = FirebaseFirestoreSettings.Builder()
-                .setLocalCacheSettings(PersistentCacheSettings.newBuilder().build())
-                .build()
-            db.firestoreSettings = settings
-        } catch (_: Exception) {
-            // Settings already locked by Firestore instance (e.g., in tests)
+        if (db != null) {
+            try {
+                val settings = FirebaseFirestoreSettings.Builder()
+                    .setLocalCacheSettings(PersistentCacheSettings.newBuilder().build())
+                    .build()
+                db.firestoreSettings = settings
+            } catch (_: Exception) {
+                // Settings already locked by Firestore instance (e.g., in tests)
+            }
         }
     }
 
-    private val auth = Firebase.auth
+    private val authOrNull get() = runCatching { Firebase.auth }.getOrNull()
 
     val bundledSample: SampleFestBundle by lazy {
         if (enableDebugFallback) loadSampleBundle() else emptySampleBundle()
@@ -254,27 +256,35 @@ class FestRepository(
         }
     }
 
+    internal fun requireDb(): FirebaseFirestore =
+        db ?: throw IllegalStateException("Cloud database unavailable.")
+
     internal fun requireUserId(): String =
-        auth.currentUser?.uid ?: throw IllegalStateException("Staff sign-in required for write operations.")
+        authOrNull?.currentUser?.uid ?: throw IllegalStateException("Staff sign-in required for write operations.")
 
     private fun <T> observePublicCollection(
         collectionPath: String,
         fallback: List<T>,
         mapper: (com.google.firebase.firestore.QuerySnapshot) -> List<T>
-    ): Flow<List<T>> = db.collection(collectionPath)
-        .snapshots()
-        .map { snapshot ->
-            val remote = mapper(snapshot)
-            remote.ifEmpty { if (enableDebugFallback) fallback else emptyList() }
-        }
-        .catch { error ->
-            val firestoreError = generateSequence(error) { it.cause }
-                .filterIsInstance<FirebaseFirestoreException>()
-                .firstOrNull()
-            if (firestoreError == null && error is CancellationException) throw error
-            handleFirestoreError(firestoreError ?: error, OperationType.LIST, collectionPath)
+    ): Flow<List<T>> {
+        val activeDb = db ?: return flow {
             emit(if (enableDebugFallback) fallback else emptyList())
         }
+        return activeDb.collection(collectionPath)
+            .snapshots()
+            .map { snapshot ->
+                val remote = mapper(snapshot)
+                remote.ifEmpty { if (enableDebugFallback) fallback else emptyList() }
+            }
+            .catch { error ->
+                val firestoreError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (firestoreError == null && error is CancellationException) throw error
+                handleFirestoreError(firestoreError ?: error, OperationType.LIST, collectionPath)
+                emit(if (enableDebugFallback) fallback else emptyList())
+            }
+    }
 
     fun observeEvents(): Flow<List<FestEvent>> =
         observePublicCollection("events", bundledSample.events) { snap ->
@@ -285,8 +295,9 @@ class FestRepository(
     fun observeEventPerformers(eventId: String): Flow<List<Performer>> {
         if (eventId.isBlank()) return flow { emit(emptyList()) }
         val fallback = if (enableDebugFallback) bundledSample.performersByEvent[eventId].orEmpty() else emptyList()
+        val activeDb = db ?: return flow { emit(fallback) }
         val path = "events/$eventId/performers"
-        return db.collection("events").document(eventId).collection("performers")
+        return activeDb.collection("events").document(eventId).collection("performers")
             .snapshots()
             .map { snap ->
                 val remote = snap.toObjects(Performer::class.java).sortedBy { it.order }
@@ -335,12 +346,14 @@ class FestRepository(
                 .sortedBy { it.order }
         }
 
-    fun observeAppConfig(): Flow<AppConfig> =
-        db.collection("appConfig").document("maintenance")
+    fun observeAppConfig(): Flow<AppConfig> {
+        val defaultConfig = AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = "", minSupportedVersionCode = 1)
+        val activeDb = db ?: return flow { emit(defaultConfig) }
+        return activeDb.collection("appConfig").document("maintenance")
             .snapshots()
             .map { snap ->
                 snap.toObject(AppConfig::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-                    ?: AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = "", minSupportedVersionCode = 1)
+                    ?: defaultConfig
             }
             .catch { error ->
                 val firestoreError = generateSequence(error) { it.cause }
@@ -348,11 +361,13 @@ class FestRepository(
                     .firstOrNull()
                 if (firestoreError == null && error is CancellationException) throw error
                 handleFirestoreError(firestoreError ?: error, OperationType.GET, "appConfig/maintenance")
-                emit(AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = "", minSupportedVersionCode = 1))
+                emit(defaultConfig)
             }
+    }
 
-    fun observeCurrentStaffMember(uid: String): Flow<StaffMember?> =
-        db.collection("staff").document(uid)
+    fun observeCurrentStaffMember(uid: String): Flow<StaffMember?> {
+        val activeDb = db ?: return flow { emit(null) }
+        return activeDb.collection("staff").document(uid)
             .snapshots()
             .map { snap ->
                 if (snap.exists()) {
@@ -367,11 +382,12 @@ class FestRepository(
                 handleFirestoreError(firestoreError ?: error, OperationType.GET, "staff/$uid")
                 emit(null)
             }
+    }
 
     fun observeAllStaff(): Flow<List<StaffMember>> = flow {
         requireUserId()
         emitAll(
-            db.collection("staff")
+            requireDb().collection("staff")
                 .snapshots()
                 .map { snap ->
                     snap.toObjects(StaffMember::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
@@ -391,7 +407,7 @@ class FestRepository(
     fun observeAuditLogs(): Flow<List<AuditLogEntry>> = flow {
         requireUserId()
         emitAll(
-            db.collection("auditLog")
+            requireDb().collection("auditLog")
                 .snapshots()
                 .map { snap ->
                     snap.toObjects(AuditLogEntry::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
@@ -411,7 +427,7 @@ class FestRepository(
     suspend fun recordStaffLoginTimestamp(uid: String) {
         try {
             val now = FieldValue.serverTimestamp()
-            db.collection("staff").document(uid)
+            requireDb().collection("staff").document(uid)
                 .update(mapOf("lastLoginAt" to now, "updatedAt" to now))
                 .await()
         } catch (e: CancellationException) {
@@ -422,7 +438,8 @@ class FestRepository(
     }
 
     suspend fun completeInitialPasswordChange(uid: String): Result<Unit> {
-        val docRef = db.collection("staff").document(uid)
+        val docRef = db?.collection("staff")?.document(uid)
+            ?: return Result.failure(IllegalStateException("Cloud database unavailable."))
         return try {
             docRef.update(
                 mapOf(
@@ -441,8 +458,9 @@ class FestRepository(
     }
 
     internal suspend fun writeAuditLog(action: String, targetPath: String, details: String? = null) {
+        val activeDb = db ?: return
         val actorUid = requireUserId()
-        val logRef = db.collection("auditLog").document()
+        val logRef = activeDb.collection("auditLog").document()
         val payload = buildMap<String, Any> {
             put("actorUid", actorUid)
             put("action", action)
@@ -461,8 +479,9 @@ class FestRepository(
 
     suspend fun upsertEvent(event: FestEvent): Result<String> {
         requireUserId()
+        val activeDb = db ?: return Result.failure(IllegalStateException("Cloud database unavailable."))
         val isCreate = event.id.isBlank()
-        val docRef = if (isCreate) db.collection("events").document() else db.collection("events").document(event.id)
+        val docRef = if (isCreate) activeDb.collection("events").document() else activeDb.collection("events").document(event.id)
         val payload = buildMap<String, Any> {
             put("title", event.title.trim())
             put("description", event.description.trim())
@@ -494,7 +513,7 @@ class FestRepository(
         requireUserId()
         require(eventId.isNotBlank()) { "Event ID must not be blank" }
         val isCreate = performer.id.isBlank()
-        val colRef = db.collection("events").document(eventId).collection("performers")
+        val colRef = requireDb().collection("events").document(eventId).collection("performers")
         val docRef = if (isCreate) colRef.document() else colRef.document(performer.id)
         val safeStatus = when (performer.status.lowercase()) {
             "live", "done", "upcoming" -> performer.status.lowercase()
@@ -526,7 +545,7 @@ class FestRepository(
 
     suspend fun deletePerformer(eventId: String, performerId: String): Result<Unit> {
         requireUserId()
-        val docRef = db.collection("events").document(eventId).collection("performers").document(performerId)
+        val docRef = requireDb().collection("events").document(eventId).collection("performers").document(performerId)
         return try {
             docRef.delete().await()
             writeAuditLog("DELETE_PERFORMER", docRef.path)
@@ -541,9 +560,9 @@ class FestRepository(
 
     suspend fun reorderPerformers(eventId: String, orderedPerformers: List<Performer>): Result<Unit> {
         requireUserId()
-        val colRef = db.collection("events").document(eventId).collection("performers")
+        val colRef = requireDb().collection("events").document(eventId).collection("performers")
         return try {
-            val batch = db.batch()
+            val batch = requireDb().batch()
             orderedPerformers.forEachIndexed { index, perf ->
                 if (perf.id.isNotBlank()) {
                     batch.update(colRef.document(perf.id), "order", index + 1)
@@ -562,7 +581,7 @@ class FestRepository(
 
     suspend fun deleteEvent(eventId: String): Result<Unit> {
         requireUserId()
-        val docRef = db.collection("events").document(eventId)
+        val docRef = requireDb().collection("events").document(eventId)
         return try {
             docRef.delete().await()
             writeAuditLog("DELETE_EVENT", docRef.path)
@@ -578,7 +597,7 @@ class FestRepository(
     suspend fun upsertVenue(venue: Venue): Result<String> {
         requireUserId()
         val isCreate = venue.id.isBlank()
-        val docRef = if (isCreate) db.collection("venues").document() else db.collection("venues").document(venue.id)
+        val docRef = if (isCreate) requireDb().collection("venues").document() else requireDb().collection("venues").document(venue.id)
         val directionsPayload = venue.directions.map { dir ->
             mapOf("from" to dir.from, "steps" to dir.steps)
         }
@@ -614,7 +633,7 @@ class FestRepository(
 
     suspend fun deleteVenue(venueId: String): Result<Unit> {
         requireUserId()
-        val docRef = db.collection("venues").document(venueId)
+        val docRef = requireDb().collection("venues").document(venueId)
         return try {
             docRef.delete().await()
             writeAuditLog("DELETE_VENUE", docRef.path)
@@ -630,7 +649,7 @@ class FestRepository(
     suspend fun postNotice(notice: Notice): Result<String> {
         val uid = requireUserId()
         val isCreate = notice.id.isBlank()
-        val docRef = if (isCreate) db.collection("notices").document() else db.collection("notices").document(notice.id)
+        val docRef = if (isCreate) requireDb().collection("notices").document() else requireDb().collection("notices").document(notice.id)
         val payload = buildMap<String, Any> {
             put("title", notice.title.trim())
             put("body", notice.body.trim())
@@ -654,7 +673,7 @@ class FestRepository(
 
     suspend fun deleteNotice(noticeId: String): Result<Unit> {
         requireUserId()
-        val docRef = db.collection("notices").document(noticeId)
+        val docRef = requireDb().collection("notices").document(noticeId)
         return try {
             docRef.delete().await()
             writeAuditLog("DELETE_NOTICE", docRef.path)
@@ -670,7 +689,7 @@ class FestRepository(
     suspend fun upsertContingent(contingent: Contingent): Result<String> {
         requireUserId()
         val isCreate = contingent.id.isBlank()
-        val docRef = if (isCreate) db.collection("contingents").document() else db.collection("contingents").document(contingent.id)
+        val docRef = if (isCreate) requireDb().collection("contingents").document() else requireDb().collection("contingents").document(contingent.id)
         val payload = mapOf(
             "universityName" to contingent.universityName.trim(),
             "state" to contingent.state.trim(),
@@ -691,7 +710,7 @@ class FestRepository(
 
     suspend fun deleteContingent(contingentId: String): Result<Unit> {
         requireUserId()
-        val docRef = db.collection("contingents").document(contingentId)
+        val docRef = requireDb().collection("contingents").document(contingentId)
         return try {
             docRef.delete().await()
             writeAuditLog("DELETE_CONTINGENT", docRef.path)
@@ -707,7 +726,7 @@ class FestRepository(
     suspend fun upsertHighlight(highlight: Highlight): Result<String> {
         requireUserId()
         val isCreate = highlight.id.isBlank()
-        val docRef = if (isCreate) db.collection("highlights").document() else db.collection("highlights").document(highlight.id)
+        val docRef = if (isCreate) requireDb().collection("highlights").document() else requireDb().collection("highlights").document(highlight.id)
         val payload = mapOf(
             "title" to highlight.title.trim(),
             "subtitle" to highlight.subtitle.trim(),
@@ -728,7 +747,7 @@ class FestRepository(
 
     suspend fun deleteHighlight(highlightId: String): Result<Unit> {
         requireUserId()
-        val docRef = db.collection("highlights").document(highlightId)
+        val docRef = requireDb().collection("highlights").document(highlightId)
         return try {
             docRef.delete().await()
             writeAuditLog("DELETE_HIGHLIGHT", docRef.path)
@@ -744,7 +763,7 @@ class FestRepository(
     suspend fun upsertEmergencyContact(contact: EmergencyContact): Result<String> {
         requireUserId()
         val isCreate = contact.id.isBlank()
-        val docRef = if (isCreate) db.collection("emergencyContacts").document() else db.collection("emergencyContacts").document(contact.id)
+        val docRef = if (isCreate) requireDb().collection("emergencyContacts").document() else requireDb().collection("emergencyContacts").document(contact.id)
         val payload = mapOf(
             "label" to contact.label.trim(),
             "phone" to contact.phone.trim(),
@@ -764,16 +783,16 @@ class FestRepository(
 
     suspend fun upsertStaffMember(staff: StaffMember): Result<String> {
         val actorUid = requireUserId()
-        val docId = staff.id.ifBlank { db.collection("staff").document().id }
+        val docId = staff.id.ifBlank { requireDb().collection("staff").document().id }
         val normalizedRole = staff.role.lowercase().let {
             if (it in setOf("official", "organiser", "developer")) it else "organiser"
         }
         val normalizedUserId = staff.userId.trim().lowercase()
-        val docRef = db.collection("staff").document(docId)
-        val metaRef = db.collection("staffMeta").document("developers")
+        val docRef = requireDb().collection("staff").document(docId)
+        val metaRef = requireDb().collection("staffMeta").document("developers")
 
         return try {
-            val allStaff = db.collection("staff").get().await().toObjects(StaffMember::class.java)
+            val allStaff = requireDb().collection("staff").get().await().toObjects(StaffMember::class.java)
             val existingSelf = allStaff.find { it.id == docId }
             val wasActiveDev = existingSelf != null && existingSelf.role == "developer" && !existingSelf.disabled
             val willBeActiveDev = normalizedRole == "developer" && !staff.disabled
@@ -804,7 +823,7 @@ class FestRepository(
                 put("updatedAt", FieldValue.serverTimestamp())
             }
 
-            val batch = db.batch()
+            val batch = requireDb().batch()
             if (updatedActiveDevs.isNotEmpty()) {
                 batch.set(
                     metaRef,
@@ -829,11 +848,11 @@ class FestRepository(
         if (staffId == actorUid) {
             return Result.failure(IllegalStateException("Cannot delete your own active developer account."))
         }
-        val docRef = db.collection("staff").document(staffId)
-        val metaRef = db.collection("staffMeta").document("developers")
+        val docRef = requireDb().collection("staff").document(staffId)
+        val metaRef = requireDb().collection("staffMeta").document("developers")
 
         return try {
-            val allStaff = db.collection("staff").get().await().toObjects(StaffMember::class.java)
+            val allStaff = requireDb().collection("staff").get().await().toObjects(StaffMember::class.java)
             val target = allStaff.find { it.id == staffId }
             val wasActiveDev = target != null && target.role == "developer" && !target.disabled
             val remainingActiveDevs = allStaff
@@ -844,7 +863,7 @@ class FestRepository(
                 return Result.failure(IllegalStateException("Cannot delete the last active developer."))
             }
 
-            val batch = db.batch()
+            val batch = requireDb().batch()
             if (remainingActiveDevs.isNotEmpty()) {
                 batch.set(
                     metaRef,
@@ -870,7 +889,7 @@ class FestRepository(
         minSupportedVersionCode: Int
     ): Result<Unit> {
         val actorUid = requireUserId()
-        val docRef = db.collection("appConfig").document("maintenance")
+        val docRef = requireDb().collection("appConfig").document("maintenance")
         val payload = mapOf(
             "maintenanceMode" to maintenanceMode,
             "bannerMessage" to bannerMessage.trim(),

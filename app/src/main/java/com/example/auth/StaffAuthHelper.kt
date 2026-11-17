@@ -65,7 +65,7 @@ object StaffAuthHelper {
                 IllegalArgumentException("New password must be at least $MIN_PASSWORD_LENGTH characters.")
             )
         }
-        val user = Firebase.auth.currentUser
+        val user = runCatching { Firebase.auth.currentUser }.getOrNull()
             ?: return Result.failure(IllegalStateException("No active staff session. Please sign in again."))
         return try {
             user.updatePassword(newPassword).await()
@@ -84,6 +84,6 @@ object StaffAuthHelper {
     }
 
     fun signOut() {
-        Firebase.auth.signOut()
+        runCatching { Firebase.auth.signOut() }
     }
 }

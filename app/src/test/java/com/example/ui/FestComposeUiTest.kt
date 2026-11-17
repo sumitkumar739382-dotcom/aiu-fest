@@ -195,6 +195,76 @@ class FestComposeUiTest {
     }
 
     @Test
+    fun eventsList_scrollPositionPreserved_onDetailAndBack() {
+        val manyEvents = (1..15).map { idx ->
+            FestEvent(
+                id = "ev_$idx",
+                title = "Fest Event $idx",
+                category = "Music",
+                day = 1,
+                startTime = "09:30 AM",
+                venueId = "v1"
+            )
+        }
+        val sampleVenues = listOf(Venue(id = "v1", name = "Swatantrata Bhawan"))
+        lateinit var navRef: NavHostController
+
+        composeTestRule.setContent {
+            AiuYouthFestTheme {
+                val navController = rememberNavController()
+                navRef = navController
+                NavHost(navController = navController, startDestination = FestRoutes.EVENTS) {
+                    composable(FestRoutes.EVENTS) {
+                        EventsScreen(
+                            eventsState = UiState.Success(manyEvents),
+                            venuesState = UiState.Success(sampleVenues),
+                            savedEventIds = emptySet(),
+                            onEventClick = { id -> navController.navigate(FestRoutes.eventDetail(id)) }
+                        )
+                    }
+                    composable(
+                        route = FestRoutes.EVENT_DETAIL,
+                        arguments = listOf(navArgument("eventId") { type = NavType.StringType })
+                    ) { entry ->
+                        val evId = entry.arguments?.getString("eventId").orEmpty()
+                        val ev = manyEvents.find { it.id == evId }
+                        EventDetailScreen(
+                            eventsState = UiState.Success(manyEvents),
+                            event = ev,
+                            venue = sampleVenues.firstOrNull(),
+                            performers = emptyList(),
+                            isSaved = false,
+                            onBack = { navController.popBackStack() },
+                            onOpenVenue = {},
+                            onToggleSave = { _, _ -> },
+                            onShowMessage = {}
+                        )
+                    }
+                }
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        composeTestRule.onNode(
+            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(
+                androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
+            )
+        ).performScrollToNode(androidx.compose.ui.test.hasTestTag("event_card_ev_14"))
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Fest Event 14").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("event_card_ev_14").performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(FestRoutes.EVENT_DETAIL, navRef.currentBackStackEntry?.destination?.route)
+
+        composeTestRule.onNodeWithTag("event_detail_back").performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(FestRoutes.EVENTS, navRef.currentBackStackEntry?.destination?.route)
+        composeTestRule.onNodeWithText("Fest Event 14").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Fest Event 1").assertDoesNotExist()
+    }
+
+    @Test
     fun eventsScreen_filtersByCategoryChip() {
         val sampleEvents = listOf(
             FestEvent(id = "e1", title = "Classical Vocal Solo", category = "Music", day = 1, startTime = "09:30 AM", venueId = "v1"),
