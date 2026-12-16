@@ -73,6 +73,7 @@ import com.example.data.model.ParticipantRecord
 import com.example.data.model.Performer
 import com.example.data.model.RoleGuard
 import com.example.data.model.StaffMember
+import com.example.data.model.StaffRole
 import com.example.data.model.Venue
 import com.example.ui.components.FestCard
 import com.example.ui.components.LiveStatusBadge

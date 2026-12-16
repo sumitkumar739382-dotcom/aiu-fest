@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Gavel
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MedicalServices
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -321,7 +321,7 @@ fun AboutFestivalScreen(
                 }
             }
 
-            if (content.designTeam.isNotBlank()) {
+            if (content.developerTeam.isNotEmpty()) {
                 item {
                     FestCard {
                         Column(
@@ -329,10 +329,15 @@ fun AboutFestivalScreen(
                             verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
                         ) {
                             FestSectionHeader(
-                                title = "Design Team",
-                                icon = Icons.Rounded.Palette
+                                title = "Developer Team",
+                                icon = Icons.Rounded.Code
                             )
-                            Text(content.designTeam, style = MaterialTheme.typography.bodyMedium)
+                            content.developerTeam.forEach { dev ->
+                                Text(
+                                    text = if (dev.details.isNotBlank()) "${dev.name} — ${dev.details}" else dev.name,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
                         }
                     }
                 }

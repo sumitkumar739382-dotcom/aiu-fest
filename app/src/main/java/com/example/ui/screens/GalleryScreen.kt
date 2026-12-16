@@ -49,16 +49,16 @@ import com.example.R
 import com.example.data.model.GalleryItem
 import com.example.ui.components.ArtworkSlot
 import com.example.ui.components.FestArtwork
-import com.example.ui.components.FestCardDefaults
 import com.example.ui.components.StateContainer
 import com.example.ui.theme.BhuSaffronDeep
+import com.example.ui.theme.FestCardDefaults
 import com.example.ui.theme.FestDimens
 import com.example.ui.theme.FestSpacing
 import com.example.ui.viewmodel.UiState
 
 fun galleryDrawableForKey(imageKey: String): Int = when (imageKey.trim().lowercase()) {
-    "cultural_music" -> FestArtwork.drawableForSlot(ArtworkSlot.MUSIC_DANCE_BANNER)
-    "theatre_arts" -> FestArtwork.drawableForSlot(ArtworkSlot.THEATRE_LITERARY_BANNER)
+    "cultural_music" -> FestArtwork.drawableForSlot(ArtworkSlot.CATEGORY_MUSIC)
+    "theatre_arts" -> FestArtwork.drawableForSlot(ArtworkSlot.CATEGORY_THEATRE)
     "campus_map" -> FestArtwork.drawableForSlot(ArtworkSlot.CAMPUS_MAP)
     else -> FestArtwork.drawableForSlot(ArtworkSlot.HOME_HERO_BANNER)
 }
@@ -87,12 +87,11 @@ fun GalleryScreen(
             )
         }
     ) { innerPadding ->
-        StateContainer(
-            state = galleryState,
-            isEmpty = { it.isEmpty() },
-            emptyMessage = stringResource(R.string.gallery_empty),
-            modifier = Modifier.padding(innerPadding)
-        ) { allItems ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            StateContainer(
+                state = galleryState,
+                emptyMessage = stringResource(R.string.gallery_empty)
+            ) { allItems ->
             val days = remember(allItems) {
                 (listOf(1, 2, 3, 4, 5) + allItems.map { it.day }.filter { it > 0 })
                     .distinct()
@@ -121,7 +120,7 @@ fun GalleryScreen(
                             FilterChip(
                                 selected = selectedDay == day,
                                 onClick = { selectedDay = day },
-                                label = { Text(stringResource(R.string.day_format, day)) }
+                                label = { Text(stringResource(R.string.day_label, day)) }
                             )
                         }
                     }
@@ -180,7 +179,7 @@ fun GalleryScreen(
                                             .padding(FestSpacing.sm)
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.day_format, item.day),
+                                            text = stringResource(R.string.day_label, item.day),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = Color.White,
                                             fontWeight = FontWeight.Bold,
@@ -209,6 +208,7 @@ fun GalleryScreen(
                 }
             }
         }
+        }
     }
 
     val active = lightboxItem
@@ -230,7 +230,7 @@ fun GalleryScreen(
                             shape = FestDimens.PillShape
                         ) {
                             Text(
-                                text = stringResource(R.string.day_format, active.day),
+                                text = stringResource(R.string.day_label, active.day),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,

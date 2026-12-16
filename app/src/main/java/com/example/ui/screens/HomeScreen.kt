@@ -541,7 +541,7 @@ fun HomeScreen(
                                         shape = FestDimens.PillShape
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.day_format, item.day),
+                                            text = stringResource(R.string.day_label, item.day),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = Color.White,
                                             fontWeight = FontWeight.Bold,
