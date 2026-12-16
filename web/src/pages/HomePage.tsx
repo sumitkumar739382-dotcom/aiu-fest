@@ -5,6 +5,9 @@ import {
   BookmarkCheck,
   Calendar,
   Compass,
+  Download,
+  ExternalLink,
+  FileText,
   Gavel,
   IdCard,
   Info,
@@ -97,6 +100,42 @@ export const HomePage: React.FC = () => {
                 ? `${fest.fullName} • ${fest.host}`
                 : strings.welcome_desc}
           </p>
+        </div>
+      </section>
+
+      {/* Official Brochure Card */}
+      <section className="fest-card fest-card-primary fest-card-pad stack-sm">
+        <div className="row-between" style={{ flexWrap: 'wrap', gap: 12 }}>
+          <div className="row-center" style={{ gap: 12 }}>
+            <span className="quick-tile-icon">
+              <FileText size={20} />
+            </span>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: '1rem' }}>{strings.official_brochure_title}</div>
+              <div className="muted-text" style={{ fontSize: '0.84rem' }}>
+                {strings.official_brochure_sub}
+              </div>
+            </div>
+          </div>
+          <div className="row-center" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <a
+              href="/brochure/Kashi_Yuva_Mahotsav_2027_Brochure.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
+            >
+              <ExternalLink size={16} />
+              {strings.view_brochure}
+            </a>
+            <a
+              href="/brochure/Kashi_Yuva_Mahotsav_2027_Brochure.pdf"
+              download="Kashi_Yuva_Mahotsav_2027_Brochure.pdf"
+              className="btn btn-secondary"
+            >
+              <Download size={16} />
+              {strings.download_brochure}
+            </a>
+          </div>
         </div>
       </section>
 

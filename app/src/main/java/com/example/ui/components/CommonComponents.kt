@@ -3,6 +3,8 @@ package com.example.ui.components
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -173,6 +175,36 @@ fun openEmailAddress(
     }
     runCatching { context.startActivity(intent) }
         .onFailure { onError?.invoke(context.getString(R.string.email_open_failed)) }
+}
+
+fun openBrochurePdf(
+    context: Context,
+    onError: ((String) -> Unit)? = null
+) {
+    runCatching {
+        val brochureDir = File(context.cacheDir, "brochure").apply { mkdirs() }
+        val outFile = File(brochureDir, "Kashi_Yuva_Mahotsav_2027_Brochure.pdf")
+        if (!outFile.exists() || outFile.length() == 0L) {
+            context.assets.open("kashi_yuva_mahotsav_brochure.pdf").use { input ->
+                outFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            outFile
+        )
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/pdf")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.official_brochure_title)))
+    }.onFailure {
+        onError?.invoke(context.getString(R.string.brochure_open_failed))
+    }
 }
 
 fun openWebUrl(

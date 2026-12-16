@@ -171,4 +171,8 @@
     <string name="copied_to_clipboard">Bank account details copied</string>
     <string name="open_portal">Open Registration Portal</string>
     <string name="open_manual">Open Registration Manual</string>
+    <string name="official_brochure_title">Official Festival Brochure (PDF)</string>
+    <string name="official_brochure_sub">Kashi Yuva Mahotsav 2027 • Rules, schedule &amp; campus map</string>
+    <string name="view_brochure">View Brochure</string>
+    <string name="brochure_open_failed">No PDF viewer app found to open the brochure.</string>
 </resources>

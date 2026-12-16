@@ -171,4 +171,8 @@
     <string name="copied_to_clipboard">बैंक खाता विवरण कॉपी हो गया</string>
     <string name="open_portal">पंजीकरण पोर्टल खोलें</string>
     <string name="open_manual">पंजीकरण मैनुअल खोलें</string>
+    <string name="official_brochure_title">आधिकारिक महोत्सव ब्रोशर (PDF)</string>
+    <string name="official_brochure_sub">काशी युवा महोत्सव 2027 • नियम, कार्यक्रम व परिसर मानचित्र</string>
+    <string name="view_brochure">ब्रोशर देखें</string>
+    <string name="brochure_open_failed">ब्रोशर खोलने के लिए कोई PDF ऐप नहीं मिला।</string>
 </resources>

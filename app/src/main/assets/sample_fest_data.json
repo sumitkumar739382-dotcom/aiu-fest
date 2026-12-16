@@ -3,32 +3,52 @@
     {
       "id": "swatantrata_bhawan",
       "name": "Swatantrata Bhawan",
+      "lat": 25.2661271,
+      "lng": 82.9852099,
+      "mapX": 0.398,
+      "mapY": 0.638,
       "qrOnBrochure": true,
-      "hasCoordinates": false
+      "hasCoordinates": true
     },
     {
       "id": "pt_onkar_nath_thakur_prekshagrih",
       "name": "Pt. Onkar Nath Thakur Prekshagrih",
+      "lat": 25.2711355,
+      "lng": 82.9962112,
+      "mapX": 0.463,
+      "mapY": 0.283,
       "qrOnBrochure": true,
-      "hasCoordinates": false
+      "hasCoordinates": true
     },
     {
       "id": "faculty_lounge_faculty_of_law",
       "name": "Faculty Lounge, Faculty of Law",
+      "lat": 25.2696814,
+      "lng": 82.9981102,
+      "mapX": 0.48,
+      "mapY": 0.36,
       "qrOnBrochure": true,
-      "hasCoordinates": false
+      "hasCoordinates": true
     },
     {
       "id": "faculty_of_visual_arts",
       "name": "Faculty of Visual Arts",
+      "lat": 25.2696027,
+      "lng": 82.9930318,
+      "mapX": 0.448,
+      "mapY": 0.318,
       "qrOnBrochure": true,
-      "hasCoordinates": false
+      "hasCoordinates": true
     },
     {
       "id": "k_n_udupa_auditorium",
       "name": "K N Udupa Auditorium",
+      "lat": 25.2736273,
+      "lng": 82.9971732,
+      "mapX": 0.518,
+      "mapY": 0.236,
       "qrOnBrochure": true,
-      "hasCoordinates": false
+      "hasCoordinates": true
     }
   ],
   "events": [

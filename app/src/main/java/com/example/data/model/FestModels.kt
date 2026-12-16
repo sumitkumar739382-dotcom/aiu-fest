@@ -171,8 +171,8 @@ data class StaffMember(
 )
 
 object BhuCampusConstants {
-    const val SINGH_DWAR_MAP_X = 0.17f
-    const val SINGH_DWAR_MAP_Y = 0.88f
+    const val SINGH_DWAR_MAP_X = 0.567f
+    const val SINGH_DWAR_MAP_Y = 0.113f
     const val SINGH_DWAR_LABEL = "BHU Lanka Gate"
 }
 

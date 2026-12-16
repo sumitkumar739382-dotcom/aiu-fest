@@ -70,8 +70,8 @@ export const UserIdMapper = {
 };
 
 export const BHU_CAMPUS_CONSTANTS = {
-  SINGH_DWAR_MAP_X: 0.17,
-  SINGH_DWAR_MAP_Y: 0.88,
+  SINGH_DWAR_MAP_X: 0.567,
+  SINGH_DWAR_MAP_Y: 0.113,
   SINGH_DWAR_LABEL: 'BHU Lanka Gate',
 };
 

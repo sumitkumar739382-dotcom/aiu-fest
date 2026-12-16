@@ -156,6 +156,10 @@ const EN = {
   copied_to_clipboard: 'Bank account details copied',
   open_portal: 'Open Registration Portal',
   open_manual: 'Open Registration Manual',
+  official_brochure_title: 'Official Festival Brochure (PDF)',
+  official_brochure_sub: 'Kashi Yuva Mahotsav 2027 • Complete rules, schedule & campus map',
+  view_brochure: 'View Brochure',
+  download_brochure: 'Download PDF',
 };
 
 const HI: typeof EN = {
@@ -311,6 +315,10 @@ const HI: typeof EN = {
   copied_to_clipboard: 'बैंक खाता विवरण कॉपी हो गया',
   open_portal: 'पंजीकरण पोर्टल खोलें',
   open_manual: 'पंजीकरण मैनुअल खोलें',
+  official_brochure_title: 'आधिकारिक महोत्सव ब्रोशर (PDF)',
+  official_brochure_sub: 'काशी युवा महोत्सव 2027 • संपूर्ण नियम, कार्यक्रम व परिसर मानचित्र',
+  view_brochure: 'ब्रोशर देखें',
+  download_brochure: 'PDF डाउनलोड करें',
 };
 
 export type StringKey = keyof typeof EN;

@@ -1,25 +1,31 @@
 :root {
-  --bhu-maroon: #7a1f2b;
-  --bhu-maroon-dark: #56121c;
-  --bhu-maroon-container: #f9dadc;
-  --bhu-on-maroon-container: #3e0710;
+  --bhu-maroon: #80181b;
+  --bhu-maroon-dark: #5b0f12;
+  --bhu-maroon-container: #fbe4e5;
+  --bhu-on-maroon-container: #440709;
 
-  --bhu-saffron: #e8751a;
-  --bhu-saffron-deep: #b44d00;
-  --bhu-saffron-container: #ffe5cc;
-  --bhu-on-saffron-container: #3a1600;
+  --bhu-indigo: #233a7e;
+  --bhu-indigo-container: #e3eafc;
+  --bhu-on-indigo-container: #101e4a;
+  --bhu-ganga-blue: #399ace;
+  --bhu-gold: #d7b46b;
 
-  --bhu-cream: #fbf4e6;
-  --bhu-ivory: #fffcf6;
-  --bhu-sand: #f1e5ce;
-  --bhu-sand-border: #dcc9a8;
+  --bhu-saffron: #e85d22;
+  --bhu-saffron-deep: #b84212;
+  --bhu-saffron-container: #ffe5d4;
+  --bhu-on-saffron-container: #3d1200;
 
-  --bhu-ink: #241618;
-  --bhu-ink-muted: #594447;
+  --bhu-cream: #fbf4dc;
+  --bhu-ivory: #fffdf6;
+  --bhu-sand: #f3e6c3;
+  --bhu-sand-border: #dec89a;
+
+  --bhu-ink: #241415;
+  --bhu-ink-muted: #5c4143;
 
   --status-open: #16653d;
   --status-progress: #92400e;
-  --status-crowded: #b44d00;
+  --status-crowded: #b84212;
   --status-closed: #991b1b;
 
   --alert-crimson: #b31919;
@@ -29,42 +35,42 @@
   --bg: var(--bhu-cream);
   --surface: var(--bhu-ivory);
   --surface-variant: var(--bhu-sand);
-  --border: rgba(220, 201, 168, 0.75);
+  --border: rgba(215, 180, 107, 0.55);
   --border-strong: var(--bhu-sand-border);
   --primary: var(--bhu-maroon);
   --on-primary: #ffffff;
   --primary-container: var(--bhu-maroon-container);
   --on-primary-container: var(--bhu-on-maroon-container);
-  --secondary: var(--bhu-saffron-deep);
+  --secondary: var(--bhu-indigo);
   --on-secondary: #ffffff;
-  --secondary-container: var(--bhu-saffron-container);
-  --on-secondary-container: var(--bhu-on-saffron-container);
+  --secondary-container: var(--bhu-indigo-container);
+  --on-secondary-container: var(--bhu-on-indigo-container);
   --text: var(--bhu-ink);
   --text-muted: var(--bhu-ink-muted);
 
   --radius-card: 16px;
   --radius-pill: 9999px;
-  --shadow-card: 0 1px 3px rgba(36, 22, 24, 0.08), 0 1px 2px rgba(36, 22, 24, 0.05);
+  --shadow-card: 0 1px 3px rgba(36, 20, 21, 0.08), 0 1px 2px rgba(36, 20, 21, 0.05);
   --font-display: 'Playfair Display', 'Noto Sans Devanagari', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 [data-theme='dark'] {
-  --bg: #170d10;
-  --surface: #221418;
-  --surface-variant: #342025;
-  --border: rgba(82, 53, 61, 0.8);
-  --border-strong: #52353d;
-  --primary: #ffb3b8;
-  --on-primary: #5d111c;
-  --primary-container: #7a1f2b;
-  --on-primary-container: #f9dadc;
-  --secondary: #ffb77f;
-  --on-secondary: #4b2200;
-  --secondary-container: #6b3204;
-  --on-secondary-container: #ffe5cc;
-  --text: #f6ede0;
-  --text-muted: #d4c3bf;
+  --bg: #170b0d;
+  --surface: #231215;
+  --surface-variant: #351c20;
+  --border: rgba(215, 180, 107, 0.25);
+  --border-strong: #58343a;
+  --primary: #ffb3b6;
+  --on-primary: #5e0d12;
+  --primary-container: #80181b;
+  --on-primary-container: #fbe4e5;
+  --secondary: #b5c7ff;
+  --on-secondary: #101e4a;
+  --secondary-container: #1a2c63;
+  --on-secondary-container: #e3eafc;
+  --text: #faf2dc;
+  --text-muted: #d9cbb8;
 
   --status-open: #6ee7a8;
   --status-progress: #fcd34d;
@@ -140,9 +146,9 @@ a {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
+  background: var(--bhu-maroon);
+  color: #ffffff;
+  border-bottom: 3px solid var(--bhu-gold);
 }
 
 .top-bar-left {
@@ -157,8 +163,12 @@ a {
   height: 34px;
   border-radius: 10px;
   object-fit: cover;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--bhu-gold);
   flex-shrink: 0;
+}
+
+.top-app-bar .icon-btn {
+  color: #ffffff;
 }
 
 .top-bar-title {
@@ -418,7 +428,7 @@ a {
   height: 236px;
   border-radius: var(--radius-card);
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 2px solid var(--bhu-gold);
   box-shadow: var(--shadow-card);
 }
 

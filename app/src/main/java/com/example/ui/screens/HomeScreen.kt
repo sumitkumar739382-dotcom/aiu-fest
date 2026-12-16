@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.BookmarkAdded
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Emergency
 import androidx.compose.material.icons.rounded.Event
@@ -75,6 +76,7 @@ import com.example.ui.components.FestCard
 import com.example.ui.components.FestSectionHeader
 import com.example.ui.components.StateContainer
 import com.example.ui.components.dialPhoneNumber
+import com.example.ui.components.openBrochurePdf
 import com.example.ui.components.openEmailAddress
 import com.example.ui.theme.AlertCrimson
 import com.example.ui.theme.BhuSaffronDeep
@@ -377,6 +379,69 @@ fun HomeScreen(
                             color = Color(0xFFFDF6EA),
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
+        // Official Brochure Card
+        item {
+            FestCard(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(FestSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = CircleShape,
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Description,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(FestSpacing.sm))
+                        Column {
+                            Text(
+                                text = stringResource(R.string.official_brochure_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.official_brochure_sub),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(FestSpacing.sm))
+                    Button(
+                        onClick = { openBrochurePdf(context, onError = onShowMessage) },
+                        shape = FestDimens.PillShape,
+                        modifier = Modifier.testTag("view_brochure_button")
+                    ) {
+                        Text(
+                            text = stringResource(R.string.view_brochure),
+                            maxLines = 1
                         )
                     }
                 }

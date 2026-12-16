@@ -325,7 +325,15 @@ export const VenueEditorModal: React.FC<{
   const [saving, setSaving] = useState(false);
 
   const previewVenue: Venue = {
-    ...(initial || { id: 'preview', facilities: [], directions: [] }),
+    id: initial?.id || 'preview',
+    description: initial?.description || '',
+    capacity: initial?.capacity || 0,
+    facilities: initial?.facilities || [],
+    liveStatus: initial?.liveStatus || 'Open',
+    lat: initial?.lat || 25.2677,
+    lng: initial?.lng || 82.9913,
+    howToReach: initial?.howToReach || '',
+    directions: initial?.directions || [],
     name: name || 'Venue Pin',
     mapX,
     mapY,
