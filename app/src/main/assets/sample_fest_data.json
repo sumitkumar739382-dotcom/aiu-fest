@@ -3,672 +3,598 @@
     {
       "id": "swatantrata_bhawan",
       "name": "Swatantrata Bhawan",
-      "description": "Grand central auditorium of Banaras Hindu University hosting inaugural ceremonies, classical music, and flagship theatrical finals.",
-      "capacity": 1200,
-      "facilities": ["AC Auditorium", "Green Rooms", "Acoustic Stage", "Medical Desk", "Drinking Water", "Accessible Ramp"],
-      "liveStatus": "In Progress",
-      "lat": 25.2677,
-      "lng": 82.9913,
-      "mapX": 0.38,
-      "mapY": 0.35,
-      "howToReach": "Enter through Singh Dwar, go 1.1 km straight along Malaviya Road past Vishwanath Temple, and turn left after the VC Lodge.",
-      "directions": [
-        {
-          "from": "Singh Dwar (Main Gate)",
-          "steps": [
-            "Enter BHU campus through Singh Dwar at Lanka and continue straight along Pt. Madan Mohan Malaviya Road.",
-            "Pass the Central Library roundabout and Vishwanath Temple junction (approx. 1.1 km).",
-            "Turn left immediately after the Vice-Chancellor's Lodge toward the Malaviya Bhawan lawn; Swatantrata Bhawan stands directly ahead."
-          ]
-        },
-        {
-          "from": "Birla & Broacha Hostels",
-          "steps": [
-            "Walk south past the Arts Faculty quadrangle toward the Central Library circle.",
-            "Cross the main boulevard toward the Vishwanath Temple dome.",
-            "Take the shaded avenue on the right for 200 meters to reach the main portico of Swatantrata Bhawan."
-          ]
-        }
-      ]
+      "qrOnBrochure": true,
+      "hasCoordinates": false
     },
     {
-      "id": "amphitheatre_ground",
-      "name": "Amphitheatre Ground (Main Arena)",
-      "description": "Iconic open-air BHU stadium hosting folk group dances, cultural processions, evening concerts, and closing ceremonies.",
-      "capacity": 4500,
-      "facilities": ["Open-Air Stage", "Floodlights", "Helpdesk Kiosk", "First Aid Tent", "Contingent Seating"],
-      "liveStatus": "Open",
-      "lat": 25.2698,
-      "lng": 82.9896,
-      "mapX": 0.19,
-      "mapY": 0.25,
-      "howToReach": "Walk 700 m north from Singh Dwar past Sir Sunderlal Hospital and turn left at the Science Faculty crossing.",
-      "directions": [
-        {
-          "from": "Singh Dwar (Main Gate)",
-          "steps": [
-            "Proceed 700 meters straight from Singh Dwar past Sir Sunderlal Hospital.",
-            "Turn left at the Science Faculty crossing toward the Central Hindu Boys Hostel road.",
-            "The Amphitheatre Ground entry gates are 250 meters ahead on the right."
-          ]
-        },
-        {
-          "from": "Triveni Hostel Complex",
-          "steps": [
-            "Exit Triveni Complex toward the Institute of Science avenue.",
-            "Walk west for 5 minutes alongside the botanical lawns.",
-            "Enter through Gate 2 of the Amphitheatre Ground."
-          ]
-        }
-      ]
+      "id": "pt_onkar_nath_thakur_prekshagrih",
+      "name": "Pt. Onkar Nath Thakur Prekshagrih",
+      "qrOnBrochure": true,
+      "hasCoordinates": false
     },
     {
-      "id": "malaviya_bhavan",
-      "name": "Malaviya Mulya Anushilan Kendra",
-      "description": "Dedicated cultural and academic seminar auditorium hosting parliamentary debates, elocution, and literary quizzes.",
-      "capacity": 500,
-      "facilities": ["Seminar Hall", "Audio System", "Exhibition Lobby", "Accessible Ramp", "Drinking Water"],
-      "liveStatus": "Open",
-      "lat": 25.2669,
-      "lng": 82.9928,
-      "mapX": 0.59,
-      "mapY": 0.36,
-      "howToReach": "Take Malaviya Road 1.2 km to Vishwanath Temple circle and turn right opposite the temple courtyard.",
-      "directions": [
-        {
-          "from": "Singh Dwar (Main Gate)",
-          "steps": [
-            "Drive or take campus e-rickshaw 1.2 km straight down Malaviya Road.",
-            "Take the turn right opposite the Vishwanath Temple complex.",
-            "Malaviya Mulya Anushilan Kendra is the heritage sandstone building on your left."
-          ]
-        },
-        {
-          "from": "Vishwanath Temple (VT)",
-          "steps": [
-            "Exit the east courtyard of Vishwanath Temple.",
-            "Walk 150 meters toward the Institute of Management Studies avenue.",
-            "Enter the Kendra courtyard directly across the garden."
-          ]
-        }
-      ]
+      "id": "faculty_lounge_faculty_of_law",
+      "name": "Faculty Lounge, Faculty of Law",
+      "qrOnBrochure": true,
+      "hasCoordinates": false
     },
     {
-      "id": "shatabdi_krishi",
-      "name": "Shatabdi Krishi Bhawan Auditorium",
-      "description": "Modern auditorium in the Institute of Agricultural Sciences hosting one-act plays, skits, and mime competitions.",
-      "capacity": 750,
-      "facilities": ["Stage Lighting", "Backstage Lounge", "Drinking Water", "Restrooms", "Sound Booth"],
-      "liveStatus": "Crowded",
-      "lat": 25.2623,
-      "lng": 82.9901,
-      "mapX": 0.44,
-      "mapY": 0.81,
-      "howToReach": "Turn right just inside Singh Dwar onto the Agricultural Sciences road and walk 600 m past Krishi Vigyan lawns.",
-      "directions": [
-        {
-          "from": "Singh Dwar (Main Gate)",
-          "steps": [
-            "Enter via Singh Dwar and take the first major right toward the Institute of Agricultural Sciences.",
-            "Continue past the Krishi Vigyan lawns for 600 meters.",
-            "Shatabdi Krishi Bhawan Auditorium is on the left opposite the Agricultural Farm gate."
-          ]
-        },
-        {
-          "from": "Agriculture Hostel Zone",
-          "steps": [
-            "Walk north along the Agriculture Faculty avenue for 300 meters.",
-            "Turn left at the Centenary Archway to reach the auditorium entrance."
-          ]
-        }
-      ]
+      "id": "faculty_of_visual_arts",
+      "name": "Faculty of Visual Arts",
+      "qrOnBrochure": true,
+      "hasCoordinates": false
     },
     {
-      "id": "onkar_nath_auditorium",
-      "name": "Pt. Onkar Nath Thakur Auditorium",
-      "description": "Acoustic performance hall at the Faculty of Performing Arts tailored for Hindustani & Carnatic vocal, instrumental, and classical dance.",
-      "capacity": 600,
-      "facilities": ["Classical Acoustics", "Green Rooms", "Instrument Tuning Room", "Drinking Water"],
-      "liveStatus": "In Progress",
-      "lat": 25.2685,
-      "lng": 82.9937,
-      "mapX": 0.62,
-      "mapY": 0.31,
-      "howToReach": "Cross Vishwanath Temple junction on Malaviya Road and enter the Faculty of Performing Arts courtyard on the left.",
-      "directions": [
-        {
-          "from": "Singh Dwar (Main Gate)",
-          "steps": [
-            "Continue straight past the Central Library to the Vishwanath Temple crossroads.",
-            "Turn left toward the Faculty of Performing Arts.",
-            "The auditorium entrance faces the central courtyard."
-          ]
-        },
-        {
-          "from": "Birla & Broacha Hostels",
-          "steps": [
-            "Walk east through the Arts Faculty corridor toward the Sangeet evam Natya Sankay.",
-            "Enter the main foyer directly ahead."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "visual_arts_gallery",
-      "name": "Faculty of Visual Arts Gallery & Lawns",
-      "description": "Sunlit studio lawns and gallery pavilions for on-the-spot painting, clay modelling, rangoli, cartooning, and collage.",
-      "capacity": 350,
-      "facilities": ["Easel & Clay Booths", "Water Stations", "Art Supply Desk", "Shaded Canopy"],
-      "liveStatus": "Open",
-      "lat": 25.2691,
-      "lng": 82.9949,
-      "mapX": 0.76,
-      "mapY": 0.43,
-      "howToReach": "Proceed past Performing Arts toward Bharat Kala Bhavan museum; the sunlit Visual Arts Gallery lawns are directly beside it.",
-      "directions": [
-        {
-          "from": "Singh Dwar (Main Gate)",
-          "steps": [
-            "Travel straight along Malaviya Road to the Vishwanath Temple circle.",
-            "Turn left past the Performing Arts building and proceed 250 meters east.",
-            "The Visual Arts Gallery lawns are next to the Bharat Kala Bhavan museum."
-          ]
-        },
-        {
-          "from": "Ruiya & Broacha Hostels",
-          "steps": [
-            "Walk past the Faculty of Social Sciences block toward Bharat Kala Bhavan.",
-            "Enter the Visual Arts lawn through the north pavilion gate."
-          ]
-        }
-      ]
+      "id": "k_n_udupa_auditorium",
+      "name": "K N Udupa Auditorium",
+      "qrOnBrochure": true,
+      "hasCoordinates": false
     }
   ],
   "events": [
     {
-      "id": "ev_classical_vocal",
-      "title": "Classical Vocal Solo (Hindustani / Carnatic)",
-      "description": "Experience the finest young classical vocalists from Indian universities performing Hindustani khayal and Carnatic kritis with live tabla, mridangam, and harmonium accompaniment in BHU's acoustic heritage hall.",
+      "id": "music-classical-vocal",
       "category": "Music",
-      "day": 1,
-      "startTime": "09:30 AM",
-      "durationMin": 150,
-      "venueId": "onkar_nath_auditorium",
-      "rules": "1. Each university may field 1 participant.\n2. Maximum performance duration is 10 minutes including stage setup.\n3. Maximum 2 accompanists (tabla/mridangam and harmonium) are permitted; electronic tanpura is allowed.\n4. Film songs or light compositions are strictly prohibited.",
-      "judgingCriteria": "Swara & Raga Purity (35%), Taal & Laya Precision (25%), Bandish & Improvisation (25%), Overall Presentation (15%).",
-      "coordinatorName": "Prof. Sangeeta Pandit",
-      "coordinatorPhone": "+919415224101"
+      "title": "Classical Vocal Solo (Hindustani/Karnatak)",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 3,
+      "maxTotal": 4,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 5,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Either Hindustani or Carnatic style\n• Accompaniment must be live; recorded music not permitted.\n• Cinema songs not allowed\n• Choose Raga and composition with care",
+      "judgingCriteria": "• Taal\n• Selection of Raga\n• Elaboration of Raga\n• Composition\n• Alap\n• Taan\n• Layakari\n• Overall impression"
     },
     {
-      "id": "ev_classical_dance",
-      "title": "Classical Dance Solo (Kathak / Bharatanatyam / Odissi)",
-      "description": "An expressive solo showcase of India's eight recognised classical dance traditions, celebrating abhinaya, intricate rhythmic footwork, and traditional mudras on the Swatantrata Bhawan main stage.",
-      "category": "Dance",
-      "day": 1,
-      "startTime": "02:00 PM",
-      "durationMin": 180,
-      "venueId": "swatantrata_bhawan",
-      "rules": "1. Recognised classical styles: Bharatanatyam, Kathak, Kathakali, Manipuri, Kuchipudi, Odissi, Mohiniyattam, or Sattriya.\n2. Time limit is 12 minutes including stage entry and exit.\n3. Live accompaniment (up to 3 artists) or pre-recorded track submitted on USB 2 hours prior.",
-      "judgingCriteria": "Taal & Footwork (30%), Abhinaya & Expression (30%), Mudra & Posture (25%), Costume & Stage Craft (15%).",
-      "coordinatorName": "Dr. Vidhi Nagar",
-      "coordinatorPhone": "+919415224102"
-    },
-    {
-      "id": "ev_debate_finals",
-      "title": "Inter-Zonal Parliamentary Debate",
-      "description": "Top university orators clash in high-intensity parliamentary rounds arguing for and against contemporary national policy and cultural motions with rapid rebuttals.",
-      "category": "Literary",
-      "day": 1,
-      "startTime": "11:00 AM",
-      "durationMin": 120,
-      "venueId": "malaviya_bhavan",
-      "rules": "1. Team of 2 speakers per university (one For, one Against the motion).\n2. Motion is announced 24 hours before the round.\n3. Each speaker gets 4 minutes + 1 minute rebuttal; reading from paper is discouraged.",
-      "judgingCriteria": "Content & Logic (35%), Rebuttal & Wit (25%), Delivery & Diction (25%), Time Discipline (15%).",
-      "coordinatorName": "Dr. Arvind Shukla",
-      "coordinatorPhone": "+919415224103"
-    },
-    {
-      "id": "ev_folk_orchestra",
-      "title": "Folk Orchestra & Group Song (Indian)",
-      "description": "Vibrant regional ensembles bring together traditional folk melodies, choral harmonies, and indigenous acoustic instruments from across India's cultural zones.",
+      "id": "music-classical-percussion",
       "category": "Music",
-      "day": 2,
-      "startTime": "10:00 AM",
-      "durationMin": 180,
-      "venueId": "swatantrata_bhawan",
-      "rules": "1. Up to 12 participants including singers and instrumentalists.\n2. Only traditional Indian folk instruments are allowed (no synthesizers or drum machines).\n3. Total stage time: 10 minutes including setup.",
-      "judgingCriteria": "Rhythm & Synchronisation (35%), Authenticity of Folk Melody (30%), Harmony & Vocal Balance (20%), Traditional Attire (15%).",
-      "coordinatorName": "Shri Rajeshwar Tiwari",
-      "coordinatorPhone": "+919415224104"
+      "title": "Classical Instrumental Solo (Percussion - Tal Vadya)",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 3,
+      "maxTotal": 4,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 5,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Either Hindustani or Carnatic style\n• Accompaniment must be live; recorded music not permitted.\n• Bring your own instruments",
+      "judgingCriteria": "• Taal\n• Selection of Raga\n• Composition\n• Kayada\n• Rela\n• Tukda\n• Layakari\n• Overall impression"
     },
     {
-      "id": "ev_one_act_play",
-      "title": "One-Act Play (Ekanki Natak)",
-      "description": "Compelling 30-minute dramatic productions staged by university theatre troupes combining tight ensemble acting, atmospheric lighting, and live backstage soundscapes.",
-      "category": "Theatre",
-      "day": 2,
-      "startTime": "01:30 PM",
-      "durationMin": 240,
-      "venueId": "shatabdi_krishi",
-      "rules": "1. Maximum 9 actors and 3 backstage technicians per contingent.\n2. Play duration: 25 to 30 minutes (empty stage to empty stage).\n3. Stage props must be self-arranged and cleared immediately after performance.",
-      "judgingCriteria": "Acting & Dialogue Delivery (35%), Direction & Blocking (25%), Script & Theme Impact (25%), Lighting & Stagecraft (15%).",
-      "coordinatorName": "Prof. K. K. Verma",
-      "coordinatorPhone": "+919415224105"
+      "id": "music-classical-non-percussion",
+      "category": "Music",
+      "title": "Classical Instrumental Solo (Non-Percussion - Swar Vadya)",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 3,
+      "maxTotal": 4,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 5,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Either Hindustani or Carnatic style\n• Accompaniment must be live; recorded music not permitted.\n• Bring your own instruments; Casio not allowed\n• Western-origin instruments adopted into the Indian Raga system are allowed",
+      "judgingCriteria": "• Swara\n• Taal\n• Selection of Raga\n• Elaboration of Raga\n• Alap\n• Taan\n• Layakari\n• Composition\n• Overall impression"
     },
     {
-      "id": "ev_spot_painting",
-      "title": "On-the-Spot Painting & Poster Making",
-      "description": "Visual artists respond live to a surprise thematic prompt announced 10 minutes prior, creating expressive works in watercolour, acrylic, or pastel beneath the Visual Arts canopies.",
-      "category": "Fine Arts",
-      "day": 2,
-      "startTime": "09:00 AM",
-      "durationMin": 150,
-      "venueId": "visual_arts_gallery",
-      "rules": "1. Theme will be revealed on the spot at 08:50 AM.\n2. Drawing sheets (22x15 inches) are provided by BHU; participants bring their own colours and brushes.\n3. Duration is 2 hours 30 minutes; reference photos or phones are prohibited.",
-      "judgingCriteria": "Originality & Theme Interpretation (35%), Composition & Perspective (25%), Colour Harmony (25%), Technique & Finish (15%).",
-      "coordinatorName": "Dr. Meenakshi Jha",
-      "coordinatorPhone": "+919415224106"
+      "id": "music-light-vocal",
+      "category": "Music",
+      "title": "Light Vocal (Indian)",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 3,
+      "maxTotal": 4,
+      "minMinutes": 4,
+      "maxMinutes": 6,
+      "setupMinutes": 3,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Accompaniment must be live; recorded music not permitted.\n• Only non-film songs: Geet, Ghazal, Bhajan, Shabad, Abhangas",
+      "judgingCriteria": "• Swara\n• Taal\n• Selection of Raga\n• Selection of song\n• Aesthetics\n• Pronunciation\n• Expression\n• Composition\n• Overall impression"
     },
     {
-      "id": "ev_folk_dance",
-      "title": "Folk / Tribal Group Dance Fiesta",
-      "description": "Spandan's largest open-air spectacle under the Amphitheatre floodlights featuring high-energy regional and tribal dance troupes in authentic ceremonial attire.",
+      "id": "music-western-vocal",
+      "category": "Music",
+      "title": "Western Vocal Solo",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 3,
+      "maxTotal": 4,
+      "minMinutes": 4,
+      "maxMinutes": 6,
+      "setupMinutes": 3,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Accompaniment must be live; recorded music, musical patches or keyboard presets not allowed\n• Song must be in English",
+      "judgingCriteria": "• Vocal Technique (Pitch, Support, Tone)\n• Accuracy (Rhythm, Melody, Lyrics)\n• Interpretation (Dynamics, Style, Emotion)\n• Stage Presence (Confidence, Connection, Posture)\n• Overall Impact"
+    },
+    {
+      "id": "music-group-song-indian",
+      "category": "Music",
+      "title": "Group Song (Indian)",
+      "hindiName": null,
+      "maxParticipants": 6,
+      "maxAccompanists": 5,
+      "maxTotal": 11,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 5,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Up to six singers\n• Each team presents two songs: one patriotic and one folk\n• Songs from Indian music, any regional language\n• Film songs not permitted\n• Accompaniment must be live; recorded music, patches or keyboard presets not allowed",
+      "judgingCriteria": "• Song Selection (Relevance & Difficulty)\n• Vocal Harmony & Sur\n• Taal, Theka & Coordination\n• Pronunciation & Diction\n• Overall Impact\n• No marks for makeup, costumes or stage actions"
+    },
+    {
+      "id": "music-group-song-western",
+      "category": "Music",
+      "title": "Group Song (Western)",
+      "hindiName": null,
+      "maxParticipants": 6,
+      "maxAccompanists": 5,
+      "maxTotal": 11,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 5,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Maximum six singers\n• Songs must be in English\n• Accompaniment must be live; recorded music, patches or keyboard presets not allowed",
+      "judgingCriteria": "• Vocal Harmony & Blending\n• Vocal Technique & Diction\n• Musicality & Dynamics\n• Rhythm & Ensemble Coordination\n• Song Selection & Arrangement\n• No marks for makeup, costumes or stage actions"
+    },
+    {
+      "id": "music-folk-orchestra",
+      "category": "Music",
+      "title": "Folk Orchestra",
+      "hindiName": null,
+      "maxParticipants": 9,
+      "maxAccompanists": 3,
+      "maxTotal": 12,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 10,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Team of max 12 performers (not more than 9 participants and 3 accompanists)\n• Accompanists must wear attire different from participants, sit/stand separately and not lead the team\n• Accompaniment must be live; recorded music not permitted.\n• Singing strictly prohibited\n• Instruments should primarily be traditional folk instruments\n• Present the folk orchestra of any one State/Region only\n• No background set-up allowed; music set-up within 10 minutes\n• Dance is discouraged\n• Set design and visual appeal are not evaluated",
+      "judgingCriteria": "• Authenticity & Folk Flavor\n• Composition & Arrangement\n• Technical Skill (Sur/Laya)\n• Ensemble Synchronization\n• Overall Impact"
+    },
+    {
+      "id": "music-western-instrumental",
+      "category": "Music",
+      "title": "Western Instrumental (Solo)",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 3,
+      "maxTotal": 4,
+      "minMinutes": 6,
+      "maxMinutes": 8,
+      "setupMinutes": 5,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Accompaniment must be live; recorded music, patches or keyboard presets not allowed\n• Perform Western music on any percussion or non-percussion instrument\n• Any one genre/style or a fusion of Western styles",
+      "judgingCriteria": "• Technical Proficiency\n• Musicianship & Dynamics\n• Rhythmic Accuracy & Timing\n• Selection & Arrangement\n• Overall Impact"
+    },
+    {
+      "id": "dance-folk-tribal",
       "category": "Dance",
-      "day": 3,
-      "startTime": "05:00 PM",
-      "durationMin": 210,
-      "venueId": "amphitheatre_ground",
-      "rules": "1. Maximum 10 dancers and 5 accompanists per contingent.\n2. Authentic regional folk or tribal choreography only; cinematic remixes are disallowed.\n3. Maximum 10 minutes including stage clearance.",
-      "judgingCriteria": "Choreography & Formations (30%), Energy & Rhythm (30%), Authenticity & Costume (25%), Overall Visual Impact (15%).",
-      "coordinatorName": "Dr. Vidhi Nagar",
-      "coordinatorPhone": "+919415224102"
+      "title": "Folk/Tribal Dance",
+      "hindiName": null,
+      "maxParticipants": 10,
+      "maxAccompanists": 5,
+      "maxTotal": 15,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 10,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Live accompaniment; recorded music or audio/CDs not permitted\n• Primitive or folk (Indian style) or tribal dance of India, not classical\n• Three copies of a brief theme note (Hindi/English) preferably submitted at the registration/reporting desk of the venue\n• Team removes its own sets and props immediately after performance",
+      "judgingCriteria": "• Authenticity & Cultural Representation\n• Choreography, Coordination, Formation & Synchronisation\n• Creativity, Costumes, Props & Makeup\n• Energy, Expression & Rhythmic Precision\n• Overall Impact"
     },
     {
-      "id": "ev_quiz_finals",
-      "title": "Spandan National Youth Quiz Finals",
-      "description": "Six qualifying university teams battle across buzzer, audio-visual, Varanasi heritage, science, and rapid-fire rounds for the AIU Literary Championship trophy.",
+      "id": "dance-classical",
+      "category": "Dance",
+      "title": "Classical Dance (Indian)",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 5,
+      "maxTotal": 6,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 5,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Approved schools: Kathak, Kathakali, Bharatnatyam, Manipuri, Kuchipudi, Mohiniyattam, Odissi, Sattriya\n• Live accompaniment; recorded music or audio/CDs not permitted\n• Three copies of a brief note on the dance story (if any) and the accompanying song with meaning, in Hindi or English, at registration",
+      "judgingCriteria": "• Taal\n• Technique\n• Rhythm\n• Abhinaya (expression)\n• Costumes\n• Footwork\n• Overall impression"
+    },
+    {
+      "id": "dance-creative-choreography",
+      "category": "Dance",
+      "title": "Creative Choreography",
+      "hindiName": null,
+      "maxParticipants": 12,
+      "maxAccompanists": 3,
+      "maxTotal": 15,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 5,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Clear theme or message through one dance form or a fusion; suitable for public viewing, preferably youth-centric, nation-centric or on social issues\n• Accompanists may help with props, technical cues, background narration or effects; mostly off-stage and not part of the performance\n• Recorded music allowed, with care in song selection\n• Three copies of a brief theme note with the entry form at registration\n• Teams bring or arrange their own props\n• Set design is not considered for marking",
+      "judgingCriteria": "• Theme & Message Clarity\n• Choreography & Creativity\n• Synchronization & Coordination\n• Use of Stage & Props\n• Costumes\n• Overall Impact"
+    },
+    {
+      "id": "lit-general-quiz",
       "category": "Literary",
-      "day": 3,
-      "startTime": "10:30 AM",
-      "durationMin": 120,
-      "venueId": "malaviya_bhavan",
-      "rules": "1. Teams of 3 members; top 6 teams from preliminary written round qualify for stage finals.\n2. Rounds cover Indian heritage, literature, science, sports, and current affairs.",
-      "judgingCriteria": "Cumulative Stage Points across Buzzer, Audio-Visual, and Rapid-Fire rounds.",
-      "coordinatorName": "Dr. Arvind Shukla",
-      "coordinatorPhone": "+919415224103"
+      "title": "General Quiz",
+      "hindiName": null,
+      "maxParticipants": 3,
+      "maxAccompanists": 0,
+      "maxTotal": 3,
+      "minMinutes": null,
+      "maxMinutes": null,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Written preliminary round; selected teams go to the final\n• Finals are oral and include audio-visual questions\n• Evaluation rules, time per question and round types announced before the competition\n• Quiz Master's decisions are final and binding",
+      "judgingCriteria": ""
     },
     {
-      "id": "ev_skit_mime",
-      "title": "Social Awareness Skit & Mime",
-      "description": "Sharp satirical skits and wordless physical mime ensembles spotlighting civic awareness, sustainability, and youth solidarity.",
+      "id": "lit-elocution-hindi",
+      "category": "Literary",
+      "title": "Elocution (Hindi)",
+      "hindiName": "वाग्मिता",
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 4,
+      "maxMinutes": 5,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• One speaker per university\n• Medium of expression: Hindi only\n• Topic announced at the manager's meeting\n• Prose or poetry, not a song\n• Reading from paper or any other source strictly prohibited",
+      "judgingCriteria": "• Content & Relevance\n• Language & Expression\n• Delivery & Oratory Skills\n• Organization & Structure\n• Overall Impact"
+    },
+    {
+      "id": "lit-elocution-english",
+      "category": "Literary",
+      "title": "Elocution (English)",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 4,
+      "maxMinutes": 5,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• One speaker per university\n• Medium of expression: English only\n• Topic announced at the manager's meeting\n• Prose or poetry, not a song\n• Reading from paper or any other source strictly prohibited",
+      "judgingCriteria": "• Content & Relevance\n• Language & Expression\n• Delivery & Oratory Skills\n• Organization & Structure\n• Overall Impact"
+    },
+    {
+      "id": "lit-debate-english",
+      "category": "Literary",
+      "title": "Debate (English)",
+      "hindiName": null,
+      "maxParticipants": 2,
+      "maxAccompanists": 0,
+      "maxTotal": 2,
+      "minMinutes": 4,
+      "maxMinutes": 5,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Two debaters per university: one FOR, one AGAINST the motion\n• Medium of expression: English only\n• FOR speaks first (4-5 min), then AGAINST (4-5 min); no rebuttal round\n• Topic announced at the manager's meeting\n• Reading from paper or any other source strictly prohibited",
+      "judgingCriteria": "• Content & Argumentation\n• Logical Structure & Coherence\n• Language & Expression\n• Delivery & Oratory Skills\n• Overall Impact"
+    },
+    {
+      "id": "lit-debate-hindi",
+      "category": "Literary",
+      "title": "Debate (Hindi)",
+      "hindiName": "वाद-विवाद",
+      "maxParticipants": 2,
+      "maxAccompanists": 0,
+      "maxTotal": 2,
+      "minMinutes": 4,
+      "maxMinutes": 5,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Two debaters per university: one FOR, one AGAINST the motion\n• Medium of expression: Hindi only\n• FOR speaks first (4-5 min), then AGAINST (4-5 min); no rebuttal round\n• Topic announced at the manager's meeting\n• Reading from paper or any other source strictly prohibited",
+      "judgingCriteria": "• Content & Argumentation\n• Logical Structure & Coherence\n• Language & Expression\n• Delivery & Oratory Skills\n• Overall Impact"
+    },
+    {
+      "id": "theatre-one-act-play",
       "category": "Theatre",
-      "day": 4,
-      "startTime": "11:00 AM",
-      "durationMin": 150,
-      "venueId": "shatabdi_krishi",
-      "rules": "1. Maximum 6 performers per team; time limit 8 minutes.\n2. Mime entries perform without spoken dialogue using expressive movement and instrumental cue.",
-      "judgingCriteria": "Concept & Message (35%), Expression & Body Language (30%), Timing & Teamwork (20%), Props & Makeup (15%).",
-      "coordinatorName": "Prof. K. K. Verma",
-      "coordinatorPhone": "+919415224105"
+      "title": "One Act Play",
+      "hindiName": null,
+      "maxParticipants": 9,
+      "maxAccompanists": 5,
+      "maxTotal": 14,
+      "minMinutes": 25,
+      "maxMinutes": 30,
+      "setupMinutes": 20,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Timing starts at the signal or when the team starts the introduction, whichever is earlier\n• Strict max 20 minutes for stage set-up and removal; clear the stage after performance\n• Accompanists speak from the background or play background music; they do not appear on stage\n• Teams bring own sets, props, makeup; general lighting and ordinary furniture on prior request\n• Hindi, English or any regional language; for a regional language submit a synopsis with Hindi/English translation to the competition in-charge on registration day",
+      "judgingCriteria": "• Theme\n• Acting\n• Stagecraft\n• Design\n• Overall impression"
     },
     {
-      "id": "ev_clay_rangoli",
-      "title": "Clay Modelling & Traditional Rangoli",
-      "description": "Sculptors and rangoli artists craft intricate three-dimensional clay reliefs and vibrant freehand floor mandalas using natural eco-friendly pigments.",
+      "id": "theatre-skit",
+      "category": "Theatre",
+      "title": "Skit",
+      "hindiName": null,
+      "maxParticipants": 6,
+      "maxAccompanists": 3,
+      "maxTotal": 9,
+      "minMinutes": 8,
+      "maxMinutes": 10,
+      "setupMinutes": 10,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Makeup, drapery and background music allowed; no personal remarks, aspersions or character assassination\n• Three copies of the theme synopsis with language (Hindi or English) on registration day\n• Strictly avoid vulgarity or bitter insinuations; only innocent satire or humour\n• Max 10 minutes for stage set-up and removal",
+      "judgingCriteria": "• Theme\n• Acting\n• Stagecraft\n• Design\n• Overall impression"
+    },
+    {
+      "id": "theatre-mime",
+      "category": "Theatre",
+      "title": "Mime",
+      "hindiName": null,
+      "maxParticipants": 6,
+      "maxAccompanists": 2,
+      "maxTotal": 8,
+      "minMinutes": 4,
+      "maxMinutes": 5,
+      "setupMinutes": 1,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "",
+      "judgingCriteria": "• Concept, Storyline & Creativity\n• Clarity of Illusion (Space Work)\n• Expression & Focus\n• Use of Elements (Makeup & Music)\n• Overall Impact"
+    },
+    {
+      "id": "theatre-mimicry",
+      "category": "Theatre",
+      "title": "Mimicry",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 4,
+      "maxMinutes": 5,
+      "setupMinutes": 2,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• May mimic sounds of machines and speeches of well-known persons, including film personalities",
+      "judgingCriteria": "• Skill of imitation\n• Variety of sounds and voices\n• Overall presentation"
+    },
+    {
+      "id": "fa-painting",
       "category": "Fine Arts",
-      "day": 4,
-      "startTime": "09:30 AM",
-      "durationMin": 150,
-      "venueId": "visual_arts_gallery",
-      "rules": "1. Natural clay (2 kg) provided for sculpting; dry eco-friendly colours allowed for rangoli.\n2. Stencils, scales, and prefabricated moulds are strictly forbidden.",
-      "judgingCriteria": "Craftsmanship & Detailing (35%), Creativity & Form (30%), Cultural Motif & Symmetry (20%), Neatness (15%).",
-      "coordinatorName": "Dr. Meenakshi Jha",
-      "coordinatorPhone": "+919415224106"
+      "title": "On the Spot Painting",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 120,
+      "maxMinutes": 150,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Theme announced at the start of the competition\n• Total time 2 hours 30 minutes\n• Participants bring own supplies; mobile phones and digital devices strictly prohibited during the event\n• Half imperial drawing paper (22\" x 15\") provided by the host institute\n• Any one medium: acrylic, water, poster, pastel, oil colours etc.\n• Bring your own drawing board or easel (advised)",
+      "judgingCriteria": "• Relevance to Theme\n• Creativity & Originality\n• Composition & Layout\n• Colour Harmony & Technique\n• Overall Aesthetic Appeal"
+    },
+    {
+      "id": "fa-collage",
+      "category": "Fine Arts",
+      "title": "Collage",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 120,
+      "maxMinutes": 150,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Theme announced at the start of the competition\n• Total time 2 hours 30 minutes\n• Participants bring own supplies; mobile phones and digital devices strictly prohibited during the event\n• Half imperial drawing paper (22\" x 15\") provided by the host institute\n• Only materials from old magazines and newspapers\n• No scissors, cutters or blades; tear/cut by hand\n• Bring own adhesive and materials",
+      "judgingCriteria": "• Relevance to Theme\n• Creativity & Innovation\n• Neatness & Craftsmanship\n• Composition & Layout\n• Visual Impact & Aesthetic Appeal"
+    },
+    {
+      "id": "fa-poster",
+      "category": "Fine Arts",
+      "title": "Poster Making",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 120,
+      "maxMinutes": 150,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Theme announced at the start of the competition\n• Total time 2 hours 30 minutes\n• Participants bring own supplies; mobile phones and digital devices strictly prohibited during the event\n• Half imperial drawing paper (22\" x 15\") provided by the host institute\n• Any one medium: acrylic, water, poster, pastel colours etc.\n• Bring your own drawing board or easel (advised)",
+      "judgingCriteria": "• Relevance to Theme\n• Creativity & Originality\n• Visual Impact & Presentation\n• Clarity of Message\n• Overall Composition & Neatness"
+    },
+    {
+      "id": "fa-clay",
+      "category": "Fine Arts",
+      "title": "Clay Modelling",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 120,
+      "maxMinutes": 150,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Theme announced at the start of the competition\n• Total time 2 hours 30 minutes\n• Max model size 12 x 12 x 12 inches (30 cm cube)\n• Bring non-electric hand-held tools, water sprays/bowls, cloths, aprons or gloves; armatures allowed\n• Bring a wooden plank/plywood base, min 2 ft x 2 ft and 12 mm thick\n• Prohibited: electric/battery tools, heating equipment, hair dryers, pre-moulded parts, external decorations, paint, glitter, sequins, fabric, other clay types\n• Mobile phones and digital devices strictly prohibited",
+      "judgingCriteria": "• Relevance to Theme\n• Creativity & Originality\n• Technique & Detailing\n• Structural Stability\n• Aesthetic Appeal & Finish"
+    },
+    {
+      "id": "fa-cartooning",
+      "category": "Fine Arts",
+      "title": "Cartooning",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 120,
+      "maxMinutes": 150,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Theme announced at the start of the competition\n• Total time 2 hours 30 minutes\n• Participants bring own supplies; mobile phones and digital devices strictly prohibited during the event\n• Half imperial drawing paper (22\" x 15\") provided by the host institute\n• Any one medium: acrylic, water, poster, pastel colours etc.\n• Bring your own drawing board or easel (advised)",
+      "judgingCriteria": "• Relevance to Theme\n• Creativity & Originality\n• Artistic Composition & Design\n• Technique & Use of Medium\n• Overall Visual Impact"
+    },
+    {
+      "id": "fa-rangoli",
+      "category": "Fine Arts",
+      "title": "Rangoli",
+      "hindiName": null,
+      "maxParticipants": 1,
+      "maxAccompanists": 0,
+      "maxTotal": 1,
+      "minMinutes": 120,
+      "maxMinutes": 150,
+      "setupMinutes": null,
+      "entriesPerUniversity": 1,
+      "day": 0,
+      "startTime": "",
+      "durationMin": 0,
+      "venueId": "",
+      "description": "",
+      "rules": "• Theme announced at the start of the event\n• Total time 2 hours 30 minutes\n• Size: max 4 ft x 4 ft (4 ft diameter if circular); min 2.5 ft x 2.5 ft; made on the space allotted\n• Bring own materials: rangoli powders/colours, flower petals, coloured sawdust or food grains\n• No pasting/gluing; no dies, stencils, moulds, mechanical tools; freehand only\n• Traditional forms such as Mandna, Alpana, Alekhan, Kolam, Rangoli allowed\n• Mobile phones and digital devices strictly prohibited",
+      "judgingCriteria": "• Relevance to Theme\n• Creativity & Innovation\n• Design & Composition\n• Neatness & Precision\n• Colour Harmony & Aesthetic Appeal"
     }
   ],
-  "performers": {
-    "ev_classical_vocal": [
-      {
-        "id": "perf_cv_1",
-        "order": 1,
-        "name": "Ananya Deshpande",
-        "university": "Savitribai Phule Pune University",
-        "startTime": "09:30 AM",
-        "endTime": "09:42 AM",
-        "status": "done"
-      },
-      {
-        "id": "perf_cv_2",
-        "order": 2,
-        "name": "Aarav Mishra",
-        "university": "Banaras Hindu University (Host)",
-        "startTime": "09:45 AM",
-        "endTime": "09:57 AM",
-        "status": "live"
-      },
-      {
-        "id": "perf_cv_3",
-        "order": 3,
-        "name": "Keerthana Iyer",
-        "university": "University of Madras",
-        "startTime": "10:00 AM",
-        "endTime": "10:12 AM",
-        "status": "upcoming"
-      },
-      {
-        "id": "perf_cv_4",
-        "order": 4,
-        "name": "Debolina Sen",
-        "university": "Jadavpur University, Kolkata",
-        "startTime": "10:15 AM",
-        "endTime": "10:27 AM",
-        "status": "upcoming"
-      },
-      {
-        "id": "perf_cv_5",
-        "order": 5,
-        "name": "Raghavendra Kulkarni",
-        "university": "University of Mumbai",
-        "startTime": "10:30 AM",
-        "endTime": "10:42 AM",
-        "status": "upcoming"
-      }
-    ],
-    "ev_classical_dance": [
-      {
-        "id": "perf_cd_1",
-        "order": 1,
-        "name": "Meera Nair",
-        "university": "University of Kerala, Thiruvananthapuram",
-        "startTime": "02:00 PM",
-        "endTime": "02:14 PM",
-        "status": "done"
-      },
-      {
-        "id": "perf_cd_2",
-        "order": 2,
-        "name": "Ishita Tripathi",
-        "university": "University of Delhi",
-        "startTime": "02:16 PM",
-        "endTime": "02:30 PM",
-        "status": "live"
-      },
-      {
-        "id": "perf_cd_3",
-        "order": 3,
-        "name": "Srinidhi Rao",
-        "university": "University of Hyderabad",
-        "startTime": "02:32 PM",
-        "endTime": "02:46 PM",
-        "status": "upcoming"
-      },
-      {
-        "id": "perf_cd_4",
-        "order": 4,
-        "name": "Priyasha Das",
-        "university": "Gauhati University",
-        "startTime": "02:48 PM",
-        "endTime": "03:02 PM",
-        "status": "upcoming"
-      }
-    ],
-    "ev_debate_finals": [
-      {
-        "id": "perf_db_1",
-        "order": 1,
-        "name": "Team Delhi (Rohan & Sana)",
-        "university": "University of Delhi",
-        "startTime": "11:00 AM",
-        "endTime": "11:12 AM",
-        "status": "done"
-      },
-      {
-        "id": "perf_db_2",
-        "order": 2,
-        "name": "Team BHU (Siddharth & Aditi)",
-        "university": "Banaras Hindu University (Host)",
-        "startTime": "11:15 AM",
-        "endTime": "11:27 AM",
-        "status": "live"
-      },
-      {
-        "id": "perf_db_3",
-        "order": 3,
-        "name": "Team Panjab (Gursimran & Kabir)",
-        "university": "Panjab University, Chandigarh",
-        "startTime": "11:30 AM",
-        "endTime": "11:42 AM",
-        "status": "upcoming"
-      },
-      {
-        "id": "perf_db_4",
-        "order": 4,
-        "name": "Team Jadavpur (Anirban & Ritika)",
-        "university": "Jadavpur University, Kolkata",
-        "startTime": "11:45 AM",
-        "endTime": "11:57 AM",
-        "status": "upcoming"
-      }
-    ],
-    "ev_folk_dance": [
-      {
-        "id": "perf_fd_1",
-        "order": 1,
-        "name": "Bhangra & Giddha Troupe",
-        "university": "Guru Nanak Dev University, Amritsar",
-        "startTime": "05:00 PM",
-        "endTime": "05:14 PM",
-        "status": "upcoming"
-      },
-      {
-        "id": "perf_fd_2",
-        "order": 2,
-        "name": "Bihu Folk Ensemble",
-        "university": "Gauhati University",
-        "startTime": "05:16 PM",
-        "endTime": "05:30 PM",
-        "status": "upcoming"
-      },
-      {
-        "id": "perf_fd_3",
-        "order": 3,
-        "name": "Kalbeliya & Ghoomar Collective",
-        "university": "University of Rajasthan, Jaipur",
-        "startTime": "05:32 PM",
-        "endTime": "05:46 PM",
-        "status": "upcoming"
-      },
-      {
-        "id": "perf_fd_4",
-        "order": 4,
-        "name": "Lavani & Koli Troupe",
-        "university": "University of Mumbai",
-        "startTime": "05:48 PM",
-        "endTime": "06:02 PM",
-        "status": "upcoming"
-      }
-    ]
-  },
-  "notices": [
-    {
-      "id": "notice_inaugural_alert",
-      "title": "Cultural Procession Route Update from Singh Dwar",
-      "body": "All contingents assembling for the Cultural Procession at 08:00 AM must gather at the Birla Hostel quadrangle instead of the VT Gate due to floral stage setup. Volunteers in saffron jackets will guide your university banners.",
-      "type": "alert",
-      "eventId": null,
-      "createdBy": "organiser_bhu",
-      "pinned": true,
-      "createdAtMillis": 1763210400000
-    },
-    {
-      "id": "notice_classical_check",
-      "title": "Classical Vocal Audio Check & Tanpura Slot",
-      "body": "Participants for Classical Vocal Solo must report to Pt. Onkar Nath Thakur Auditorium Green Room 45 minutes prior to their draw slot for pitch verification.",
-      "type": "event",
-      "eventId": "ev_classical_vocal",
-      "createdBy": "organiser_bhu",
-      "pinned": false,
-      "createdAtMillis": 1763206800000
-    },
-    {
-      "id": "notice_mess_timings",
-      "title": "Contingent Dining & Campus E-Rickshaw Shuttle",
-      "body": "Breakfast is served from 07:00 AM to 09:00 AM at Dalmia & Broacha Mess Pavilions. Free festival e-rickshaws run every 8 minutes connecting Hostels, Swatantrata Bhawan, and Amphitheatre Ground.",
-      "type": "general",
-      "eventId": null,
-      "createdBy": "organiser_bhu",
-      "pinned": false,
-      "createdAtMillis": 1763199600000
-    },
-    {
-      "id": "notice_painting_theme",
-      "title": "Fine Arts: Bring Valid AIU Participant ID Badge",
-      "body": "Drawing sheets and clay packets will only be issued upon scanning the official AIU contingent ID card at the Visual Arts Supply Desk.",
-      "type": "event",
-      "eventId": "ev_spot_painting",
-      "createdBy": "organiser_bhu",
-      "pinned": false,
-      "createdAtMillis": 1763196000000
-    },
-    {
-      "id": "notice_evening_weather",
-      "title": "Evening Shawl Advisory for Amphitheatre Ground",
-      "body": "Varanasi evenings near the open-air Amphitheatre can turn cool after 06:30 PM. Contingent managers are requested to carry warm layers for performers waiting backstage.",
-      "type": "general",
-      "eventId": null,
-      "createdBy": "organiser_bhu",
-      "pinned": false,
-      "createdAtMillis": 1763188800000
-    }
-  ],
-  "contingents": [
-    {
-      "id": "cont_bhu",
-      "universityName": "Banaras Hindu University (Host)",
-      "state": "Uttar Pradesh",
-      "contactPerson": "Dr. R. K. Singh • +91 94152 10001"
-    },
-    {
-      "id": "cont_du",
-      "universityName": "University of Delhi",
-      "state": "Delhi NCR",
-      "contactPerson": "Prof. Kavita Sharma • +91 98111 20304"
-    },
-    {
-      "id": "cont_pu",
-      "universityName": "Panjab University, Chandigarh",
-      "state": "Punjab / Chandigarh",
-      "contactPerson": "Dr. Harpreet Gill • +91 98765 30405"
-    },
-    {
-      "id": "cont_ju",
-      "universityName": "Jadavpur University, Kolkata",
-      "state": "West Bengal",
-      "contactPerson": "Prof. Soumya Chatterjee • +91 98300 40506"
-    },
-    {
-      "id": "cont_mu",
-      "universityName": "University of Mumbai",
-      "state": "Maharashtra",
-      "contactPerson": "Dr. Nilesh Kulkarni • +91 98201 50607"
-    },
-    {
-      "id": "cont_sppu",
-      "universityName": "Savitribai Phule Pune University",
-      "state": "Maharashtra",
-      "contactPerson": "Prof. Prachi Deshmukh • +91 98220 60708"
-    },
-    {
-      "id": "cont_madras",
-      "universityName": "University of Madras",
-      "state": "Tamil Nadu",
-      "contactPerson": "Dr. Karthik Subramanian • +91 98401 70809"
-    },
-    {
-      "id": "cont_uoh",
-      "universityName": "University of Hyderabad",
-      "state": "Telangana",
-      "contactPerson": "Dr. Lakshmi Rao • +91 98490 80910"
-    },
-    {
-      "id": "cont_gauhati",
-      "universityName": "Gauhati University",
-      "state": "Assam",
-      "contactPerson": "Dr. Pranab Bora • +91 94350 91011"
-    },
-    {
-      "id": "cont_rajasthan",
-      "universityName": "University of Rajasthan, Jaipur",
-      "state": "Rajasthan",
-      "contactPerson": "Prof. Mahendra Rathore • +91 94140 11213"
-    },
-    {
-      "id": "cont_gndu",
-      "universityName": "Guru Nanak Dev University, Amritsar",
-      "state": "Punjab",
-      "contactPerson": "Dr. Amandeep Kaur • +91 98150 14151"
-    },
-    {
-      "id": "cont_kerala",
-      "universityName": "University of Kerala, Thiruvananthapuram",
-      "state": "Kerala",
-      "contactPerson": "Dr. Nair Menon • +91 94470 16171"
-    }
-  ],
+  "performers": {},
+  "notices": [],
+  "contingents": [],
   "emergencyContacts": [
     {
-      "id": "ec_medical",
-      "label": "Medical Emergency & Ambulance (Sir Sunderlal Hospital)",
-      "phone": "0542-2369155",
+      "id": "contact_dr_bala_lakhendra",
+      "label": "Dr. Bala Lakhendra (Cultural Co-ordinator, Kashi Yuva Mahotsav)",
+      "phone": "7985735729",
       "order": 1
     },
     {
-      "id": "ec_control",
-      "label": "BHU Proctorial Control Room & Campus Security",
-      "phone": "0542-2368999",
+      "id": "contact_shri_nityanand_tiwari",
+      "label": "Shri Nityanand Tiwari (Student Counsellor, Dean of Students Office)",
+      "phone": "7985735729",
       "order": 2
     },
     {
-      "id": "ec_helpdesk",
-      "label": "Central Youth Fest Helpdesk (Swatantrata Bhawan)",
-      "phone": "+91 94152 00108",
+      "id": "contact_dr_sanjeev_kumar_ranjan",
+      "label": "Dr. Sanjeev Kumar Ranjan (Dean of Students Office)",
+      "phone": "9889863702",
       "order": 3
-    },
-    {
-      "id": "ec_lost_found",
-      "label": "Lost & Found and Contingent Accommodation Desk",
-      "phone": "+91 94152 00109",
-      "order": 4
     }
   ],
-  "highlights": [
-    {
-      "id": "hl_classical_dance",
-      "title": "Classical Dance Grand Showcase",
-      "subtitle": "Day 1 • 02:00 PM at Swatantrata Bhawan",
-      "eventId": "ev_classical_dance",
-      "order": 1
-    },
-    {
-      "id": "hl_folk_fiesta",
-      "title": "National Folk & Tribal Dance Fiesta",
-      "subtitle": "Day 3 • 05:00 PM at Amphitheatre Ground",
-      "eventId": "ev_folk_dance",
-      "order": 2
-    },
-    {
-      "id": "hl_one_act",
-      "title": "Ekanki One-Act Theatre Finals",
-      "subtitle": "Day 2 • 01:30 PM at Shatabdi Krishi Bhawan",
-      "eventId": "ev_one_act_play",
-      "order": 3
-    },
-    {
-      "id": "hl_classical_vocal",
-      "title": "Hindustani & Carnatic Vocal Morning",
-      "subtitle": "Day 1 • 09:30 AM at Pt. Onkar Nath Auditorium",
-      "eventId": "ev_classical_vocal",
-      "order": 4
-    }
-  ]
+  "highlights": []
 }

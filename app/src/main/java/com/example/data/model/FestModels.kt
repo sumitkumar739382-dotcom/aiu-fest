@@ -2,6 +2,7 @@ package com.example.data.model
 
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
+import com.google.firebase.firestore.Exclude
 import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
 
@@ -172,7 +173,7 @@ data class StaffMember(
 object BhuCampusConstants {
     const val SINGH_DWAR_MAP_X = 0.17f
     const val SINGH_DWAR_MAP_Y = 0.88f
-    const val SINGH_DWAR_LABEL = "Singh Dwar (Main Gate)"
+    const val SINGH_DWAR_LABEL = "BHU Lanka Gate"
 }
 
 @IgnoreExtraProperties
@@ -190,7 +191,15 @@ data class FestEvent(
     val coordinatorName: String = "",
     val coordinatorPhone: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    @ServerTimestamp val updatedAt: Timestamp? = null,
+    @get:Exclude val hindiName: String? = null,
+    @get:Exclude val maxParticipants: Int = 0,
+    @get:Exclude val maxAccompanists: Int = 0,
+    @get:Exclude val maxTotal: Int = 0,
+    @get:Exclude val minMinutes: Int? = null,
+    @get:Exclude val maxMinutes: Int? = null,
+    @get:Exclude val setupMinutes: Int? = null,
+    @get:Exclude val entriesPerUniversity: Int = 0
 )
 
 @IgnoreExtraProperties
@@ -226,8 +235,11 @@ data class Venue(
     val howToReach: String = "",
     val directions: List<VenueDirection> = emptyList(),
     @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    @ServerTimestamp val updatedAt: Timestamp? = null,
+    @get:Exclude val qrOnBrochure: Boolean = false,
+    @get:Exclude val hasCoordinates: Boolean = true
 )
+
 
 @IgnoreExtraProperties
 data class Notice(

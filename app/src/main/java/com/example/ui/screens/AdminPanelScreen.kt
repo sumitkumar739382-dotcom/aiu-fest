@@ -346,7 +346,8 @@ fun AdminPanelScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(ev.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text("Day ${ev.day} • ${ev.startTime} • ${ev.category}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        val sched = if (ev.day > 0) "Day ${ev.day} • ${ev.startTime}" else "Schedule: TBA"
+                                        Text("$sched • ${ev.category}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Row {
                                         IconButton(
@@ -564,7 +565,7 @@ fun AdminPanelScreen(
                                         ) {
                                             Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(modifier = Modifier.width(FestSpacing.xs))
-                                            Text("Sync Sample Spandan Data to Firestore")
+                                            Text("Sync Kashi Yuva Mahotsav Data to Firestore")
                                         }
                                     }
                                     Row(

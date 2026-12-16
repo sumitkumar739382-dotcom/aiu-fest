@@ -149,40 +149,53 @@ fun EventsScreen(
             }
         }
 
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = FestSpacing.md, vertical = FestSpacing.xxs),
-            horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
-        ) {
-            item {
-                FilterChip(
-                    selected = selectedDay == 0,
-                    onClick = { selectedDay = 0 },
-                    label = { Text(stringResource(R.string.all_days)) }
-                )
-            }
-            items((1..4).toList()) { day ->
-                FilterChip(
-                    selected = selectedDay == day,
-                    onClick = { selectedDay = day },
-                    label = { Text(stringResource(R.string.day_label, day)) }
-                )
-            }
-        }
-
         StateContainer(
             state = eventsState,
             emptyMessage = stringResource(R.string.schedule_publish_soon)
         ) { events ->
-            val filtered = remember(events, searchQuery, selectedCategory, selectedDay, venueMap) {
+            val hasAssignedDays = remember(events) { events.any { it.day > 0 } }
+
+            if (hasAssignedDays) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = FestSpacing.md, vertical = FestSpacing.xxs),
+                    horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = selectedDay == 0,
+                            onClick = { selectedDay = 0 },
+                            label = { Text(stringResource(R.string.all_days)) }
+                        )
+                    }
+                    items((1..5).toList()) { day ->
+                        FilterChip(
+                            selected = selectedDay == day,
+                            onClick = { selectedDay = day },
+                            label = { Text(stringResource(R.string.day_label, day)) }
+                        )
+                    }
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.schedule_publish_soon),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = FestSpacing.md, vertical = FestSpacing.xxs)
+                )
+            }
+
+            val filtered = remember(events, searchQuery, selectedCategory, selectedDay, venueMap, hasAssignedDays) {
                 val q = searchQuery.trim().lowercase()
                 events.filter { ev ->
                     val matchesCategory = selectedCategory == "All" || ev.category.equals(selectedCategory, ignoreCase = true)
-                    val matchesDay = selectedDay == 0 || ev.day == selectedDay
+                    val matchesDay = !hasAssignedDays || selectedDay == 0 || ev.day == selectedDay
                     val venueName = venueMap[ev.venueId]?.name.orEmpty().lowercase()
                     val matchesSearch = q.isEmpty() ||
                         ev.title.lowercase().contains(q) ||
+                        ev.hindiName.orEmpty().lowercase().contains(q) ||
                         ev.description.lowercase().contains(q) ||
                         ev.rules.lowercase().contains(q) ||
+                        ev.judgingCriteria.lowercase().contains(q) ||
                         venueName.contains(q)
                     matchesCategory && matchesDay && matchesSearch
                 }
@@ -223,6 +236,15 @@ private fun EventListCard(
     isSaved: Boolean,
     onClick: () -> Unit
 ) {
+    val timingText = when {
+        event.day > 0 -> {
+            val dur = if (event.durationMin > 0) stringResource(R.string.duration_minutes, event.durationMin)
+            else formatBrochureTiming(event)
+            "${event.startTime.ifBlank { stringResource(R.string.to_be_announced) }} • $dur"
+        }
+        else -> formatBrochureTiming(event)
+    }
+
     FestCard(
         onClick = onClick,
         modifier = Modifier.testTag("event_card_${event.id}")
@@ -239,13 +261,13 @@ private fun EventListCard(
                     horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
                 ) {
                     Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = if (event.day > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                         shape = FestDimens.PillShape
                     ) {
                         Text(
-                            text = stringResource(R.string.day_label, event.day),
+                            text = if (event.day > 0) stringResource(R.string.day_label, event.day) else stringResource(R.string.to_be_announced),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = if (event.day > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = FestSpacing.xxs)
                         )
                     }
@@ -261,7 +283,7 @@ private fun EventListCard(
             }
             Spacer(modifier = Modifier.height(FestSpacing.sm))
             Text(
-                text = event.title,
+                text = if (!event.hindiName.isNullOrBlank()) "${event.title} (${event.hindiName})" else event.title,
                 style = MaterialTheme.typography.titleLarge
             )
             Spacer(modifier = Modifier.height(FestSpacing.xs))
@@ -274,9 +296,17 @@ private fun EventListCard(
                 )
                 Spacer(modifier = Modifier.width(FestSpacing.xs))
                 Text(
-                    text = "${event.startTime.ifBlank { "--:--" }} • ${stringResource(R.string.duration_minutes, event.durationMin)}",
+                    text = timingText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (event.maxTotal > 0) {
+                Spacer(modifier = Modifier.height(FestSpacing.xxs))
+                Text(
+                    text = "Max total: ${event.maxTotal} (${event.maxParticipants} participants, ${event.maxAccompanists} accompanists) • ${event.entriesPerUniversity} entry/univ",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             Spacer(modifier = Modifier.height(FestSpacing.xxs))
@@ -289,7 +319,7 @@ private fun EventListCard(
                 )
                 Spacer(modifier = Modifier.width(FestSpacing.xs))
                 Text(
-                    text = venueName,
+                    text = "Venue: $venueName",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -297,6 +327,23 @@ private fun EventListCard(
                 )
             }
         }
+    }
+}
+
+private fun formatBrochureTiming(event: FestEvent): String {
+    val minM = event.minMinutes
+    val maxM = event.maxMinutes
+    val base = when {
+        minM != null && maxM != null && minM == maxM -> "$maxM mins"
+        minM != null && maxM != null -> "$minM–$maxM mins"
+        maxM != null -> "Up to $maxM mins"
+        minM != null -> "Min $minM mins"
+        else -> "Schedule: To be announced"
+    }
+    return if (event.setupMinutes != null && event.setupMinutes > 0) {
+        "$base (+${event.setupMinutes} min setup)"
+    } else {
+        base
     }
 }
 
@@ -381,18 +428,27 @@ fun EventDetailScreen(
 
         val resolvedCategory = event.category.ifBlank { "Music" }
         val resolvedTitle = event.title.ifBlank { stringResource(R.string.nav_events) }
-        val resolvedTime = event.startTime.ifBlank { "--:--" }
-        val resolvedDuration = if (event.durationMin > 0) event.durationMin else 60
+        val resolvedSchedulePill = if (event.day > 0) {
+            val timePart = event.startTime.ifBlank { stringResource(R.string.to_be_announced) }
+            "${stringResource(R.string.day_label, event.day)} • $timePart"
+        } else {
+            stringResource(R.string.schedule_publish_soon)
+        }
+        val resolvedDurationPill = when {
+            event.durationMin > 0 -> stringResource(R.string.duration_minutes, event.durationMin)
+            event.minMinutes != null || event.maxMinutes != null -> formatBrochureTiming(event)
+            else -> stringResource(R.string.to_be_announced)
+        }
         val resolvedVenueName = venue?.name?.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.venue_missing_placeholder)
         val resolvedDescription = event.description.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.event_description_placeholder)
         val resolvedRules = event.rules.takeIf { it.isNotBlank() }
-            ?: stringResource(R.string.empty_results)
+            ?: stringResource(R.string.to_be_announced)
         val resolvedJudging = event.judgingCriteria.takeIf { it.isNotBlank() }
-            ?: stringResource(R.string.empty_results)
+            ?: stringResource(R.string.to_be_announced)
         val resolvedCoordName = event.coordinatorName.takeIf { it.isNotBlank() }
-            ?: stringResource(R.string.coordinator_heading)
+            ?: stringResource(R.string.to_be_announced)
         val resolvedHowToReach = venue?.howToReach?.takeIf { it.isNotBlank() }
             ?: venue?.directions?.firstOrNull()?.steps?.joinToString(" • ")?.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.venue_missing_placeholder)
@@ -427,7 +483,7 @@ fun EventDetailScreen(
                             shape = FestDimens.PillShape
                         ) {
                             Text(
-                                text = "${stringResource(R.string.day_label, event.day)} • $resolvedTime",
+                                text = resolvedSchedulePill,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
@@ -438,7 +494,7 @@ fun EventDetailScreen(
                             shape = FestDimens.PillShape
                         ) {
                             Text(
-                                text = stringResource(R.string.duration_minutes, resolvedDuration),
+                                text = resolvedDurationPill,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
@@ -450,6 +506,14 @@ fun EventDetailScreen(
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
+                    if (!event.hindiName.isNullOrBlank()) {
+                        Text(
+                            text = event.hindiName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.LocationOn,
@@ -459,11 +523,48 @@ fun EventDetailScreen(
                         )
                         Spacer(modifier = Modifier.width(FestSpacing.xs))
                         Text(
-                            text = resolvedVenueName,
+                            text = "${stringResource(R.string.venue_heading)}: $resolvedVenueName",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Medium
                         )
+                    }
+                }
+            }
+
+            // Participation & Timing Specs from official brochure
+            if (event.maxTotal > 0) {
+                item {
+                    FestCard(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)) {
+                        Column(
+                            modifier = Modifier.padding(FestSpacing.md),
+                            verticalArrangement = Arrangement.spacedBy(FestSpacing.xxs)
+                        ) {
+                            FestSectionHeader(
+                                title = "Participation & Timing",
+                                icon = Icons.Rounded.AccessTime
+                            )
+                            Text(
+                                text = "Participants: max ${event.maxParticipants} • Accompanists: max ${event.maxAccompanists} • Total limit: ${event.maxTotal}",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = "Entries per university: ${event.entriesPerUniversity}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            val setupText = event.setupMinutes?.let { "$it min" } ?: "None"
+                            val minMaxText = when {
+                                event.minMinutes != null && event.maxMinutes != null -> "${event.minMinutes}–${event.maxMinutes} mins"
+                                event.maxMinutes != null -> "Up to ${event.maxMinutes} mins"
+                                else -> stringResource(R.string.to_be_announced)
+                            }
+                            Text(
+                                text = "Performance time: $minMaxText • Stage setup: $setupText",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -561,7 +662,9 @@ fun EventDetailScreen(
                             }
                             if (venue != null) {
                                 Spacer(modifier = Modifier.width(FestSpacing.xs))
-                                LiveStatusBadge(status = venue.liveStatus)
+                                if (venue.liveStatus.isNotBlank()) {
+                                    LiveStatusBadge(status = venue.liveStatus)
+                                }
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                                     contentDescription = stringResource(R.string.tap_for_directions),
@@ -572,7 +675,7 @@ fun EventDetailScreen(
 
                         Button(
                             onClick = {
-                                if (venue != null) {
+                                if (venue != null && venue.hasCoordinates) {
                                     openGoogleMapsDirections(
                                         context = context,
                                         lat = venue.lat,
@@ -584,6 +687,7 @@ fun EventDetailScreen(
                                     onShowMessage(missingVenueSnack)
                                 }
                             },
+                            enabled = venue != null && venue.hasCoordinates,
                             shape = FestDimens.CardShape,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -592,7 +696,13 @@ fun EventDetailScreen(
                         ) {
                             Icon(Icons.Rounded.Directions, contentDescription = null)
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
-                            Text(stringResource(R.string.get_directions_google_maps))
+                            Text(
+                                if (venue != null && venue.hasCoordinates) {
+                                    stringResource(R.string.get_directions_google_maps)
+                                } else {
+                                    "Venue coordinates: ${stringResource(R.string.to_be_announced)}"
+                                }
+                            )
                         }
                     }
                 }

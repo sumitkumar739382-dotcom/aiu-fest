@@ -24,6 +24,7 @@ import com.example.data.model.FestEvent
 import com.example.data.model.Highlight
 import com.example.data.model.ImportBatchRecord
 import com.example.data.model.Notice
+import com.example.data.model.OfficialFestContent
 import com.example.data.model.ParticipantRecord
 import com.example.data.model.Performer
 import com.example.data.model.RoleGuard
@@ -32,6 +33,7 @@ import com.example.data.model.StaffRole
 import com.example.data.model.Venue
 import com.example.data.repository.FestImportRepository
 import com.example.data.repository.FestRepository
+import com.example.data.repository.OfficialContentRepository
 import com.example.notifications.EventReminderScheduler
 import com.example.notifications.FcmTopicManager
 import com.google.firebase.Firebase
@@ -101,8 +103,12 @@ class FestViewModel(
     private val repository: FestRepository,
     private val prefsRepo: UserPreferencesRepository,
     private val importRepository: FestImportRepository = FestImportRepository(repository),
-    private val tokenRefresher: suspend () -> Result<Unit> = { StaffAuthHelper.forceRefreshCurrentUserToken() }
+    private val tokenRefresher: suspend () -> Result<Unit> = { StaffAuthHelper.forceRefreshCurrentUserToken() },
+    private val officialContentRepository: OfficialContentRepository = OfficialContentRepository(null)
 ) : ViewModel() {
+
+    val officialContent: StateFlow<OfficialFestContent> =
+        MutableStateFlow(officialContentRepository.content).asStateFlow()
 
     private val authOrNull: FirebaseAuth?
         get() = runCatching { Firebase.auth }.getOrNull()
@@ -645,7 +651,7 @@ class FestViewModel(
 
     fun seedSampleDataToCloud() = requireDeveloperAction {
         repository.seedSampleDataToFirestore().onSuccess {
-            _snackbarMessages.tryEmit("Sample Spandan BHU dataset synced to Firestore")
+            _snackbarMessages.tryEmit("Kashi Yuva Mahotsav 2027 dataset synced to Firestore")
         }.onFailure { err ->
             _snackbarMessages.tryEmit(err.localizedMessage ?: "Seed sync failed")
         }

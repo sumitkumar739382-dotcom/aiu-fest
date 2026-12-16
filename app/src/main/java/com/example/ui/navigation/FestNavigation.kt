@@ -68,13 +68,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.R
+import com.example.ui.screens.AboutFestivalScreen
 import com.example.ui.screens.AdminPanelScreen
+import com.example.ui.screens.CommitteeScreen
 import com.example.ui.screens.EventDetailScreen
 import com.example.ui.screens.EventsScreen
 import com.example.ui.screens.HelpScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.NoticeDetailScreen
 import com.example.ui.screens.NoticesScreen
+import com.example.ui.screens.RegistrationScreen
+import com.example.ui.screens.RulesAndLogisticsScreen
 import com.example.ui.screens.SettingsAndScheduleScreen
 import com.example.ui.screens.StaffAuthScreen
 import com.example.ui.screens.VenueDetailScreen
@@ -94,6 +98,10 @@ object FestRoutes {
     const val NOTICE_DETAIL = "notice_detail/{noticeId}"
     const val HELP = "help"
     const val SETTINGS = "settings"
+    const val COMMITTEE = "committee"
+    const val REGISTRATION = "registration"
+    const val RULES_INFO = "rules_info"
+    const val ABOUT = "about"
     const val STAFF_LOGIN = "staff_login"
     const val ADMIN = "admin"
 
@@ -155,6 +163,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
     val importUiState by viewModel.importUiState.collectAsStateWithLifecycle()
     val staffLoginBanner by viewModel.staffLoginBanner.collectAsStateWithLifecycle()
     val prefilledStaffUserId by viewModel.prefilledStaffUserId.collectAsStateWithLifecycle()
+    val officialContent by viewModel.officialContent.collectAsStateWithLifecycle()
 
     val baseContext = LocalContext.current
     val existingRegistryOwner = LocalActivityResultRegistryOwner.current
@@ -354,7 +363,13 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onNavigateToHelp = { navigateToTopLevelTab(navController, FestRoutes.HELP) },
                                         onNavigateToSettings = { navController.navigate(FestRoutes.SETTINGS) },
                                         onNavigateToAdmin = { navController.navigate(FestRoutes.ADMIN) },
-                                        onOpenEvent = { eventId -> navController.navigate(FestRoutes.eventDetail(eventId)) }
+                                        onOpenEvent = { eventId -> navController.navigate(FestRoutes.eventDetail(eventId)) },
+                                        officialContent = officialContent,
+                                        onNavigateToRegistration = { navController.navigate(FestRoutes.REGISTRATION) },
+                                        onNavigateToCommittee = { navController.navigate(FestRoutes.COMMITTEE) },
+                                        onNavigateToRulesInfo = { navController.navigate(FestRoutes.RULES_INFO) },
+                                        onNavigateToAbout = { navController.navigate(FestRoutes.ABOUT) },
+                                        onShowMessage = viewModel::showMessage
                                     )
                                 }
 
@@ -396,7 +411,8 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                 composable(FestRoutes.VENUES) {
                                     VenuesScreen(
                                         venuesState = venuesState,
-                                        onVenueClick = { id -> navController.navigate(FestRoutes.venueDetail(id)) }
+                                        onVenueClick = { id -> navController.navigate(FestRoutes.venueDetail(id)) },
+                                        officialContent = officialContent
                                     )
                                 }
 
@@ -417,7 +433,8 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                                 popUpTo(FestRoutes.VENUE_DETAIL) { inclusive = true }
                                             }
                                         },
-                                        onShowMessage = viewModel::showMessage
+                                        onShowMessage = viewModel::showMessage,
+                                        officialContent = officialContent
                                     )
                                 }
 
@@ -454,7 +471,43 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onSelectMyContingent = viewModel::setMyContingent,
                                         onOpenSettings = { navController.navigate(FestRoutes.SETTINGS) },
                                         onOpenStaffLogin = { navController.navigate(FestRoutes.STAFF_LOGIN) },
-                                        onOpenAdmin = { navController.navigate(FestRoutes.ADMIN) }
+                                        onOpenAdmin = { navController.navigate(FestRoutes.ADMIN) },
+                                        officialContent = officialContent,
+                                        onOpenRegistration = { navController.navigate(FestRoutes.REGISTRATION) },
+                                        onOpenCommittee = { navController.navigate(FestRoutes.COMMITTEE) },
+                                        onOpenRulesInfo = { navController.navigate(FestRoutes.RULES_INFO) },
+                                        onOpenAbout = { navController.navigate(FestRoutes.ABOUT) },
+                                        onShowMessage = viewModel::showMessage
+                                    )
+                                }
+
+                                composable(FestRoutes.COMMITTEE) {
+                                    CommitteeScreen(
+                                        content = officialContent,
+                                        onBack = { navController.popBackStack() }
+                                    )
+                                }
+
+                                composable(FestRoutes.REGISTRATION) {
+                                    RegistrationScreen(
+                                        content = officialContent,
+                                        onBack = { navController.popBackStack() },
+                                        onShowMessage = viewModel::showMessage
+                                    )
+                                }
+
+                                composable(FestRoutes.RULES_INFO) {
+                                    RulesAndLogisticsScreen(
+                                        content = officialContent,
+                                        onBack = { navController.popBackStack() }
+                                    )
+                                }
+
+                                composable(FestRoutes.ABOUT) {
+                                    AboutFestivalScreen(
+                                        content = officialContent,
+                                        onBack = { navController.popBackStack() },
+                                        onShowMessage = viewModel::showMessage
                                     )
                                 }
 

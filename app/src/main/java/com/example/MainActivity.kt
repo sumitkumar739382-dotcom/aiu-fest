@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.data.local.UserPreferencesRepository
 import com.example.data.repository.FestRepository
+import com.example.data.repository.OfficialContentRepository
 import com.example.ui.navigation.AiuYouthFestApp
 import com.example.ui.viewmodel.FestViewModel
 import com.google.firebase.FirebaseApp
@@ -43,8 +44,9 @@ class MainActivity : ComponentActivity() {
                         val app = checkNotNull(this[APPLICATION_KEY])
                         val db = safeGetFirestore(app)
                         FestViewModel(
-                            repository = FestRepository(db, app),
-                            prefsRepo = UserPreferencesRepository(app)
+                            repository = FestRepository(db, app, enableDebugFallback = true),
+                            prefsRepo = UserPreferencesRepository(app),
+                            officialContentRepository = OfficialContentRepository(app)
                         )
                     }
                 }

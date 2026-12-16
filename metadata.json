@@ -1,6 +1,6 @@
 {
   "name": "AIU Youth Fest",
-  "description": "Official app for the AIU National Youth Fest hosted by Banaras Hindu University, Varanasi.",
+  "description": "Official app for AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (Kashi Yuva Mahotsav 2027), hosted by Banaras Hindu University, Varanasi (6th-10th January 2027).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

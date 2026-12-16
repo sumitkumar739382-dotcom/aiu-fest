@@ -1,0 +1,150 @@
+import React from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Compass, Navigation } from 'lucide-react';
+import { useFest } from '../context/FestContext';
+import { formatCapacity } from '../i18n/strings';
+import { officialContent } from '../lib/officialContent';
+import { BhuCampusMap, LiveStatusBadge, PageTopBar, SectionHeader } from '../components/CommonUI';
+
+export const VenueDetailPage: React.FC = () => {
+  const { venueId = '' } = useParams();
+  const navigate = useNavigate();
+  const { prefs, strings, venuesState } = useFest();
+
+  const allVenues = venuesState.data;
+  const venue = allVenues.find((v) => v.id === venueId);
+
+  if (venuesState.status === 'loading' && !venue) {
+    return (
+      <div className="stack-md">
+        <PageTopBar title={strings.nav_venues} />
+        <div className="fest-card fest-card-pad" style={{ textAlign: 'center', padding: 32 }}>
+          <p className="muted-text">{strings.loading_data}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!venue) {
+    return (
+      <div className="stack-md">
+        <PageTopBar title={strings.nav_venues} />
+        <div className="fest-card fest-card-pad stack-sm" style={{ textAlign: 'center', padding: 32 }}>
+          <h3 style={{ margin: 0 }}>{strings.something_went_wrong}</h3>
+          <p className="muted-text" style={{ margin: 0 }}>{strings.error_boundary_desc}</p>
+          <div>
+            <button type="button" className="btn btn-primary" onClick={() => navigate(-1)}>
+              {strings.go_back}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const howToReach = venue.howToReach || venue.directions?.[0]?.steps?.join(' • ') || '';
+
+  return (
+    <div className="stack-md">
+      <PageTopBar title={venue.name || strings.nav_venues} />
+
+      <div className="stack-sm">
+        <div className="row-between">
+          {venue.liveStatus ? (
+            <LiveStatusBadge status={venue.liveStatus} />
+          ) : venue.qrOnBrochure ? (
+            <span className="pill pill-secondary">{strings.brochure_qr_badge}</span>
+          ) : (
+            <span />
+          )}
+          <span className="pill pill-primary">
+            {venue.capacity > 0
+              ? formatCapacity(prefs.languageCode, venue.capacity)
+              : `Capacity: ${strings.to_be_announced}`}
+          </span>
+        </div>
+
+        <h1 className="font-display" style={{ margin: 0, fontSize: '1.6rem' }}>{venue.name}</h1>
+        <p style={{ margin: 0, lineHeight: 1.55 }}>
+          {venue.description || `Venue details: ${strings.to_be_announced}`}
+        </p>
+      </div>
+
+      {venue.facilities.length > 0 && (
+        <section className="stack-sm">
+          <SectionHeader title={strings.facilities_heading} />
+          <div className="chip-row">
+            {venue.facilities.map((f) => (
+              <span key={f} className="pill pill-neutral">
+                {f}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="fest-card fest-card-pad stack-sm">
+        <SectionHeader title={strings.campus_map_title} icon={<Compass size={18} />} />
+        <BhuCampusMap
+          focusedVenue={venue}
+          allVenues={allVenues}
+          onSelectVenue={(v) => navigate(`/venues/${v.id}`, { replace: true })}
+          showVenueChips={allVenues.length > 1}
+        />
+        {howToReach && (
+          <div className="muted-text" style={{ fontSize: '0.9rem' }}>
+            {strings.how_to_reach_heading}: {howToReach}
+          </div>
+        )}
+        {venue.hasCoordinates !== false ? (
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&destination=${venue.lat},${venue.lng}&travelmode=walking`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-primary btn-full"
+          >
+            <Navigation size={16} />
+            {strings.get_directions_google_maps}
+          </a>
+        ) : (
+          <button type="button" className="btn btn-outline btn-full" disabled>
+            <Navigation size={16} />
+            Venue coordinates: {strings.to_be_announced}
+          </button>
+        )}
+      </section>
+
+      {venue.directions.length > 0 ? (
+        <section className="stack-sm">
+          <SectionHeader title={strings.directions_heading} icon={<Navigation size={18} />} />
+          {venue.directions.map((dir) => (
+            <div key={dir.from} className="fest-card fest-card-pad stack-sm">
+              <div style={{ fontWeight: 700, fontSize: '1rem' }}>
+                {prefs.languageCode === 'hi' ? `${dir.from} से` : `From ${dir.from}`}
+              </div>
+              <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 6 }}>
+                {dir.steps.map((s, idx) => (
+                  <li key={idx}>{s}</li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </section>
+      ) : officialContent.howToReach.options.length > 0 ? (
+        <section className="fest-card fest-card-pad stack-sm">
+          <SectionHeader title={strings.travel_routes_heading} icon={<Navigation size={18} />} />
+          {officialContent.howToReach.mainEntry && (
+            <div style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '0.9rem' }}>
+              Main Entry: {officialContent.howToReach.mainEntry}
+            </div>
+          )}
+          {officialContent.howToReach.options.map((opt) => (
+            <div key={opt.from} className="muted-text" style={{ fontSize: '0.88rem' }}>
+              <strong>{opt.from}</strong> ({opt.distanceKm} km): {opt.via.join(' → ')}
+            </div>
+          ))}
+        </section>
+      ) : null}
+    </div>
+  );
+};

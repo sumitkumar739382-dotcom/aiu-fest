@@ -1,5 +1,10 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.ValueSourceParameters
 
 plugins {
   alias(libs.plugins.android.application)
@@ -9,6 +14,23 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+abstract class BuildEpochSecondsValueSource : ValueSource<Long, ValueSourceParameters.None> {
+  override fun obtain(): Long = System.currentTimeMillis() / 1000L
+}
+
+val buildEpochSeconds = providers.of(BuildEpochSecondsValueSource::class.java) {}.get()
+val autoVersionCode = (buildEpochSeconds - 1_700_000_000L).coerceAtLeast(3L).toInt()
+val autoTimestampTag = DateTimeFormatter.ofPattern("yyMMdd.HHmmss")
+  .withZone(ZoneId.of("Asia/Kolkata"))
+  .format(Instant.ofEpochSecond(buildEpochSeconds))
+
+val resolvedVersionCode = providers.gradleProperty("versionCode").orNull?.trim()?.toIntOrNull()
+  ?: providers.environmentVariable("VERSION_CODE").orNull?.trim()?.toIntOrNull()
+  ?: autoVersionCode
+val resolvedVersionName = providers.gradleProperty("versionName").orNull?.trim()?.takeIf { it.isNotEmpty() }
+  ?: providers.environmentVariable("VERSION_NAME").orNull?.trim()?.takeIf { it.isNotEmpty() }
+  ?: "1.0.$autoTimestampTag"
+
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -17,8 +39,8 @@ android {
     applicationId = "com.aistudio.aiuyouthfest.bhuvns"
     minSdk = 23
     targetSdk = 34
-    versionCode = 2
-    versionName = "1.0"
+    versionCode = resolvedVersionCode
+    versionName = resolvedVersionName
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

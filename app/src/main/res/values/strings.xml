@@ -1,37 +1,46 @@
 <resources>
     <string name="app_name">AIU Youth Fest</string>
-    <string name="fest_subtitle">Spandan • Banaras Hindu University, Varanasi</string>
+    <string name="fest_subtitle">Kashi Yuva Mahotsav 2027 • 6th-10th January 2027</string>
     <string name="nav_home">Home</string>
     <string name="nav_events">Events</string>
     <string name="nav_venues">Venues</string>
     <string name="nav_notices">Notices</string>
     <string name="nav_help">Help</string>
 
-    <string name="welcome_title">Welcome to AIU National Youth Fest</string>
-    <string name="welcome_desc">Hosted at Banaras Hindu University, Varanasi. Browse stages, live schedules, campus maps, and 24x7 support—no sign-in needed.</string>
-    <string name="quick_access">Quick Services</string>
+    <string name="welcome_title">Kashi Yuva Mahotsav 2027</string>
+    <string name="welcome_desc">AIU\'s 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST) • Banaras Hindu University, Varanasi</string>
+    <string name="quick_access">Quick Access</string>
     <string name="tile_events">Events</string>
-    <string name="tile_events_sub">Stages &amp; rules</string>
+    <string name="tile_events_sub">27 competitions &amp; rules</string>
     <string name="tile_venues">Venues</string>
-    <string name="tile_venues_sub">Campus map &amp; status</string>
+    <string name="tile_venues_sub">5 venues &amp; campus entry</string>
     <string name="tile_notices">Notice Board</string>
-    <string name="tile_notices_sub">Live updates</string>
-    <string name="tile_emergency">Emergency</string>
-    <string name="tile_emergency_sub">24x7 Campus SOS</string>
+    <string name="tile_notices_sub">Updates</string>
+    <string name="tile_emergency">Contacts</string>
+    <string name="tile_emergency_sub">Official festival desk</string>
     <string name="tile_schedule">My Schedule</string>
     <string name="tile_schedule_sub">Saved reminders</string>
     <string name="tile_contingents">Contingents</string>
-    <string name="tile_contingents_sub">Universities &amp; teams</string>
+    <string name="tile_contingents_sub">Max 60 • Rules &amp; teams</string>
     <string name="tile_settings">Settings</string>
     <string name="tile_settings_sub">Language &amp; theme</string>
     <string name="tile_admin">Admin Panel</string>
     <string name="tile_admin_sub">Staff desk</string>
+    <string name="tile_registration">Registration</string>
+    <string name="tile_registration_sub">Dates, fees &amp; steps</string>
+    <string name="tile_committee">Committee</string>
+    <string name="tile_committee_sub">Organising &amp; core teams</string>
+    <string name="tile_rules_info">Rules &amp; Info</string>
+    <string name="tile_rules_info_sub">Eligibility, stay &amp; appeals</string>
+    <string name="tile_about">About Fest</string>
+    <string name="tile_about_sub">AIU, BHU &amp; design team</string>
 
     <string name="featured_highlights">Featured Highlights</string>
-    <string name="emergency_banner_title">24x7 Campus Emergency &amp; Proctorial Control</string>
+    <string name="emergency_banner_title">Official Festival Contacts</string>
     <string name="call_now">Call Now</string>
+    <string name="email_now">Email</string>
 
-    <string name="search_events">Search competitions, rules, or venues</string>
+    <string name="search_events">Search 27 competitions, rules, or judging criteria</string>
     <string name="all_categories">All</string>
     <string name="all_days">All Days</string>
     <string name="day_label">Day %1$d</string>
@@ -43,14 +52,14 @@
     <string name="judging_heading">Judging Criteria</string>
     <string name="coordinator_heading">Event Coordinator</string>
     <string name="venue_heading">Venue</string>
-    <string name="tap_for_directions">Tap for campus directions &amp; live status</string>
+    <string name="tap_for_directions">Tap for venue details</string>
 
     <string name="capacity_label">Capacity: %1$d</string>
     <string name="facilities_heading">Facilities</string>
     <string name="directions_heading">Step-by-Step Campus Directions</string>
     <string name="open_in_maps">Open in Maps</string>
-    <string name="campus_map_title">BHU Campus Interactive Map</string>
-    <string name="all_venues_heading">Campus Venues</string>
+    <string name="campus_map_title">BHU Campus Entry &amp; Map</string>
+    <string name="all_venues_heading">Official Venues</string>
     <string name="from_landmark">From %1$s</string>
 
     <string name="filter_all">All</string>
@@ -64,7 +73,7 @@
     <string name="view_details">View details</string>
     <string name="view_linked_event">View Linked Event</string>
 
-    <string name="emergency_contacts_title">Emergency Contacts (Tap to Call)</string>
+    <string name="emergency_contacts_title">Official Festival Contacts</string>
     <string name="contingents_title">Participating Universities &amp; Contingents</string>
     <string name="search_contingents">Search university, state, or contact</string>
     <string name="set_my_contingent">Set as My Contingent</string>
@@ -72,7 +81,7 @@
 
     <string name="settings_title">My Schedule &amp; Settings</string>
     <string name="my_schedule_title">My Schedule</string>
-    <string name="no_saved_events">No events saved yet. Open any competition to bookmark it and receive a 30-minute reminder before it begins.</string>
+    <string name="no_saved_events">No events saved yet. Open any competition to bookmark it for quick access.</string>
     <string name="language_setting">App Language</string>
     <string name="theme_setting">Appearance</string>
     <string name="theme_system">System</string>
@@ -104,15 +113,18 @@
     <string name="token_revoked_relogin">Your password was changed or your account was updated. Please sign in again.</string>
     <string name="maintenance_active_banner">Festival Desk Notice: Live updates are temporarily paused for maintenance.</string>
     <string name="update_required_title">App Update Available</string>
-    <string name="update_required_desc">A newer release of AIU Youth Fest is available. Please update for the latest stage times and live alerts.</string>
+    <string name="update_required_desc">A newer release of AIU Youth Fest is available. Please update for the latest updates.</string>
 
-    <string name="loading_data">Fetching live festival updates…</string>
-    <string name="empty_state_title">Nothing here yet</string>
+    <string name="loading_data">Loading festival information…</string>
+    <string name="empty_state_title">To be announced</string>
     <string name="error_state_title">Unable to load updates</string>
     <string name="empty_results">No matching entries found. Try clearing a filter or searching another term.</string>
-    <string name="schedule_publish_soon">Event timings are being finalised and will appear here shortly.</string>
-    <string name="venues_publish_soon">BHU campus venue details will be published here shortly.</string>
-    <string name="notices_publish_soon">No official notices posted yet. Check back soon for stage announcements.</string>
+    <string name="to_be_announced">To be announced</string>
+    <string name="schedule_publish_soon">Day-wise schedule and timings: To be announced</string>
+    <string name="venues_publish_soon">Venue details: To be announced</string>
+    <string name="notices_publish_soon">Official notices: To be announced</string>
+    <string name="highlights_empty_placeholder">Featured highlights: To be announced</string>
+    <string name="contingents_empty_placeholder">Participating university list: To be announced</string>
     <string name="retry_button">Try Again</string>
     <string name="back_cd">Navigate back</string>
 
@@ -122,13 +134,13 @@
     <string name="venue_and_map_heading">Venue and map</string>
     <string name="how_to_reach_heading">How to reach</string>
     <string name="get_directions_google_maps">Get Directions on Google Maps</string>
-    <string name="performers_empty_placeholder">Stage slots will appear here as soon as the coordinator publishes the order.</string>
-    <string name="venue_missing_placeholder">Venue details are being updated. Please check with the central helpdesk near Singh Dwar.</string>
-    <string name="event_description_placeholder">Flagship AIU National Youth Fest competition hosted at Banaras Hindu University.</string>
+    <string name="performers_empty_placeholder">To be announced</string>
+    <string name="venue_missing_placeholder">To be announced</string>
+    <string name="event_description_placeholder">To be announced</string>
     <string name="status_upcoming">Upcoming</string>
     <string name="status_live">Performing now</string>
     <string name="status_done">Done</string>
-    <string name="singh_dwar_gate">Singh Dwar</string>
+    <string name="singh_dwar_gate">BHU Lanka Gate</string>
     <string name="pinch_zoom_hint">Pinch to zoom • Drag to pan</string>
     <string name="reset_zoom">Reset zoom</string>
     <string name="something_went_wrong">Something went wrong</string>
@@ -139,11 +151,24 @@
     <string name="maps_open_failed">Could not open Google Maps or a web browser on this device.</string>
     <string name="phone_open_failed">Could not open the phone dialer on this device.</string>
     <string name="email_open_failed">No email app found on this device. Contact demogorgan1373@gmail.com</string>
+    <string name="browser_open_failed">Could not open web browser on this device.</string>
 
     <string name="about_title">About</string>
     <string name="privacy_policy_title">Privacy Policy</string>
     <string name="report_problem_title">Report a problem</string>
-    <string name="about_body">AIU National Youth Fest (Spandan)\nHost University: Banaras Hindu University, Varanasi\nOrganiser Contact: Central Organising Committee (+91 94152 00108)\nVersion: %1$s (%2$d)</string>
+    <string name="about_body">AIU\'s 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST)\nKashi Yuva Mahotsav 2027 (काशी युवा महोत्सव)\nDates: 6th-10th January 2027\nHost: Banaras Hindu University, Varanasi, Uttar Pradesh\nOrganiser: Association of Indian Universities (AIU), New Delhi\nContact Email: youthfest@bhu.ac.in\nVersion: %1$s (%2$d)</string>
     <string name="privacy_policy_body">Public Visitors &amp; Participants:\nNo login, account, or personal tracking data is collected. Your saved schedule, language, and theme preferences stay locally on your device.\n\nStaff &amp; Registrations:\nAuthorised staff sign in via User ID and password. Registration records imported by organisers are stored privately in Firebase Firestore and never shared publicly.</string>
     <string name="import_data_tab">Import Data</string>
+
+    <string name="committee_title">Organising Committee</string>
+    <string name="registration_title">Registration &amp; Fees</string>
+    <string name="rules_info_title">Rules, Eligibility &amp; Logistics</string>
+    <string name="about_festival_title">About AIU &amp; BHU</string>
+    <string name="campus_gates_heading">BHU Campus Gates</string>
+    <string name="travel_routes_heading">How to Reach BHU</string>
+    <string name="brochure_qr_badge">QR on brochure</string>
+    <string name="copy_details">Copy account details</string>
+    <string name="copied_to_clipboard">Bank account details copied</string>
+    <string name="open_portal">Open Registration Portal</string>
+    <string name="open_manual">Open Registration Manual</string>
 </resources>

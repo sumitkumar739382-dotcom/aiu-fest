@@ -1,37 +1,46 @@
 <resources>
     <string name="app_name">AIU युवा महोत्सव</string>
-    <string name="fest_subtitle">स्पंदन • काशी हिन्दू विश्वविद्यालय, वाराणसी</string>
+    <string name="fest_subtitle">काशी युवा महोत्सव 2027 • 6–10 जनवरी 2027</string>
     <string name="nav_home">होम</string>
     <string name="nav_events">प्रतियोगिताएँ</string>
     <string name="nav_venues">स्थल</string>
     <string name="nav_notices">सूचनाएँ</string>
     <string name="nav_help">सहायता</string>
 
-    <string name="welcome_title">AIU राष्ट्रीय युवा महोत्सव में स्वागत है</string>
-    <string name="welcome_desc">काशी हिन्दू विश्वविद्यालय, वाराणसी द्वारा आयोजित। बिना साइन-इन किए मंच कार्यक्रम, परिसर मानचित्र और 24x7 सहायता देखें।</string>
+    <string name="welcome_title">काशी युवा महोत्सव 2027</string>
+    <string name="welcome_desc">AIU का 40वाँ अंतर-विश्वविद्यालय उत्तर मध्य क्षेत्र युवा महोत्सव 2026-27 (UNIFEST) • काशी हिन्दू विश्वविद्यालय, वाराणसी</string>
     <string name="quick_access">त्वरित सेवाएँ</string>
     <string name="tile_events">प्रतियोगिताएँ</string>
-    <string name="tile_events_sub">मंच व नियम</string>
+    <string name="tile_events_sub">27 विधाएँ व नियम</string>
     <string name="tile_venues">स्थल</string>
-    <string name="tile_venues_sub">मानचित्र व स्थिति</string>
+    <string name="tile_venues_sub">5 स्थल व प्रवेश द्वार</string>
     <string name="tile_notices">सूचना पट्ट</string>
     <string name="tile_notices_sub">ताज़ा घोषणाएँ</string>
-    <string name="tile_emergency">आपातकाल</string>
-    <string name="tile_emergency_sub">24x7 परिसर सहायता</string>
+    <string name="tile_emergency">संपर्क</string>
+    <string name="tile_emergency_sub">आधिकारिक महोत्सव डेस्क</string>
     <string name="tile_schedule">मेरी समय-सारणी</string>
     <string name="tile_schedule_sub">सहेजे गए रिमाइंडर</string>
     <string name="tile_contingents">दल निर्देशिका</string>
-    <string name="tile_contingents_sub">विश्वविद्यालय व राज्य</string>
+    <string name="tile_contingents_sub">अधिकतम 60 • नियम व दल</string>
     <string name="tile_settings">सेटिंग्स</string>
     <string name="tile_settings_sub">भाषा व थीम</string>
     <string name="tile_admin">प्रबंधन पैनल</string>
     <string name="tile_admin_sub">स्टाफ़ डेस्क</string>
+    <string name="tile_registration">पंजीकरण</string>
+    <string name="tile_registration_sub">तिथियाँ, शुल्क व चरण</string>
+    <string name="tile_committee">समिति</string>
+    <string name="tile_committee_sub">आयोजन व कोर समिति</string>
+    <string name="tile_rules_info">नियम व जानकारी</string>
+    <string name="tile_rules_info_sub">पात्रता, आवास व अपील</string>
+    <string name="tile_about">महोत्सव परिचय</string>
+    <string name="tile_about_sub">AIU, BHU व डिज़ाइन टीम</string>
 
     <string name="featured_highlights">प्रमुख आकर्षण</string>
-    <string name="emergency_banner_title">24x7 परिसर आपातकाल व प्रॉक्टोरियल कंट्रोल</string>
+    <string name="emergency_banner_title">आधिकारिक महोत्सव संपर्क</string>
     <string name="call_now">कॉल करें</string>
+    <string name="email_now">ईमेल</string>
 
-    <string name="search_events">प्रतियोगिता, नियम या स्थल खोजें</string>
+    <string name="search_events">27 प्रतियोगिताएँ, नियम या मानदंड खोजें</string>
     <string name="all_categories">सभी</string>
     <string name="all_days">सभी दिन</string>
     <string name="day_label">दिन %1$d</string>
@@ -43,14 +52,14 @@
     <string name="judging_heading">निर्णायक मानदंड</string>
     <string name="coordinator_heading">कार्यक्रम समन्वयक</string>
     <string name="venue_heading">आयोजन स्थल</string>
-    <string name="tap_for_directions">परिसर दिशा-निर्देश व लाइव स्थिति देखें</string>
+    <string name="tap_for_directions">स्थल विवरण देखें</string>
 
     <string name="capacity_label">क्षमता: %1$d</string>
     <string name="facilities_heading">उपलब्ध सुविधाएँ</string>
     <string name="directions_heading">परिसर दिशा-निर्देश</string>
     <string name="open_in_maps">मैप्स में खोलें</string>
-    <string name="campus_map_title">बीएचयू परिसर मानचित्र</string>
-    <string name="all_venues_heading">परिसर के आयोजन स्थल</string>
+    <string name="campus_map_title">बीएचयू परिसर प्रवेश व मानचित्र</string>
+    <string name="all_venues_heading">आधिकारिक आयोजन स्थल</string>
     <string name="from_landmark">%1$s से</string>
 
     <string name="filter_all">सभी</string>
@@ -64,7 +73,7 @@
     <string name="view_details">विवरण देखें</string>
     <string name="view_linked_event">संबंधित प्रतियोगिता देखें</string>
 
-    <string name="emergency_contacts_title">आपातकालीन संपर्क (कॉल करने हेतु टैप करें)</string>
+    <string name="emergency_contacts_title">आधिकारिक महोत्सव संपर्क</string>
     <string name="contingents_title">प्रतिभागी विश्वविद्यालय एवं दल</string>
     <string name="search_contingents">विश्वविद्यालय, राज्य या संपर्क खोजें</string>
     <string name="set_my_contingent">मेरा दल चुनें</string>
@@ -72,7 +81,7 @@
 
     <string name="settings_title">मेरी समय-सारणी व सेटिंग्स</string>
     <string name="my_schedule_title">मेरी समय-सारणी</string>
-    <string name="no_saved_events">अभी कोई प्रतियोगिता सहेजी नहीं गई है। 30 मिनट पहले रिमाइंडर पाने के लिए किसी भी कार्यक्रम को सहेजें।</string>
+    <string name="no_saved_events">अभी कोई प्रतियोगिता सहेजी नहीं गई है। त्वरित पहुँच के लिए किसी भी प्रतियोगिता को सहेजें।</string>
     <string name="language_setting">ऐप भाषा</string>
     <string name="theme_setting">दिखावट (थीम)</string>
     <string name="theme_system">सिस्टम</string>
@@ -104,15 +113,18 @@
     <string name="token_revoked_relogin">आपका पासवर्ड बदल दिया गया है या आपका खाता अपडेट हुआ है। कृपया फिर से लॉगिन करें।</string>
     <string name="maintenance_active_banner">महोत्सव डेस्क सूचना: रखरखाव के कारण लाइव अपडेट अस्थायी रूप से रुके हैं।</string>
     <string name="update_required_title">ऐप अपडेट उपलब्ध है</string>
-    <string name="update_required_desc">AIU युवा महोत्सव का नया संस्करण उपलब्ध है। नवीनतम समय-सारणी व सूचनाओं के लिए कृपया ऐप अपडेट करें।</string>
+    <string name="update_required_desc">AIU युवा महोत्सव का नया संस्करण उपलब्ध है। नवीनतम जानकारी के लिए कृपया ऐप अपडेट करें।</string>
 
-    <string name="loading_data">महोत्सव अपडेट लोड हो रहे हैं…</string>
-    <string name="empty_state_title">अभी कोई जानकारी नहीं है</string>
+    <string name="loading_data">महोत्सव जानकारी लोड हो रही है…</string>
+    <string name="empty_state_title">घोषणा होना बाकी है</string>
     <string name="error_state_title">अपडेट लोड नहीं हो सके</string>
     <string name="empty_results">कोई मेल खाती जानकारी नहीं मिली। फ़िल्टर हटाकर या दूसरा शब्द खोजकर देखें।</string>
-    <string name="schedule_publish_soon">कार्यक्रम समय-सारणी अंतिम रूप से तैयार हो रही है और शीघ्र यहाँ दिखेगी।</string>
-    <string name="venues_publish_soon">बीएचयू परिसर के स्थलों की जानकारी शीघ्र प्रकाशित की जाएगी।</string>
-    <string name="notices_publish_soon">अभी कोई आधिकारिक सूचना प्रकाशित नहीं हुई है। मंच घोषणाओं के लिए जल्द देखें।</string>
+    <string name="to_be_announced">To be announced</string>
+    <string name="schedule_publish_soon">दिन-वार समय-सारणी: घोषित किया जाना बाकी (To be announced)</string>
+    <string name="venues_publish_soon">स्थल विवरण: घोषित किया जाना बाकी (To be announced)</string>
+    <string name="notices_publish_soon">आधिकारिक सूचनाएँ: घोषित किया जाना बाकी (To be announced)</string>
+    <string name="highlights_empty_placeholder">प्रमुख आकर्षण: घोषित किया जाना बाकी (To be announced)</string>
+    <string name="contingents_empty_placeholder">प्रतिभागी विश्वविद्यालय सूची: घोषित किया जाना बाकी (To be announced)</string>
     <string name="retry_button">पुनः प्रयास करें</string>
     <string name="back_cd">पीछे जाएँ</string>
 
@@ -122,13 +134,13 @@
     <string name="venue_and_map_heading">स्थल एवं मानचित्र</string>
     <string name="how_to_reach_heading">कैसे पहुँचें</string>
     <string name="get_directions_google_maps">Google Maps पर दिशा-निर्देश देखें</string>
-    <string name="performers_empty_placeholder">मंच समन्वयक द्वारा क्रम जारी होते ही प्रतिभागियों की सूची यहाँ दिखेगी।</string>
-    <string name="venue_missing_placeholder">स्थल विवरण अपडेट किया जा रहा है। कृपया सिंह द्वार स्थित केंद्रीय हेल्पडेस्क से संपर्क करें।</string>
-    <string name="event_description_placeholder">काशी हिन्दू विश्वविद्यालय में आयोजित AIU राष्ट्रीय युवा महोत्सव की प्रमुख प्रतियोगिता।</string>
+    <string name="performers_empty_placeholder">To be announced</string>
+    <string name="venue_missing_placeholder">To be announced</string>
+    <string name="event_description_placeholder">To be announced</string>
     <string name="status_upcoming">आगामी</string>
     <string name="status_live">अभी प्रस्तुत</string>
     <string name="status_done">संपन्न</string>
-    <string name="singh_dwar_gate">सिंह द्वार</string>
+    <string name="singh_dwar_gate">बीएचयू लंका गेट</string>
     <string name="pinch_zoom_hint">ज़ूम करने के लिए पिंच करें • खींचकर देखें</string>
     <string name="reset_zoom">ज़ूम रीसेट करें</string>
     <string name="something_went_wrong">कुछ गलत हो गया</string>
@@ -139,11 +151,24 @@
     <string name="maps_open_failed">इस डिवाइस पर Google Maps या वेब ब्राउज़र नहीं खुल सका।</string>
     <string name="phone_open_failed">इस डिवाइस पर फ़ोन डायलर नहीं खुल सका।</string>
     <string name="email_open_failed">इस डिवाइस पर ईमेल ऐप नहीं मिला। demogorgan1373@gmail.com पर संपर्क करें</string>
+    <string name="browser_open_failed">इस डिवाइस पर वेब ब्राउज़र नहीं खुल सका।</string>
 
     <string name="about_title">ऐप के बारे में</string>
     <string name="privacy_policy_title">गोपनीयता नीति</string>
     <string name="report_problem_title">समस्या की रिपोर्ट करें</string>
-    <string name="about_body">AIU राष्ट्रीय युवा महोत्सव (स्पंदन)\nमेज़बान विश्वविद्यालय: काशी हिन्दू विश्वविद्यालय, वाराणसी\nआयोजक संपर्क: केंद्रीय आयोजन समिति (+91 94152 00108)\nसंस्करण: %1$s (%2$d)</string>
+    <string name="about_body">AIU का 40वाँ अंतर-विश्वविद्यालय उत्तर मध्य क्षेत्र युवा महोत्सव 2026-27 (UNIFEST)\nकाशी युवा महोत्सव 2027 (Kashi Yuva Mahotsav 2027)\nतिथियाँ: 6–10 जनवरी 2027\nमेज़बान: काशी हिन्दू विश्वविद्यालय, वाराणसी, उत्तर प्रदेश\nआयोजक: भारतीय विश्वविद्यालय संघ (AIU), नई दिल्ली\nसंपर्क ईमेल: youthfest@bhu.ac.in\nसंस्करण: %1$s (%2$d)</string>
     <string name="privacy_policy_body">सार्वजनिक आगंतुक व प्रतिभागी:\nकोई लॉगिन, खाता या व्यक्तिगत ट्रैकिंग डेटा एकत्र नहीं किया जाता है। आपकी सहेजी गई समय-सारणी, भाषा और थीम सेटिंग केवल आपके डिवाइस पर रहती हैं।\n\nस्टाफ़ व पंजीकरण:\nअधिकृत स्टाफ़ यूज़र आईडी और पासवर्ड से लॉगिन करते हैं। आयोजकों द्वारा आयातित पंजीकरण विवरण निजी रूप से Firebase में सुरक्षित रहते हैं।</string>
     <string name="import_data_tab">डेटा आयात</string>
+
+    <string name="committee_title">आयोजन समिति</string>
+    <string name="registration_title">पंजीकरण व शुल्क</string>
+    <string name="rules_info_title">नियम, पात्रता व व्यवस्था</string>
+    <string name="about_festival_title">AIU व BHU परिचय</string>
+    <string name="campus_gates_heading">बीएचयू परिसर प्रवेश द्वार</string>
+    <string name="travel_routes_heading">बीएचयू कैसे पहुँचें</string>
+    <string name="brochure_qr_badge">ब्रोशर पर QR</string>
+    <string name="copy_details">खाता विवरण कॉपी करें</string>
+    <string name="copied_to_clipboard">बैंक खाता विवरण कॉपी हो गया</string>
+    <string name="open_portal">पंजीकरण पोर्टल खोलें</string>
+    <string name="open_manual">पंजीकरण मैनुअल खोलें</string>
 </resources>

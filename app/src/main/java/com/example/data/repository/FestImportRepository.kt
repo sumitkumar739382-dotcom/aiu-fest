@@ -191,7 +191,7 @@ class FestImportRepository(private val base: FestRepository) {
                 val newEvent = FestEvent(
                     id = newEventId,
                     title = title.take(160),
-                    description = "AIU National Youth Fest competition at BHU.",
+                    description = "AIU 40th NCZ Youth Festival (Kashi Yuva Mahotsav 2027) at BHU.",
                     category = "Music",
                     day = firstRow.day.coerceIn(1, 10),
                     startTime = firstRow.startTime.take(40),
@@ -199,8 +199,8 @@ class FestImportRepository(private val base: FestRepository) {
                     venueId = resolvedVenueId,
                     rules = "Standard AIU Youth Fest competition rules apply.",
                     judgingCriteria = "Technique, presentation, and stage adherence.",
-                    coordinatorName = "Stage Desk Coordinator",
-                    coordinatorPhone = "+919415200108"
+                    coordinatorName = "Cultural Co-ordinator Desk",
+                    coordinatorPhone = "7985735729"
                 )
                 eventsByTitle[title.lowercase()] = newEvent
                 val eventPayload = mapOf(

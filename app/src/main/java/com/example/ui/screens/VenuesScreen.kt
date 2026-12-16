@@ -20,9 +20,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.model.OfficialFestContent
 import com.example.data.model.Venue
 import com.example.ui.components.BhuCampusMapWithPin
 import com.example.ui.components.BhuInteractiveCampusMap
@@ -60,7 +63,8 @@ import com.example.ui.viewmodel.UiState
 @Composable
 fun VenuesScreen(
     venuesState: UiState<List<Venue>>,
-    onVenueClick: (String) -> Unit
+    onVenueClick: (String) -> Unit,
+    officialContent: OfficialFestContent = OfficialFestContent()
 ) {
     val listState = rememberLazyListState()
     StateContainer(
@@ -112,42 +116,127 @@ fun VenuesScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
-                            LiveStatusBadge(status = venue.liveStatus)
+                            if (venue.liveStatus.isNotBlank()) {
+                                LiveStatusBadge(status = venue.liveStatus)
+                            } else if (venue.qrOnBrochure) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    shape = FestDimens.PillShape
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.QrCode2,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp),
+                                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = stringResource(R.string.brochure_qr_badge),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
                         }
                         Spacer(modifier = Modifier.height(FestSpacing.xs))
                         Text(
-                            text = venue.description,
+                            text = venue.description.ifBlank { "Location & capacity details: ${stringResource(R.string.to_be_announced)}" },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(modifier = Modifier.height(FestSpacing.sm))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)
+                        if (venue.capacity > 0 || venue.facilities.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(FestSpacing.sm))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)
+                            ) {
+                                if (venue.capacity > 0) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Groups,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                                        Text(
+                                            text = stringResource(R.string.capacity_label, venue.capacity),
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
+                                if (venue.facilities.isNotEmpty()) {
+                                    Text(
+                                        text = venue.facilities.take(3).joinToString(" • "),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (officialContent.gates.isNotEmpty()) {
+                item {
+                    FestCard {
+                        Column(
+                            modifier = Modifier.padding(FestSpacing.md),
+                            verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Groups,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                            FestSectionHeader(
+                                title = stringResource(R.string.campus_gates_heading),
+                                icon = Icons.Rounded.Flag,
+                                trailing = "${officialContent.gates.size}"
+                            )
+                            BulletList(officialContent.gates)
+                        }
+                    }
+                }
+            }
+
+            if (officialContent.howToReach.options.isNotEmpty()) {
+                item {
+                    FestCard {
+                        Column(
+                            modifier = Modifier.padding(FestSpacing.md),
+                            verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
+                        ) {
+                            FestSectionHeader(
+                                title = stringResource(R.string.travel_routes_heading),
+                                icon = Icons.Rounded.Directions
+                            )
+                            if (officialContent.howToReach.mainEntry.isNotBlank()) {
                                 Text(
-                                    text = stringResource(R.string.capacity_label, venue.capacity),
-                                    style = MaterialTheme.typography.labelMedium
+                                    text = "Main Entry Gate: ${officialContent.howToReach.mainEntry}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
-                            if (venue.facilities.isNotEmpty()) {
-                                Text(
-                                    text = venue.facilities.take(3).joinToString(" • "),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                            officialContent.howToReach.options.forEach { option ->
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = "${option.from} (~${option.distanceKm} km)",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "Via ${option.via.joinToString(" → ")}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
@@ -165,7 +254,8 @@ fun VenueDetailScreen(
     allVenues: List<Venue>,
     onBack: () -> Unit,
     onSelectOtherVenue: (String) -> Unit,
-    onShowMessage: (String) -> Unit
+    onShowMessage: (String) -> Unit,
+    officialContent: OfficialFestContent = OfficialFestContent()
 ) {
     val context = LocalContext.current
 
@@ -235,13 +325,28 @@ fun VenueDetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        LiveStatusBadge(status = venue.liveStatus)
+                        if (venue.liveStatus.isNotBlank()) {
+                            LiveStatusBadge(status = venue.liveStatus)
+                        } else if (venue.qrOnBrochure) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = FestDimens.PillShape
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.brochure_qr_badge),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
+                                )
+                            }
+                        }
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             shape = FestDimens.PillShape
                         ) {
                             Text(
-                                text = stringResource(R.string.capacity_label, venue.capacity),
+                                text = if (venue.capacity > 0) stringResource(R.string.capacity_label, venue.capacity)
+                                else "Capacity: ${stringResource(R.string.to_be_announced)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
@@ -254,7 +359,7 @@ fun VenueDetailScreen(
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = venue.description,
+                        text = venue.description.ifBlank { "Venue details: ${stringResource(R.string.to_be_announced)}" },
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -304,14 +409,19 @@ fun VenueDetailScreen(
                         }
                         Button(
                             onClick = {
-                                openGoogleMapsDirections(
-                                    context = context,
-                                    lat = venue.lat,
-                                    lng = venue.lng,
-                                    label = venue.name,
-                                    onError = onShowMessage
-                                )
+                                if (venue.hasCoordinates) {
+                                    openGoogleMapsDirections(
+                                        context = context,
+                                        lat = venue.lat,
+                                        lng = venue.lng,
+                                        label = venue.name,
+                                        onError = onShowMessage
+                                    )
+                                } else {
+                                    onShowMessage(context.getString(R.string.to_be_announced))
+                                }
                             },
+                            enabled = venue.hasCoordinates,
                             shape = FestDimens.CardShape,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -320,7 +430,13 @@ fun VenueDetailScreen(
                         ) {
                             Icon(Icons.Rounded.Directions, contentDescription = null)
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
-                            Text(stringResource(R.string.get_directions_google_maps))
+                            Text(
+                                if (venue.hasCoordinates) {
+                                    stringResource(R.string.get_directions_google_maps)
+                                } else {
+                                    "Venue coordinates: ${stringResource(R.string.to_be_announced)}"
+                                }
+                            )
                         }
                     }
                 }
@@ -363,6 +479,34 @@ fun VenueDetailScreen(
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+            } else if (officialContent.howToReach.options.isNotEmpty()) {
+                item {
+                    FestCard {
+                        Column(
+                            modifier = Modifier.padding(FestSpacing.md),
+                            verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                        ) {
+                            FestSectionHeader(
+                                title = stringResource(R.string.travel_routes_heading),
+                                icon = Icons.Rounded.Directions
+                            )
+                            if (officialContent.howToReach.mainEntry.isNotBlank()) {
+                                Text(
+                                    text = "Main Entry: ${officialContent.howToReach.mainEntry}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            officialContent.howToReach.options.forEach { option ->
+                                Text(
+                                    text = "${option.from} (${option.distanceKm} km): ${option.via.joinToString(" → ")}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }

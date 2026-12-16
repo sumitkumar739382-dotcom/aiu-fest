@@ -28,3 +28,6 @@ admin/serviceAccountKey.json
 *serviceAccountKey*.json
 *generated_credentials*
 admin/credentials*
+web/node_modules/
+web/dist/
+web/.env

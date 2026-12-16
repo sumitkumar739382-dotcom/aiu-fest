@@ -103,20 +103,23 @@ class FestRepository(
                                 }
                             }
                         }
+                        val hasCoords = obj.optBoolean("hasCoordinates", obj.has("lat") && obj.has("lng"))
                         add(
                             Venue(
                                 id = obj.getString("id"),
                                 name = obj.getString("name"),
-                                description = obj.optString("description"),
-                                capacity = obj.optInt("capacity", 100),
+                                description = obj.optString("description", ""),
+                                capacity = obj.optInt("capacity", 0),
                                 facilities = facilities,
-                                liveStatus = obj.optString("liveStatus", "Open"),
+                                liveStatus = obj.optString("liveStatus", ""),
                                 lat = obj.optDouble("lat", 25.2677),
                                 lng = obj.optDouble("lng", 82.9913),
                                 mapX = obj.optDouble("mapX", 0.5).coerceIn(0.0, 1.0),
                                 mapY = obj.optDouble("mapY", 0.5).coerceIn(0.0, 1.0),
                                 howToReach = obj.optString("howToReach", ""),
-                                directions = directions
+                                directions = directions,
+                                qrOnBrochure = obj.optBoolean("qrOnBrochure", false),
+                                hasCoordinates = hasCoords
                             )
                         )
                     }
@@ -134,14 +137,22 @@ class FestRepository(
                                 title = obj.getString("title"),
                                 description = obj.optString("description", ""),
                                 category = obj.optString("category", "Music"),
-                                day = obj.optInt("day", 1),
+                                day = obj.optInt("day", 0),
                                 startTime = obj.optString("startTime", ""),
-                                durationMin = obj.optInt("durationMin", 60),
+                                durationMin = obj.optInt("durationMin", 0),
                                 venueId = obj.optString("venueId", ""),
                                 rules = obj.optString("rules", ""),
                                 judgingCriteria = obj.optString("judgingCriteria", ""),
                                 coordinatorName = obj.optString("coordinatorName", ""),
-                                coordinatorPhone = obj.optString("coordinatorPhone", "")
+                                coordinatorPhone = obj.optString("coordinatorPhone", ""),
+                                hindiName = if (obj.isNull("hindiName")) null else obj.optString("hindiName").takeIf { it.isNotBlank() },
+                                maxParticipants = obj.optInt("maxParticipants", 0),
+                                maxAccompanists = obj.optInt("maxAccompanists", 0),
+                                maxTotal = obj.optInt("maxTotal", 0),
+                                minMinutes = if (obj.has("minMinutes") && !obj.isNull("minMinutes")) obj.optInt("minMinutes") else null,
+                                maxMinutes = if (obj.has("maxMinutes") && !obj.isNull("maxMinutes")) obj.optInt("maxMinutes") else null,
+                                setupMinutes = if (obj.has("setupMinutes") && !obj.isNull("setupMinutes")) obj.optInt("setupMinutes") else null,
+                                entriesPerUniversity = obj.optInt("entriesPerUniversity", 0)
                             )
                         )
                     }
@@ -286,9 +297,150 @@ class FestRepository(
             }
     }
 
+    private fun isLegacySpandanText(vararg values: String?): Boolean {
+        return values.any { raw ->
+            val v = raw?.lowercase().orEmpty()
+            v.contains("spandan") ||
+                v.contains("9415200108") ||
+                v.contains("94152 00108") ||
+                v.contains("support@aiubhu-fest.org") ||
+                v.contains("singh dwar")
+        }
+    }
+
+    private fun isLegacySpandanEvent(event: FestEvent): Boolean {
+        if (isLegacySpandanText(
+                event.title,
+                event.description,
+                event.rules,
+                event.judgingCriteria,
+                event.coordinatorName,
+                event.coordinatorPhone
+            )
+        ) {
+            return true
+        }
+        if (event.coordinatorName.contains("rajeshwar mishra", ignoreCase = true)) {
+            return true
+        }
+        return false
+    }
+
+    private fun reconcileEvents(remote: List<FestEvent>): List<FestEvent> {
+        val nonSpandanRemote = remote.filterNot(::isLegacySpandanEvent)
+        if (!enableDebugFallback || bundledSample.events.isEmpty()) {
+            return nonSpandanRemote
+        }
+
+        val officialById = bundledSample.events.associateBy { it.id }
+        val officialByTitle = bundledSample.events.associateBy { it.title.trim().lowercase() }
+
+        val hasModernDatasetSignal = nonSpandanRemote.any { ev ->
+            officialById.containsKey(ev.id) ||
+                officialByTitle.containsKey(ev.title.trim().lowercase()) ||
+                ev.description.contains("Kashi Yuva Mahotsav", ignoreCase = true) ||
+                ev.description.contains("UNIFEST", ignoreCase = true) ||
+                ev.coordinatorPhone.contains("7985735729")
+        }
+
+        if (!hasModernDatasetSignal) {
+            return bundledSample.events
+        }
+
+        val remoteById = nonSpandanRemote.associateBy { it.id }
+        val remoteByTitle = nonSpandanRemote.associateBy { it.title.trim().lowercase() }
+        val matchedRemoteIds = mutableSetOf<String>()
+
+        val mergedOfficial = bundledSample.events.map { base ->
+            val match = remoteById[base.id] ?: remoteByTitle[base.title.trim().lowercase()]
+            if (match != null) {
+                matchedRemoteIds.add(match.id)
+                base.copy(
+                    day = if (match.day > 0) match.day else base.day,
+                    startTime = match.startTime.ifBlank { base.startTime },
+                    durationMin = if (match.durationMin > 0) match.durationMin else base.durationMin,
+                    venueId = match.venueId.ifBlank { base.venueId },
+                    description = match.description.ifBlank { base.description },
+                    rules = match.rules.ifBlank { base.rules },
+                    judgingCriteria = match.judgingCriteria.ifBlank { base.judgingCriteria },
+                    coordinatorName = match.coordinatorName.ifBlank { base.coordinatorName },
+                    coordinatorPhone = match.coordinatorPhone.ifBlank { base.coordinatorPhone },
+                    createdAt = match.createdAt ?: base.createdAt,
+                    updatedAt = match.updatedAt ?: base.updatedAt
+                )
+            } else {
+                base
+            }
+        }
+
+        val extraModernEvents = nonSpandanRemote.filter { ev ->
+            !matchedRemoteIds.contains(ev.id) &&
+                !LEGACY_SPANDAN_EVENT_ID_REGEX.matches(ev.id)
+        }
+
+        return (mergedOfficial + extraModernEvents)
+            .sortedWith(compareBy<FestEvent> { it.day }.thenBy { it.startTime })
+    }
+
+    private fun reconcileVenues(remote: List<Venue>): List<Venue> {
+        val nonSpandanRemote = remote.filterNot { v ->
+            val directionsText = v.directions.joinToString(" ") { dir ->
+                "${dir.from} ${dir.steps.joinToString(" ")}"
+            }
+            isLegacySpandanText(v.name, v.description, v.howToReach, directionsText)
+        }
+        if (!enableDebugFallback || bundledSample.venues.isEmpty()) {
+            return nonSpandanRemote
+        }
+
+        val officialIds = bundledSample.venues.map { it.id }.toSet()
+        val hasModernVenuesSignal = nonSpandanRemote.any { v ->
+            v.id == "pt_onkar_nath_thakur_prekshagrih" ||
+                v.id == "faculty_lounge_faculty_of_law" ||
+                v.description.contains("Kashi Yuva Mahotsav", ignoreCase = true)
+        }
+
+        if (!hasModernVenuesSignal) {
+            return bundledSample.venues
+        }
+
+        val remoteById = nonSpandanRemote.associateBy { it.id }
+        val mergedOfficial = bundledSample.venues.map { base ->
+            val match = remoteById[base.id]
+            if (match != null) {
+                val hasCustomCoords = match.lat != 25.2677 || match.lng != 82.9913
+                base.copy(
+                    description = match.description.ifBlank { base.description },
+                    capacity = if (match.capacity > 0) match.capacity else base.capacity,
+                    facilities = match.facilities.ifEmpty { base.facilities },
+                    liveStatus = match.liveStatus.ifBlank { base.liveStatus },
+                    lat = match.lat,
+                    lng = match.lng,
+                    mapX = match.mapX,
+                    mapY = match.mapY,
+                    howToReach = match.howToReach.ifBlank { base.howToReach },
+                    directions = match.directions.ifEmpty { base.directions },
+                    hasCoordinates = base.hasCoordinates || hasCustomCoords,
+                    createdAt = match.createdAt ?: base.createdAt,
+                    updatedAt = match.updatedAt ?: base.updatedAt
+                )
+            } else {
+                base
+            }
+        }
+
+        val extraModernVenues = nonSpandanRemote.filter { v ->
+            !officialIds.contains(v.id) &&
+                !LEGACY_SPANDAN_VENUE_IDS.contains(v.id)
+        }
+
+        return mergedOfficial + extraModernVenues
+    }
+
     fun observeEvents(): Flow<List<FestEvent>> =
         observePublicCollection("events", bundledSample.events) { snap ->
-            snap.toObjects(FestEvent::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            val remote = snap.toObjects(FestEvent::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            reconcileEvents(remote)
                 .sortedWith(compareBy<FestEvent> { it.day }.thenBy { it.startTime })
         }
 
@@ -315,13 +467,14 @@ class FestRepository(
 
     fun observeVenues(): Flow<List<Venue>> =
         observePublicCollection("venues", bundledSample.venues) { snap ->
-            snap.toObjects(Venue::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-                .sortedBy { it.name }
+            val remote = snap.toObjects(Venue::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            reconcileVenues(remote).sortedBy { it.name }
         }
 
     fun observeNotices(): Flow<List<Notice>> =
         observePublicCollection("notices", bundledSample.notices) { snap ->
             snap.toObjects(Notice::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .filterNot { isLegacySpandanText(it.title, it.body) }
                 .sortedWith(
                     compareByDescending<Notice> { it.pinned }
                         .thenByDescending { it.createdAt ?: Timestamp(0, 0) }
@@ -331,20 +484,38 @@ class FestRepository(
     fun observeContingents(): Flow<List<Contingent>> =
         observePublicCollection("contingents", bundledSample.contingents) { snap ->
             snap.toObjects(Contingent::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .filterNot { isLegacySpandanText(it.universityName, it.state, it.contactPerson) }
                 .sortedBy { it.universityName }
         }
 
     fun observeEmergencyContacts(): Flow<List<EmergencyContact>> =
         observePublicCollection("emergencyContacts", bundledSample.emergencyContacts) { snap ->
             snap.toObjects(EmergencyContact::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .filterNot { isLegacySpandanText(it.label, it.phone) }
                 .sortedBy { it.order }
         }
 
     fun observeHighlights(): Flow<List<Highlight>> =
         observePublicCollection("highlights", bundledSample.highlights) { snap ->
             snap.toObjects(Highlight::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .filterNot {
+                    isLegacySpandanText(it.title, it.subtitle) ||
+                        LEGACY_SPANDAN_EVENT_ID_REGEX.matches(it.eventId)
+                }
                 .sortedBy { it.order }
         }
+
+    private companion object {
+        val LEGACY_SPANDAN_EVENT_ID_REGEX = Regex("^ev_[a-z_]+$")
+        val LEGACY_SPANDAN_VENUE_IDS = setOf(
+            "amphitheatre",
+            "amphitheatre_ground",
+            "malaviya_bhawan",
+            "holkar_bhawan",
+            "faculty_of_arts",
+            "sanskrit_vidya"
+        )
+    }
 
     fun observeAppConfig(): Flow<AppConfig> {
         val defaultConfig = AppConfig(id = "maintenance", maintenanceMode = false, bannerMessage = "", minSupportedVersionCode = 1)
@@ -929,7 +1100,7 @@ class FestRepository(
             bundle.contingents.forEach { cont -> upsertContingent(cont) }
             bundle.emergencyContacts.forEach { ec -> upsertEmergencyContact(ec) }
             bundle.highlights.forEach { hl -> upsertHighlight(hl) }
-            writeAuditLog("SEED_SAMPLE_DATA", "firestore/all", "Seeded Spandan BHU sample dataset")
+            writeAuditLog("SEED_SAMPLE_DATA", "firestore/all", "Seeded Kashi Yuva Mahotsav 2027 dataset")
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e

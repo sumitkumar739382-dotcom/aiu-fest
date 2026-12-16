@@ -1,6 +1,15 @@
 name: Release build
 on:
   workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Optional versionName override (leave blank for auto timestamp)'
+        required: false
+        type: string
+      version_code:
+        description: 'Optional versionCode override (leave blank for auto monotonic code)'
+        required: false
+        type: string
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -75,6 +84,8 @@ jobs:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
         run: gradle :app:assembleRelease :app:bundleRelease --no-daemon --no-build-cache --no-configuration-cache
       - name: Verify Firebase config is inside the APK
         run: |

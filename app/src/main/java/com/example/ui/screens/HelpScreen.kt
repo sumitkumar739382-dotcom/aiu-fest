@@ -15,12 +15,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.BookmarkAdded
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Emergency
+import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
@@ -48,10 +53,12 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.Contingent
 import com.example.data.model.EmergencyContact
+import com.example.data.model.OfficialFestContent
 import com.example.ui.components.FestCard
 import com.example.ui.components.FestSectionHeader
 import com.example.ui.components.StateContainer
 import com.example.ui.components.dialPhoneNumber
+import com.example.ui.components.openEmailAddress
 import com.example.ui.theme.AlertCrimson
 import com.example.ui.theme.FestDimens
 import com.example.ui.theme.FestSpacing
@@ -67,7 +74,13 @@ fun HelpScreen(
     onSelectMyContingent: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenStaffLogin: () -> Unit,
-    onOpenAdmin: () -> Unit
+    onOpenAdmin: () -> Unit,
+    officialContent: OfficialFestContent = OfficialFestContent(),
+    onOpenRegistration: () -> Unit = {},
+    onOpenCommittee: () -> Unit = {},
+    onOpenRulesInfo: () -> Unit = {},
+    onOpenAbout: () -> Unit = {},
+    onShowMessage: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -125,7 +138,67 @@ fun HelpScreen(
             }
         }
 
-        // Emergency Contacts Section
+        // Festival Guides & Information
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                ) {
+                    OutlinedButton(
+                        onClick = onOpenRegistration,
+                        shape = FestDimens.CardShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = FestDimens.MinTouchTarget)
+                    ) {
+                        Icon(Icons.Rounded.AccountBalance, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                        Text(stringResource(R.string.tile_registration), maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = onOpenCommittee,
+                        shape = FestDimens.CardShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = FestDimens.MinTouchTarget)
+                    ) {
+                        Icon(Icons.Rounded.Badge, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                        Text(stringResource(R.string.tile_committee), maxLines = 1)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                ) {
+                    OutlinedButton(
+                        onClick = onOpenRulesInfo,
+                        shape = FestDimens.CardShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = FestDimens.MinTouchTarget)
+                    ) {
+                        Icon(Icons.Rounded.Gavel, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                        Text(stringResource(R.string.tile_rules_info), maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = onOpenAbout,
+                        shape = FestDimens.CardShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = FestDimens.MinTouchTarget)
+                    ) {
+                        Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                        Text(stringResource(R.string.tile_about), maxLines = 1)
+                    }
+                }
+            }
+        }
+
+        // Official Festival Contacts Section
         item {
             FestSectionHeader(
                 title = stringResource(R.string.emergency_contacts_title),
@@ -134,52 +207,153 @@ fun HelpScreen(
             )
         }
 
-        item {
-            StateContainer(
-                state = emergencyContactsState,
-                emptyMessage = stringResource(R.string.empty_results)
-            ) { contacts ->
-                Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
-                    contacts.forEach { contact ->
-                        FestCard(borderColor = AlertCrimson.copy(alpha = 0.35f)) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(FestSpacing.md),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+        if (officialContent.contacts.isNotEmpty()) {
+            items(officialContent.contacts) { contact ->
+                FestCard(borderColor = AlertCrimson.copy(alpha = 0.35f)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(FestSpacing.md),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = contact.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = contact.role,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(FestSpacing.xxs))
+                            if (!contact.phone.isNullOrBlank()) {
+                                Text(
+                                    text = contact.phone,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.error,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            } else if (!contact.email.isNullOrBlank()) {
+                                Text(
+                                    text = contact.email,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(FestSpacing.sm))
+                        val phone = contact.phone
+                        val email = contact.email
+                        if (!phone.isNullOrBlank()) {
+                            Button(
+                                onClick = { dialPhoneNumber(context, phone, onError = onShowMessage) },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AlertCrimson,
+                                    contentColor = Color.White
+                                ),
+                                shape = FestDimens.CardShape,
+                                modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = contact.label,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Spacer(modifier = Modifier.height(FestSpacing.xxs))
-                                    Text(
-                                        text = contact.phone,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.error,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(FestSpacing.sm))
-                                Button(
-                                    onClick = { dialPhoneNumber(context, contact.phone) },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = AlertCrimson,
-                                        contentColor = Color.White
-                                    ),
-                                    shape = FestDimens.CardShape,
+                                Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(FestSpacing.xs))
+                                Text(stringResource(R.string.call_now))
+                            }
+                        } else if (!email.isNullOrBlank()) {
+                            OutlinedButton(
+                                onClick = { openEmailAddress(context, email, officialContent.festival.brandName, onError = onShowMessage) },
+                                shape = FestDimens.CardShape,
+                                modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
+                            ) {
+                                Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(FestSpacing.xs))
+                                Text(stringResource(R.string.email_now))
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            item {
+                StateContainer(
+                    state = emergencyContactsState,
+                    emptyMessage = stringResource(R.string.to_be_announced)
+                ) { contacts ->
+                    Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
+                        contacts.forEach { contact ->
+                            FestCard(borderColor = AlertCrimson.copy(alpha = 0.35f)) {
+                                Row(
                                     modifier = Modifier
-                                        .heightIn(min = FestDimens.MinTouchTarget)
-                                        .testTag("call_emergency_${contact.id}")
+                                        .fillMaxWidth()
+                                        .padding(FestSpacing.md),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(FestSpacing.xs))
-                                    Text(stringResource(R.string.call_now))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = contact.label,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Spacer(modifier = Modifier.height(FestSpacing.xxs))
+                                        Text(
+                                            text = contact.phone,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.error,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(FestSpacing.sm))
+                                    Button(
+                                        onClick = { dialPhoneNumber(context, contact.phone, onError = onShowMessage) },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = AlertCrimson,
+                                            contentColor = Color.White
+                                        ),
+                                        shape = FestDimens.CardShape,
+                                        modifier = Modifier
+                                            .heightIn(min = FestDimens.MinTouchTarget)
+                                            .testTag("call_emergency_${contact.id}")
+                                    ) {
+                                        Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(FestSpacing.xs))
+                                        Text(stringResource(R.string.call_now))
+                                    }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Contingent Rules Summary from Brochure
+        if (officialContent.contingent.maxStrength > 0) {
+            item {
+                val cont = officialContent.contingent
+                FestCard(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)) {
+                    Column(
+                        modifier = Modifier.padding(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.xxs)
+                    ) {
+                        Text(
+                            text = "Max Contingent Strength: ${cont.maxStrength}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = cont.composition,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        cont.notes.forEach { note ->
+                            Text(
+                                text = "• $note",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -220,7 +394,11 @@ fun HelpScreen(
                     item {
                         StateContainer(
                             state = UiState.Success(emptyList<Contingent>()),
-                            emptyMessage = stringResource(R.string.empty_results)
+                            emptyMessage = if (contingentsState.data.isEmpty()) {
+                                stringResource(R.string.contingents_empty_placeholder)
+                            } else {
+                                stringResource(R.string.empty_results)
+                            }
                         ) {}
                     }
                 } else {

@@ -75,10 +75,12 @@ node admin/disable_staff.js ananya_stagecoordinator --enable
 
 ## Version Bump Convention
 
-Before cutting a release build in `app/build.gradle.kts`:
-1. Increment `versionCode` monotonically by `+1` for every internal/Play Store build (`1 -> 2 -> 3 ...`).
-2. Update `versionName` using `MAJOR.MINOR.PATCH` (e.g., `1.0.0 -> 1.1.0`).
-3. To require attendees to update from an older build, set `appConfig/maintenance.minSupportedVersionCode` in **Admin → Dev & Staff** to the new `versionCode`.
+`app/build.gradle.kts` automatically generates a new version on every APK/AAB build:
+- `versionCode`: monotonically increasing integer derived from build epoch seconds (`epochSeconds - 1_700_000_000`, so every build >1s apart increments automatically).
+- `versionName`: `1.0.<yyMMdd.HHmmss>` in IST (`Asia/Kolkata`), e.g. `1.0.261216.110530`.
+
+To override these for a formal Play Store release, pass `-PversionCode=<int> -PversionName=<semver>` (or set `VERSION_CODE` / `VERSION_NAME` environment variables, or fill the optional inputs in **Actions → Release build**).
+To require attendees to update from an older build, set `appConfig/maintenance.minSupportedVersionCode` in **Admin → Dev & Staff** to the target `versionCode`.
 
 ---
 

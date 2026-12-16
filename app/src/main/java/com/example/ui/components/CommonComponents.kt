@@ -156,6 +156,40 @@ fun openGoogleMaps(
     }
 }
 
+fun openEmailAddress(
+    context: Context,
+    email: String,
+    subject: String = "",
+    onError: ((String) -> Unit)? = null
+) {
+    val cleanEmail = email.trim()
+    if (cleanEmail.isBlank()) {
+        onError?.invoke(context.getString(R.string.email_open_failed))
+        return
+    }
+    val intent = Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("mailto:$cleanEmail")
+        if (subject.isNotBlank()) putExtra(Intent.EXTRA_SUBJECT, subject)
+    }
+    runCatching { context.startActivity(intent) }
+        .onFailure { onError?.invoke(context.getString(R.string.email_open_failed)) }
+}
+
+fun openWebUrl(
+    context: Context,
+    url: String,
+    onError: ((String) -> Unit)? = null
+) {
+    val cleanUrl = url.trim()
+    if (cleanUrl.isBlank()) {
+        onError?.invoke(context.getString(R.string.browser_open_failed))
+        return
+    }
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(cleanUrl))
+    runCatching { context.startActivity(intent) }
+        .onFailure { onError?.invoke(context.getString(R.string.browser_open_failed)) }
+}
+
 fun categoryIcon(category: String): ImageVector = when (category.lowercase()) {
     "music" -> Icons.Rounded.MusicNote
     "dance" -> Icons.Rounded.Campaign
@@ -616,7 +650,7 @@ fun BhuCampusMapWithPin(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // Smaller Singh Dwar (Main Gate) landmark pin
+                // Smaller BHU Lanka Gate landmark pin
                 val gateSizePx = with(density) { 26.dp.toPx() }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -661,9 +695,9 @@ fun BhuCampusMapWithPin(
                     }
                 }
 
-                // Secondary pins when showing multiple venues (e.g., on Venues tab)
+                // Secondary pins when showing multiple venues that have verified coordinates
                 if (allVenues.isNotEmpty()) {
-                    allVenues.filter { it.id != focusedVenue?.id }.forEach { otherVenue ->
+                    allVenues.filter { it.hasCoordinates && it.id != focusedVenue?.id }.forEach { otherVenue ->
                         val pinBoxPx = with(density) { 28.dp.toPx() }
                         val nx = otherVenue.mapX.toFloat().coerceIn(0.04f, 0.96f)
                         val ny = otherVenue.mapY.toFloat().coerceIn(0.04f, 0.96f)
@@ -701,8 +735,8 @@ fun BhuCampusMapWithPin(
                     }
                 }
 
-                // Animated Red Pin for focused venue
-                if (focusedVenue != null) {
+                // Animated Red Pin for focused venue only if verified coordinates exist
+                if (focusedVenue != null && focusedVenue.hasCoordinates) {
                     val nx = focusedVenue.mapX.toFloat().coerceIn(0.03f, 0.97f)
                     val ny = focusedVenue.mapY.toFloat().coerceIn(0.03f, 0.97f)
                     val markerWidthPx = with(density) { 44.dp.toPx() }
@@ -814,6 +848,15 @@ fun BhuCampusMapWithPin(
                     }
                 }
             }
+        }
+
+        if (focusedVenue != null && !focusedVenue.hasCoordinates) {
+            Spacer(modifier = Modifier.height(FestSpacing.xs))
+            Text(
+                text = "Exact venue map pin: To be announced",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         if (showVenueChips && allVenues.isNotEmpty() && onSelectVenue != null) {

@@ -1,0 +1,234 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  AlertTriangle,
+  BookmarkCheck,
+  Calendar,
+  Compass,
+  Gavel,
+  IdCard,
+  Info,
+  Landmark,
+  Mail,
+  Megaphone,
+  Phone,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
+import { useFest } from '../context/FestContext';
+import { officialContent } from '../lib/officialContent';
+import { RoleGuard } from '../types/fest';
+import { getHighlightImage, SectionHeader, StateContainer } from '../components/CommonUI';
+
+export const HomePage: React.FC = () => {
+  const navigate = useNavigate();
+  const {
+    prefs,
+    strings,
+    appConfig,
+    contingentsState,
+    highlightsState,
+    emergencyContactsState,
+    unreadNoticesCount,
+    staffSession,
+  } = useFest();
+
+  const myContingent = contingentsState.data.find((c) => c.id === prefs.myContingentId);
+  const isStaffAdmin =
+    staffSession.kind === 'authenticated' && RoleGuard.canAccessAdmin(staffSession.role, staffSession.staff.disabled);
+
+  const fest = officialContent.festival;
+  const pillText = fest.dates.display
+    ? `${fest.dates.display} (${fest.dates.start} to ${fest.dates.end})`
+    : strings.fest_subtitle;
+
+  const tiles = [
+    { title: strings.tile_events, sub: strings.tile_events_sub, icon: Calendar, to: '/events' },
+    { title: strings.tile_venues, sub: strings.tile_venues_sub, icon: Compass, to: '/venues' },
+    { title: strings.tile_registration, sub: strings.tile_registration_sub, icon: Landmark, to: '/registration' },
+    { title: strings.tile_committee, sub: strings.tile_committee_sub, icon: IdCard, to: '/committee' },
+    { title: strings.tile_rules_info, sub: strings.tile_rules_info_sub, icon: Gavel, to: '/rules-info' },
+    { title: strings.tile_about, sub: strings.tile_about_sub, icon: Info, to: '/about' },
+    {
+      title: strings.tile_notices,
+      sub: strings.tile_notices_sub,
+      icon: Megaphone,
+      to: '/notices',
+      badge: unreadNoticesCount,
+    },
+    { title: strings.tile_emergency, sub: strings.tile_emergency_sub, icon: ShieldAlert, to: '/help', emergency: true },
+    { title: strings.tile_schedule, sub: strings.tile_schedule_sub, icon: BookmarkCheck, to: '/settings' },
+    { title: strings.tile_contingents, sub: strings.tile_contingents_sub, icon: Users, to: '/help' },
+    { title: strings.tile_settings, sub: strings.tile_settings_sub, icon: Settings, to: '/settings' },
+    ...(isStaffAdmin
+      ? [{ title: strings.tile_admin, sub: strings.tile_admin_sub, icon: ShieldCheck, to: '/admin' }]
+      : []),
+  ];
+
+  const reg = officialContent.registration;
+
+  return (
+    <div className="stack-md">
+      {appConfig.maintenanceMode && (
+        <div className="fest-card fest-card-alert fest-card-pad row-center">
+          <AlertTriangle size={20} style={{ color: 'var(--alert-crimson)', flexShrink: 0 }} />
+          <span style={{ fontWeight: 600 }}>
+            {appConfig.bannerMessage || strings.maintenance_active_banner}
+          </span>
+        </div>
+      )}
+
+      {/* Hero Banner */}
+      <section className="hero-banner">
+        <img src="/images/img_bhu_hero_banner.jpg" alt={strings.fest_subtitle} />
+        <div className="hero-banner-scrim">
+          <div>
+            <span className="pill pill-saffron-solid">{pillText}</span>
+          </div>
+          <h2 className="hero-banner-title">
+            {fest.brandNameHindi ? `${fest.brandName} • ${fest.brandNameHindi}` : fest.brandName || strings.welcome_title}
+          </h2>
+          <p className="hero-banner-sub">
+            {myContingent
+              ? `${myContingent.universityName} (${myContingent.state})`
+              : fest.fullName
+                ? `${fest.fullName} • ${fest.host}`
+                : strings.welcome_desc}
+          </p>
+        </div>
+      </section>
+
+      {/* Quick Access Grid */}
+      <section className="stack-sm">
+        <SectionHeader title={strings.quick_access} />
+        <div className="quick-grid">
+          {tiles.map((tile) => {
+            const Icon = tile.icon;
+            return (
+              <button
+                key={tile.title}
+                type="button"
+                className={`fest-card fest-card-clickable quick-tile ${tile.emergency ? 'emergency' : ''}`}
+                onClick={() => navigate(tile.to)}
+              >
+                <div className="quick-tile-top">
+                  <span className="quick-tile-icon">
+                    <Icon size={20} />
+                  </span>
+                  {tile.badge && tile.badge > 0 ? (
+                    <span className="pill pill-alert">{tile.badge}</span>
+                  ) : null}
+                </div>
+                <div>
+                  <p className="quick-tile-title">{tile.title}</p>
+                  <p className="quick-tile-sub">{tile.sub}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Registration Summary */}
+      {reg.provisionalDeadline && (
+        <div
+          className="fest-card fest-card-clickable fest-card-secondary fest-card-pad stack-sm"
+          onClick={() => navigate('/registration')}
+        >
+          <SectionHeader title={strings.registration_title} icon={<Landmark size={18} />} />
+          <div style={{ fontWeight: 600, fontSize: '0.94rem' }}>
+            Provisional entry by {reg.provisionalDeadline} • Detailed entry by {reg.detailedEntryDeadline}
+          </div>
+          <div className="muted-text" style={{ fontSize: '0.84rem' }}>
+            Fee: Rs {reg.feePerIndividualINR}/person ({reg.feeAppliesTo}) • Caution deposit: Rs {reg.cautionDepositINR}
+          </div>
+        </div>
+      )}
+
+      {/* Featured Highlights */}
+      <section className="stack-sm">
+        <SectionHeader title={strings.featured_highlights} />
+        <StateContainer state={highlightsState} emptyMessage={strings.highlights_empty_placeholder}>
+          {(highlights) => (
+            <div className="highlights-row">
+              {highlights.map((h) => (
+                <div
+                  key={h.id}
+                  className="fest-card fest-card-clickable highlight-card"
+                  onClick={() => navigate(`/events/${h.eventId}`)}
+                >
+                  <img src={getHighlightImage(h.order)} alt={h.title} />
+                  <div className="fest-card-pad">
+                    <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: 4 }}>{h.title}</div>
+                    <div className="muted-text" style={{ fontSize: '0.84rem' }}>{h.subtitle}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </StateContainer>
+      </section>
+
+      {/* Official Festival Contacts */}
+      <section className="fest-card fest-card-alert fest-card-pad stack-sm">
+        <div className="row-center">
+          <span
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: '50%',
+              background: 'var(--alert-crimson)',
+              color: '#fff',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <ShieldAlert size={19} />
+          </span>
+          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>{strings.emergency_banner_title}</h3>
+        </div>
+
+        {officialContent.contacts.length > 0 ? (
+          <div className="stack-sm">
+            {officialContent.contacts.map((c) => (
+              <div key={c.name} className="fest-card fest-card-pad row-between">
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 700 }}>{c.name}</div>
+                  <div className="muted-text" style={{ fontSize: '0.82rem' }}>{c.role}</div>
+                  {c.phone ? (
+                    <div style={{ color: 'var(--alert-crimson)', fontWeight: 600, fontSize: '0.85rem' }}>{c.phone}</div>
+                  ) : c.email ? (
+                    <div style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.85rem' }}>{c.email}</div>
+                  ) : null}
+                </div>
+                {c.phone ? (
+                  <a href={`tel:${c.phone.replace(/[^0-9+]/g, '')}`} className="btn btn-danger">
+                    <Phone size={15} />
+                    {strings.call_now}
+                  </a>
+                ) : c.email ? (
+                  <a href={`mailto:${c.email}?subject=${encodeURIComponent(fest.brandName)}`} className="btn btn-outline">
+                    <Mail size={15} />
+                    {strings.email_now}
+                  </a>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="chip-row">
+            {emergencyContactsState.data.slice(0, 3).map((ec) => (
+              <a key={ec.id} href={`tel:${ec.phone.replace(/[^0-9+]/g, '')}`} className="btn btn-danger">
+                <Phone size={15} />
+                {ec.label.split('(')[0].trim()}
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
