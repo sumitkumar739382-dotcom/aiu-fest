@@ -180,6 +180,5 @@
     <string name="gallery_title">Festival Gallery</string>
     <string name="gallery_carousel_title">Gallery Highlights</string>
     <string name="view_all_gallery">View all photos</string>
-    <string name="all_days">All Days</string>
     <string name="gallery_empty">Photos for this day will be uploaded soon.</string>
 </resources>

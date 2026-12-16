@@ -180,6 +180,5 @@
     <string name="gallery_title">महोत्सव गैलरी</string>
     <string name="gallery_carousel_title">गैलरी झलकियाँ</string>
     <string name="view_all_gallery">सभी तस्वीरें देखें</string>
-    <string name="all_days">सभी दिन</string>
     <string name="gallery_empty">इस दिन की तस्वीरें जल्द अपलोड की जाएँगी।</string>
 </resources>
