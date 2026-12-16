@@ -1055,3 +1055,50 @@ a {
   flex-direction: column;
   gap: 12px;
 }
+
+
+/* Official 1-second Splash Screen */
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: #fdf8f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.splash-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Official Header & Footer for all pages */
+.official-page-header {
+  width: 100%;
+  background-color: #ffffff;
+  line-height: 0;
+}
+
+.official-header-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.official-page-footer {
+  width: 100%;
+  margin-top: auto;
+  line-height: 0;
+  padding-top: 16px;
+}
+
+.official-footer-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}

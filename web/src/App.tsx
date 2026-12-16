@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { FestProvider } from './context/FestContext';
 import { MainLayout } from './components/CommonUI';
@@ -17,6 +17,25 @@ import { StaffAuthPage } from './pages/StaffAuthPage';
 import { AdminPage } from './pages/AdminPage';
 
 export const App: React.FC = () => {
+  const [showSplash, setShowSplash] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowSplash(false), 1000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (showSplash) {
+    return (
+      <div className="splash-overlay" role="status" aria-label="Loading Kashi Yuva Mahotsav 2027">
+        <img
+          src="/images/splash_poster.png"
+          alt="AIU 40th Inter-University North Central Zone Youth Festival 2026-27"
+          className="splash-poster-img"
+        />
+      </div>
+    );
+  }
+
   return (
     <BrowserRouter>
       <FestProvider>

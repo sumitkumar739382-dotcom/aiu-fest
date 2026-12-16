@@ -9,11 +9,15 @@ import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
@@ -45,12 +49,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,6 +98,7 @@ import com.example.ui.theme.AiuYouthFestTheme
 import com.example.ui.viewmodel.FestViewModel
 import com.example.ui.viewmodel.UiState
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 object FestRoutes {
     const val HOME = "home"
@@ -195,6 +206,29 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
 
     CompositionLocalProvider(*providedLocals) {
         AiuYouthFestTheme(themeMode = prefs.themeMode) {
+            var showSplash by rememberSaveable { mutableStateOf(true) }
+            LaunchedEffect(Unit) {
+                delay(1000L)
+                showSplash = false
+            }
+
+            if (showSplash) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFFFDF8F2)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.splash_poster),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+                return@AiuYouthFestTheme
+            }
+
             val navController = rememberNavController()
             val snackbarHostState = remember { SnackbarHostState() }
             val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -337,13 +371,25 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                             }
                         }
                     ) { innerPadding ->
-                        Box(
+                        Column(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(innerPadding),
-                            contentAlignment = Alignment.TopCenter
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            NavHost(
+                            Image(
+                                painter = painterResource(id = R.drawable.official_header),
+                                contentDescription = stringResource(R.string.app_name),
+                                modifier = Modifier.fillMaxWidth(),
+                                contentScale = ContentScale.FillWidth
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.TopCenter
+                            ) {
+                                NavHost(
                                 navController = navController,
                                 startDestination = FestRoutes.HOME,
                                 modifier = Modifier
@@ -619,6 +665,13 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                     )
                                 }
                             }
+                            }
+                            Image(
+                                painter = painterResource(id = R.drawable.official_footer),
+                                contentDescription = stringResource(R.string.app_name),
+                                modifier = Modifier.fillMaxWidth(),
+                                contentScale = ContentScale.FillWidth
+                            )
                         }
                     }
                 }

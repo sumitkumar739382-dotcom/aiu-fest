@@ -511,6 +511,14 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="main-column">
+        <div className="official-page-header">
+          <img
+            src="/images/official_header.png"
+            alt="Banaras Hindu University & AIU Kashi Yuva Mahotsav 2027"
+            className="official-header-img"
+          />
+        </div>
+
         {isMainTab && (
           <header className="top-app-bar">
             <div className="top-bar-left">
@@ -544,6 +552,14 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         )}
 
         <main className="content-container">{children}</main>
+
+        <footer className="official-page-footer">
+          <img
+            src="/images/official_footer.png"
+            alt="Kashi Yuva Mahotsav 2027 — Varanasi Skyline"
+            className="official-footer-img"
+          />
+        </footer>
       </div>
 
       {isMainTab && (
