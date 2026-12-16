@@ -175,4 +175,11 @@
     <string name="official_brochure_sub">Kashi Yuva Mahotsav 2027 • Rules, schedule &amp; campus map</string>
     <string name="view_brochure">View Brochure</string>
     <string name="brochure_open_failed">No PDF viewer app found to open the brochure.</string>
+    <string name="tile_gallery">Gallery</string>
+    <string name="tile_gallery_sub">Day-wise festival photos</string>
+    <string name="gallery_title">Festival Gallery</string>
+    <string name="gallery_carousel_title">Gallery Highlights</string>
+    <string name="view_all_gallery">View all photos</string>
+    <string name="all_days">All Days</string>
+    <string name="gallery_empty">Photos for this day will be uploaded soon.</string>
 </resources>

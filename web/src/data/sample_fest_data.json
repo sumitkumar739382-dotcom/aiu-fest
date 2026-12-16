@@ -616,5 +616,52 @@
       "order": 3
     }
   ],
-  "highlights": []
+  "highlights": [],
+  "gallery": [
+    {
+      "id": "gal_day1_inaugural",
+      "title": "Inaugural Ceremony & Cultural Procession",
+      "caption": "Opening day welcome at Banaras Hindu University, Varanasi",
+      "day": 1,
+      "imageKey": "bhu_hero",
+      "featured": true,
+      "order": 1
+    },
+    {
+      "id": "gal_day2_music_dance",
+      "title": "Classical Music & Folk Dance Showcase",
+      "caption": "Performances across Swatantrata Bhawan and Pt. Onkar Nath Thakur Prekshagrih",
+      "day": 2,
+      "imageKey": "cultural_music",
+      "featured": true,
+      "order": 2
+    },
+    {
+      "id": "gal_day3_theatre_arts",
+      "title": "Theatre, Literary & Fine Arts",
+      "caption": "One-act plays, debate, and on-the-spot fine arts competitions",
+      "day": 3,
+      "imageKey": "theatre_arts",
+      "featured": true,
+      "order": 3
+    },
+    {
+      "id": "gal_day4_campus_venues",
+      "title": "BHU Campus & Festival Venues",
+      "caption": "Five vibrant festival venues across the BHU campus",
+      "day": 4,
+      "imageKey": "bhu_hero",
+      "featured": false,
+      "order": 4
+    },
+    {
+      "id": "gal_day5_valedictory",
+      "title": "Valedictory & Prize Distribution",
+      "caption": "Grand finale celebration of Kashi Yuva Mahotsav 2027",
+      "day": 5,
+      "imageKey": "cultural_music",
+      "featured": false,
+      "order": 5
+    }
+  ]
 }

@@ -19,7 +19,7 @@ import {
   upsertStaffMember,
   upsertVenue,
 } from '../lib/festRepository';
-import { RoleGuard, type FestEvent, type StaffMember, type Venue } from '../types/fest';
+import { getRoleDisplayName, isSuperAdminRole, RoleGuard, type FestEvent, type StaffMember, type Venue } from '../types/fest';
 import { formatFirestoreDate, LiveStatusBadge, PageTopBar } from '../components/CommonUI';
 import {
   ContingentEditorModal,
@@ -132,7 +132,7 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  const activeDeveloperCount = staffList.filter((s) => s.role === 'developer' && !s.disabled).length;
+  const activeDeveloperCount = staffList.filter((s) => isSuperAdminRole(s.role) && !s.disabled).length;
   const filteredParticipants = participantsList.filter((p) => {
     const q = participantQuery.trim().toLowerCase();
     return (
@@ -416,12 +416,12 @@ export const AdminPage: React.FC = () => {
           <div className="stack-sm">
             {staffList.map((m) => {
               const isSelf = m.id === staffSession.uid;
-              const isLastActiveDev = m.role === 'developer' && !m.disabled && activeDeveloperCount <= 1;
+              const isLastActiveDev = isSuperAdminRole(m.role) && !m.disabled && activeDeveloperCount <= 1;
               return (
                 <div key={m.id} className="fest-card fest-card-pad row-between">
                   <div>
                     <div style={{ fontWeight: 700 }}>{m.displayName} ({m.userId})</div>
-                    <div style={{ fontSize: '0.85rem' }}>Role: {m.role} • Disabled: {String(m.disabled)}</div>
+                    <div style={{ fontSize: '0.85rem' }}>Role: {getRoleDisplayName(m.role)} • Disabled: {String(m.disabled)}</div>
                     <div className="muted-text" style={{ fontSize: '0.78rem' }}>
                       Last login: {formatFirestoreDate(m.lastLoginAt, 'Never')}
                     </div>

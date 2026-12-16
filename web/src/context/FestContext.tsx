@@ -9,6 +9,7 @@ import {
   observeContingents,
   observeEmergencyContacts,
   observeEvents,
+  observeGallery,
   observeHighlights,
   observeImportBatches,
   observeNotices,
@@ -27,6 +28,7 @@ import {
   type Contingent,
   type EmergencyContact,
   type FestEvent,
+  type GalleryItem,
   type Highlight,
   type ImportBatchRecord,
   type Notice,
@@ -90,6 +92,7 @@ interface FestContextValue {
   contingentsState: UiCollectionState<Contingent>;
   emergencyContactsState: UiCollectionState<EmergencyContact>;
   highlightsState: UiCollectionState<Highlight>;
+  galleryState: UiCollectionState<GalleryItem>;
   appConfig: AppConfig;
   unreadNoticesCount: number;
   staffSession: StaffSessionState;
@@ -128,6 +131,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
     data: [],
   });
   const [highlightsState, setHighlightsState] = useState<UiCollectionState<Highlight>>({ status: 'loading', data: [] });
+  const [galleryState, setGalleryState] = useState<UiCollectionState<GalleryItem>>({ status: 'loading', data: [] });
   const [appConfig, setAppConfig] = useState<AppConfig>({
     id: 'maintenance',
     maintenanceMode: false,
@@ -208,6 +212,10 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
       observeHighlights(
         (data) => setHighlightsState({ status: 'success', data }),
         (error) => setHighlightsState({ status: 'error', data: [], error }),
+      ),
+      observeGallery(
+        (data) => setGalleryState({ status: 'success', data }),
+        (error) => setGalleryState({ status: 'error', data: [], error }),
       ),
       observeAppConfig(setAppConfig),
     ];
@@ -455,6 +463,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
     contingentsState,
     emergencyContactsState,
     highlightsState,
+    galleryState,
     appConfig,
     unreadNoticesCount,
     staffSession,

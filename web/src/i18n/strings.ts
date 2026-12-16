@@ -160,6 +160,12 @@ const EN = {
   official_brochure_sub: 'Kashi Yuva Mahotsav 2027 • Complete rules, schedule & campus map',
   view_brochure: 'View Brochure',
   download_brochure: 'Download PDF',
+  tile_gallery: 'Gallery',
+  tile_gallery_sub: 'Day-wise festival photos',
+  gallery_title: 'Festival Gallery',
+  gallery_carousel_title: 'Gallery Highlights',
+  view_all_gallery: 'View all photos',
+  gallery_empty: 'Photos for this day will be uploaded soon.',
 };
 
 const HI: typeof EN = {
@@ -319,6 +325,12 @@ const HI: typeof EN = {
   official_brochure_sub: 'काशी युवा महोत्सव 2027 • संपूर्ण नियम, कार्यक्रम व परिसर मानचित्र',
   view_brochure: 'ब्रोशर देखें',
   download_brochure: 'PDF डाउनलोड करें',
+  tile_gallery: 'गैलरी',
+  tile_gallery_sub: 'दिन-वार महोत्सव तस्वीरें',
+  gallery_title: 'महोत्सव गैलरी',
+  gallery_carousel_title: 'गैलरी झलकियाँ',
+  view_all_gallery: 'सभी तस्वीरें देखें',
+  gallery_empty: 'इस दिन की तस्वीरें जल्द अपलोड की जाएँगी।',
 };
 
 export type StringKey = keyof typeof EN;

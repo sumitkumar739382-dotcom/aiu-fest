@@ -232,7 +232,7 @@ fun AdminPanelScreen(
     val contingents = (contingentsState as? UiState.Success)?.data.orEmpty()
 
     val activeDeveloperCount = remember(staffList) {
-        staffList.count { it.role.equals("developer", ignoreCase = true) && !it.disabled }
+        staffList.count { StaffRole.fromWire(it.role).isSuperAdmin() && !it.disabled }
     }
     val dateFormatter = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
 
@@ -640,7 +640,7 @@ fun AdminPanelScreen(
 
                         items(staffList, key = { it.id }) { member ->
                             val isSelf = member.id == authSession.uid
-                            val isLastActiveDev = member.role.equals("developer", ignoreCase = true) &&
+                            val isLastActiveDev = StaffRole.fromWire(member.role).isSuperAdmin() &&
                                 !member.disabled &&
                                 activeDeveloperCount <= 1
                             val lastLoginText = member.lastLoginAt?.toDate()?.let { dateFormatter.format(it) } ?: "Never"
@@ -654,7 +654,7 @@ fun AdminPanelScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text("${member.displayName} (${member.userId})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text("Role: ${member.role} • Disabled: ${member.disabled}", style = MaterialTheme.typography.bodySmall)
+                                        Text("Role: ${StaffRole.displayName(member.role)} • Disabled: ${member.disabled}", style = MaterialTheme.typography.bodySmall)
                                         Text(
                                             text = "Last login: $lastLoginText",
                                             style = MaterialTheme.typography.labelSmall,

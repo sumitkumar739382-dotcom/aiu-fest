@@ -18,6 +18,7 @@ import type {
   Contingent,
   EmergencyContact,
   FestEvent,
+  GalleryItem,
   Highlight,
   ImportBatchRecord,
   Notice,
@@ -236,6 +237,27 @@ export function observeHighlights(onData: (items: Highlight[]) => void, onError:
     },
     (err) => {
       if (ENABLE_SAMPLE_FALLBACK) onData(sample.highlights);
+      else onError(err.message);
+    },
+  );
+}
+
+export function observeGallery(onData: (items: GalleryItem[]) => void, onError: (msg: string) => void): Unsubscribe {
+  const sample = getBundledSampleBundle();
+  if (!db) {
+    onData(ENABLE_SAMPLE_FALLBACK ? sample.gallery : []);
+    return () => {};
+  }
+  return onSnapshot(
+    collection(db, 'gallery'),
+    (snap) => {
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as Omit<GalleryItem, 'id'>) }))
+        .sort((a, b) => (a.day ?? 1) - (b.day ?? 1) || (a.order ?? 0) - (b.order ?? 0));
+      onData(list.length === 0 && ENABLE_SAMPLE_FALLBACK ? sample.gallery : list);
+    },
+    (err) => {
+      if (ENABLE_SAMPLE_FALLBACK) onData(sample.gallery);
       else onError(err.message);
     },
   );

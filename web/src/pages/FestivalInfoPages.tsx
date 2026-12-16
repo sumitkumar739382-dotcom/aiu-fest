@@ -3,6 +3,7 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
+  Code2,
   Copy,
   ExternalLink,
   FileText,
@@ -13,7 +14,6 @@ import {
   Info,
   Landmark,
   Mail,
-  Palette,
   Search,
   ShieldCheck,
   Users,
@@ -130,11 +130,26 @@ export const CommitteePage: React.FC = () => {
         </section>
       )}
 
-      {officialContent.designTeam && (!q || officialContent.designTeam.toLowerCase().includes(q)) && (
-        <div className="fest-card fest-card-secondary fest-card-pad stack-sm">
-          <SectionHeader title="Design Team" icon={<Palette size={18} />} />
-          <p style={{ margin: 0 }}>{officialContent.designTeam}</p>
-        </div>
+      {(officialContent.developerTeam || []).length > 0 && (
+        <section className="stack-sm">
+          <SectionHeader
+            title="Developer Team"
+            icon={<Code2 size={18} />}
+            trailing={`${(officialContent.developerTeam || []).filter((d) => !q || `${d.name} ${d.details || ''}`.toLowerCase().includes(q)).length}`}
+          />
+          <div className="grid-2">
+            {(officialContent.developerTeam || [])
+              .filter((d) => !q || `${d.name} ${d.details || ''}`.toLowerCase().includes(q))
+              .map((d) => (
+                <div key={d.name} className="fest-card fest-card-secondary fest-card-pad">
+                  <div style={{ fontWeight: 700 }}>{d.name}</div>
+                  {d.details ? (
+                    <div className="muted-text" style={{ fontSize: '0.84rem' }}>{d.details}</div>
+                  ) : null}
+                </div>
+              ))}
+          </div>
+        </section>
       )}
     </div>
   );
@@ -375,10 +390,19 @@ export const AboutFestivalPage: React.FC = () => {
         </div>
       )}
 
-      {officialContent.designTeam && (
+      {(officialContent.developerTeam || []).length > 0 && (
         <div className="fest-card fest-card-pad stack-sm">
-          <SectionHeader title="Design Team" icon={<Palette size={18} />} />
-          <p style={{ margin: 0 }}>{officialContent.designTeam}</p>
+          <SectionHeader title="Developer Team" icon={<Code2 size={18} />} />
+          <div className="grid-2">
+            {(officialContent.developerTeam || []).map((d) => (
+              <div key={d.name}>
+                <div style={{ fontWeight: 700 }}>{d.name}</div>
+                {d.details ? (
+                  <div className="muted-text" style={{ fontSize: '0.84rem' }}>{d.details}</div>
+                ) : null}
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

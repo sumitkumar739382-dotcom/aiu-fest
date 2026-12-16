@@ -20,11 +20,11 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
@@ -227,19 +227,33 @@ fun CommitteeScreen(
                 }
             }
 
-            if (content.designTeam.isNotBlank() && (q.isEmpty() || content.designTeam.lowercase().contains(q))) {
+            val filteredDevs = content.developerTeam.filter {
+                q.isEmpty() || "${it.name} ${it.details}".lowercase().contains(q)
+            }
+            if (filteredDevs.isNotEmpty()) {
                 item {
+                    FestSectionHeader(
+                        title = "Developer Team",
+                        icon = Icons.Rounded.Code,
+                        trailing = "${filteredDevs.size}"
+                    )
+                }
+                items(filteredDevs, key = { "dev_${it.name}" }) { dev ->
                     FestCard(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)) {
                         Column(modifier = Modifier.padding(FestSpacing.md)) {
-                            FestSectionHeader(
-                                title = "Design Team",
-                                icon = Icons.Rounded.Palette
-                            )
-                            Spacer(modifier = Modifier.height(FestSpacing.xs))
                             Text(
-                                text = content.designTeam,
-                                style = MaterialTheme.typography.bodyMedium
+                                text = dev.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
                             )
+                            if (dev.details.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = dev.details,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }

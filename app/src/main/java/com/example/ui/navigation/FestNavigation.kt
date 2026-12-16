@@ -73,6 +73,7 @@ import com.example.ui.screens.AdminPanelScreen
 import com.example.ui.screens.CommitteeScreen
 import com.example.ui.screens.EventDetailScreen
 import com.example.ui.screens.EventsScreen
+import com.example.ui.screens.GalleryScreen
 import com.example.ui.screens.HelpScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.NoticeDetailScreen
@@ -102,6 +103,7 @@ object FestRoutes {
     const val REGISTRATION = "registration"
     const val RULES_INFO = "rules_info"
     const val ABOUT = "about"
+    const val GALLERY = "gallery"
     const val STAFF_LOGIN = "staff_login"
     const val ADMIN = "admin"
 
@@ -153,6 +155,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
     val contingentsState by viewModel.contingentsState.collectAsStateWithLifecycle()
     val emergencyContactsState by viewModel.emergencyContactsState.collectAsStateWithLifecycle()
     val highlightsState by viewModel.highlightsState.collectAsStateWithLifecycle()
+    val galleryState by viewModel.galleryState.collectAsStateWithLifecycle()
     val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
     val unreadNoticesCount by viewModel.unreadNoticesCount.collectAsStateWithLifecycle()
     val staffSession by viewModel.staffSession.collectAsStateWithLifecycle()
@@ -369,6 +372,8 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onNavigateToCommittee = { navController.navigate(FestRoutes.COMMITTEE) },
                                         onNavigateToRulesInfo = { navController.navigate(FestRoutes.RULES_INFO) },
                                         onNavigateToAbout = { navController.navigate(FestRoutes.ABOUT) },
+                                        galleryState = galleryState,
+                                        onNavigateToGallery = { navController.navigate(FestRoutes.GALLERY) },
                                         onShowMessage = viewModel::showMessage
                                     )
                                 }
@@ -508,6 +513,13 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         content = officialContent,
                                         onBack = { navController.popBackStack() },
                                         onShowMessage = viewModel::showMessage
+                                    )
+                                }
+
+                                composable(FestRoutes.GALLERY) {
+                                    GalleryScreen(
+                                        galleryState = galleryState,
+                                        onBack = { navController.popBackStack() }
                                     )
                                 }
 

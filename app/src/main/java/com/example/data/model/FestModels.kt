@@ -10,21 +10,32 @@ enum class StaffRole(val wireValue: String) {
     PUBLIC("public"),
     OFFICIAL("official"),
     ORGANISER("organiser"),
-    DEVELOPER("developer");
+    DEVELOPER("developer"),
+    SUPER_ADMIN("super_admin");
+
+    fun isSuperAdmin(): Boolean = this == DEVELOPER || this == SUPER_ADMIN
 
     companion object {
         fun fromWire(value: String?): StaffRole = when (value?.lowercase()) {
+            "super_admin" -> SUPER_ADMIN
             "developer" -> DEVELOPER
             "organiser" -> ORGANISER
             "official" -> OFFICIAL
             else -> PUBLIC
+        }
+
+        fun displayName(role: String?): String = when (role?.lowercase()) {
+            "developer", "super_admin" -> "Super Admin"
+            "organiser" -> "Admin / Organiser"
+            "official" -> "Official"
+            else -> "Public"
         }
     }
 }
 
 object RoleGuard {
     fun canAccessAdmin(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && (role == StaffRole.OFFICIAL || role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+        return !disabled && (role == StaffRole.OFFICIAL || role == StaffRole.ORGANISER || role.isSuperAdmin())
     }
 
     fun canPostNotices(role: StaffRole, disabled: Boolean): Boolean {
@@ -32,39 +43,39 @@ object RoleGuard {
     }
 
     fun canManageNotices(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+        return !disabled && (role == StaffRole.ORGANISER || role.isSuperAdmin())
     }
 
     fun canManageFestivalContent(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+        return !disabled && (role == StaffRole.ORGANISER || role.isSuperAdmin())
     }
 
     fun canRunImports(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+        return !disabled && (role == StaffRole.ORGANISER || role.isSuperAdmin())
     }
 
     fun canManageParticipants(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+        return !disabled && (role == StaffRole.ORGANISER || role.isSuperAdmin())
     }
 
     fun canSendPushNotifications(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER)
+        return !disabled && (role == StaffRole.ORGANISER || role.isSuperAdmin())
     }
 
     fun canManageStaffAccounts(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && role == StaffRole.DEVELOPER
+        return !disabled && role.isSuperAdmin()
     }
 
     fun canViewAuditLog(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && role == StaffRole.DEVELOPER
+        return !disabled && role.isSuperAdmin()
     }
 
     fun canToggleMaintenance(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && role == StaffRole.DEVELOPER
+        return !disabled && role.isSuperAdmin()
     }
 
     fun canManageEmergencyContacts(role: StaffRole, disabled: Boolean): Boolean {
-        return !disabled && role == StaffRole.DEVELOPER
+        return !disabled && role.isSuperAdmin()
     }
 }
 
@@ -312,6 +323,17 @@ data class ParticipantRecord(
     val importId: String = "",
     val createdBy: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null
+)
+
+@IgnoreExtraProperties
+data class GalleryItem(
+    @DocumentId val id: String = "",
+    val title: String = "",
+    val caption: String = "",
+    val day: Int = 1,
+    val imageKey: String = "bhu_hero",
+    val featured: Boolean = false,
+    val order: Int = 0
 )
 
 @IgnoreExtraProperties

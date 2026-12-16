@@ -10,6 +10,7 @@ import { VenueDetailPage } from './pages/VenueDetailPage';
 import { NoticesPage } from './pages/NoticesPage';
 import { NoticeDetailPage } from './pages/NoticeDetailPage';
 import { HelpPage } from './pages/HelpPage';
+import { GalleryPage } from './pages/GalleryPage';
 import { AboutFestivalPage, CommitteePage, RegistrationPage, RulesInfoPage } from './pages/FestivalInfoPages';
 import { SettingsPage } from './pages/SettingsPage';
 import { StaffAuthPage } from './pages/StaffAuthPage';
@@ -29,6 +30,7 @@ export const App: React.FC = () => {
             <Route path="/notices" element={<NoticesPage />} />
             <Route path="/notices/:noticeId" element={<NoticeDetailPage />} />
             <Route path="/help" element={<HelpPage />} />
+            <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/committee" element={<CommitteePage />} />
             <Route path="/registration" element={<RegistrationPage />} />
             <Route path="/rules-info" element={<RulesInfoPage />} />

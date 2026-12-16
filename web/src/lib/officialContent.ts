@@ -4,6 +4,7 @@ import type {
   Contingent,
   EmergencyContact,
   FestEvent,
+  GalleryItem,
   Highlight,
   Notice,
   OfficialFestContent,
@@ -20,6 +21,7 @@ export interface SampleFestBundle {
   contingents: Contingent[];
   emergencyContacts: EmergencyContact[];
   highlights: Highlight[];
+  gallery: GalleryItem[];
   performersByEvent: Record<string, Performer[]>;
 }
 
@@ -70,6 +72,7 @@ export function getBundledSampleBundle(): SampleFestBundle {
   const rawContingents = (s.contingents as Array<Partial<Contingent>>) || [];
   const rawEmergency = (s.emergencyContacts as Array<Partial<EmergencyContact>>) || [];
   const rawHighlights = (s.highlights as Array<Partial<Highlight>>) || [];
+  const rawGallery = (s.gallery as Array<Partial<GalleryItem>>) || [];
   const rawPerformers = (s.performersByEvent as Record<string, Array<Partial<Performer>>>) || {};
 
   const venues: Venue[] = rawVenues.map((v) =>
@@ -148,6 +151,16 @@ export function getBundledSampleBundle(): SampleFestBundle {
     order: h.order ?? 0,
   }));
 
+  const gallery: GalleryItem[] = rawGallery.map((g, idx) => ({
+    id: g.id || `gal_${idx + 1}`,
+    title: g.title || '',
+    caption: g.caption || '',
+    day: g.day ?? 1,
+    imageKey: g.imageKey || 'bhu_hero',
+    featured: Boolean(g.featured),
+    order: g.order ?? idx + 1,
+  }));
+
   const performersByEvent: Record<string, Performer[]> = {};
   for (const [evId, arr] of Object.entries(rawPerformers)) {
     performersByEvent[evId] = arr
@@ -164,5 +177,5 @@ export function getBundledSampleBundle(): SampleFestBundle {
       .sort((a, b) => a.order - b.order);
   }
 
-  return { events, venues, notices, contingents, emergencyContacts, highlights, performersByEvent };
+  return { events, venues, notices, contingents, emergencyContacts, highlights, gallery, performersByEvent };
 }

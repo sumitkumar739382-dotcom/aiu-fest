@@ -1,9 +1,11 @@
 import type { Timestamp } from 'firebase/firestore';
 
-export type StaffRole = 'public' | 'official' | 'organiser' | 'developer';
+export type StaffRole = 'public' | 'official' | 'organiser' | 'developer' | 'super_admin';
 
 export function parseStaffRole(raw?: string | null): StaffRole {
   switch ((raw || '').toLowerCase()) {
+    case 'super_admin':
+      return 'super_admin';
     case 'developer':
       return 'developer';
     case 'organiser':
@@ -15,25 +17,44 @@ export function parseStaffRole(raw?: string | null): StaffRole {
   }
 }
 
+export function isSuperAdminRole(role: StaffRole | string): boolean {
+  const norm = role.toLowerCase();
+  return norm === 'developer' || norm === 'super_admin';
+}
+
+export function getRoleDisplayName(role: string): string {
+  switch (role.toLowerCase()) {
+    case 'developer':
+    case 'super_admin':
+      return 'Super Admin';
+    case 'organiser':
+      return 'Admin / Organiser';
+    case 'official':
+      return 'Official';
+    default:
+      return 'Public';
+  }
+}
+
 export const RoleGuard = {
   canAccessAdmin: (role: StaffRole, disabled: boolean) =>
-    !disabled && (role === 'official' || role === 'organiser' || role === 'developer'),
+    !disabled && (role === 'official' || role === 'organiser' || isSuperAdminRole(role)),
   canPostNotices: (role: StaffRole, disabled: boolean) =>
-    !disabled && (role === 'official' || role === 'organiser' || role === 'developer'),
+    !disabled && (role === 'official' || role === 'organiser' || isSuperAdminRole(role)),
   canManageNotices: (role: StaffRole, disabled: boolean) =>
-    !disabled && (role === 'organiser' || role === 'developer'),
+    !disabled && (role === 'organiser' || isSuperAdminRole(role)),
   canManageFestivalContent: (role: StaffRole, disabled: boolean) =>
-    !disabled && (role === 'organiser' || role === 'developer'),
+    !disabled && (role === 'organiser' || isSuperAdminRole(role)),
   canRunImports: (role: StaffRole, disabled: boolean) =>
-    !disabled && (role === 'organiser' || role === 'developer'),
+    !disabled && (role === 'organiser' || isSuperAdminRole(role)),
   canManageParticipants: (role: StaffRole, disabled: boolean) =>
-    !disabled && (role === 'organiser' || role === 'developer'),
+    !disabled && (role === 'organiser' || isSuperAdminRole(role)),
   canManageStaffAccounts: (role: StaffRole, disabled: boolean) =>
-    !disabled && role === 'developer',
+    !disabled && isSuperAdminRole(role),
   canViewAuditLog: (role: StaffRole, disabled: boolean) =>
-    !disabled && role === 'developer',
+    !disabled && isSuperAdminRole(role),
   canToggleMaintenance: (role: StaffRole, disabled: boolean) =>
-    !disabled && role === 'developer',
+    !disabled && isSuperAdminRole(role),
 };
 
 export const INTERNAL_DOMAIN = 'aiuBHU.internal';
@@ -80,7 +101,7 @@ export interface StaffMember {
   userId: string;
   displayName: string;
   email: string;
-  role: 'official' | 'organiser' | 'developer';
+  role: 'official' | 'organiser' | 'developer' | 'super_admin';
   disabled: boolean;
   mustChangePassword: boolean;
   createdBy: string;
@@ -180,6 +201,16 @@ export interface Highlight {
   title: string;
   subtitle: string;
   eventId: string;
+  order: number;
+}
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  caption: string;
+  day: number;
+  imageKey: string;
+  featured: boolean;
   order: number;
 }
 
@@ -329,7 +360,7 @@ export interface OfficialFestContent {
     members: Array<{ name: string; role: string }>;
     coreCommittee: Array<{ name: string; department: string; responsibility: string }>;
   };
-  designTeam: string;
+  developerTeam?: Array<{ name: string; details?: string }>;
 }
 
 export type StaffSessionState =

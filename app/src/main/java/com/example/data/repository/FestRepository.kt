@@ -7,6 +7,7 @@ import com.example.data.model.AuditLogEntry
 import com.example.data.model.Contingent
 import com.example.data.model.EmergencyContact
 import com.example.data.model.FestEvent
+import com.example.data.model.GalleryItem
 import com.example.data.model.Highlight
 import com.example.data.model.Notice
 import com.example.data.model.Performer
@@ -40,6 +41,7 @@ data class SampleFestBundle(
     val contingents: List<Contingent>,
     val emergencyContacts: List<EmergencyContact>,
     val highlights: List<Highlight>,
+    val gallery: List<GalleryItem> = emptyList(),
     val performersByEvent: Map<String, List<Performer>> = emptyMap()
 )
 
@@ -261,7 +263,27 @@ class FestRepository(
                 }
             }
 
-            SampleFestBundle(events, venues, notices, contingents, emergencyContacts, highlights, performersByEvent)
+            val galJson = root.optJSONArray("gallery")
+            val gallery = buildList {
+                if (galJson != null) {
+                    for (i in 0 until galJson.length()) {
+                        val obj = galJson.getJSONObject(i)
+                        add(
+                            GalleryItem(
+                                id = obj.optString("id", "gal_${i + 1}"),
+                                title = obj.optString("title"),
+                                caption = obj.optString("caption"),
+                                day = obj.optInt("day", 1),
+                                imageKey = obj.optString("imageKey", "bhu_hero"),
+                                featured = obj.optBoolean("featured", false),
+                                order = obj.optInt("order", i + 1)
+                            )
+                        )
+                    }
+                }
+            }
+
+            SampleFestBundle(events, venues, notices, contingents, emergencyContacts, highlights, gallery, performersByEvent)
         } catch (_: Exception) {
             emptySampleBundle()
         }
@@ -503,6 +525,12 @@ class FestRepository(
                         LEGACY_SPANDAN_EVENT_ID_REGEX.matches(it.eventId)
                 }
                 .sortedBy { it.order }
+        }
+
+    fun observeGallery(): Flow<List<GalleryItem>> =
+        observePublicCollection("gallery", bundledSample.gallery) { snap ->
+            snap.toObjects(GalleryItem::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                .sortedWith(compareBy<GalleryItem> { it.day }.thenBy { it.order })
         }
 
     private companion object {

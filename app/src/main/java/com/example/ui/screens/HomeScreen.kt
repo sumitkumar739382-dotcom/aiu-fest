@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
@@ -37,6 +39,7 @@ import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Badge
@@ -48,7 +51,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +72,7 @@ import com.example.R
 import com.example.data.model.AppConfig
 import com.example.data.model.Contingent
 import com.example.data.model.EmergencyContact
+import com.example.data.model.GalleryItem
 import com.example.data.model.Highlight
 import com.example.data.model.OfficialFestContent
 import com.example.data.model.RoleGuard
@@ -83,8 +89,10 @@ import com.example.ui.theme.BhuSaffronDeep
 import com.example.ui.theme.FestCardDefaults
 import com.example.ui.theme.FestDimens
 import com.example.ui.theme.FestSpacing
+import com.example.ui.theme.KashiGold
 import com.example.ui.viewmodel.StaffSessionState
 import com.example.ui.viewmodel.UiState
+import kotlinx.coroutines.delay
 
 private data class QuickServiceTile(
     val title: String,
@@ -116,6 +124,8 @@ fun HomeScreen(
     onNavigateToCommittee: () -> Unit = {},
     onNavigateToRulesInfo: () -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
+    galleryState: UiState<List<GalleryItem>> = UiState.Success(emptyList()),
+    onNavigateToGallery: () -> Unit = {},
     onShowMessage: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -140,6 +150,15 @@ fun HomeScreen(
                 icon = Icons.Rounded.LocationOn,
                 testTag = "tile_venues",
                 onClick = onNavigateToVenues
+            )
+        )
+        add(
+            QuickServiceTile(
+                title = stringResource(R.string.tile_gallery),
+                subtitle = stringResource(R.string.tile_gallery_sub),
+                icon = Icons.Rounded.PhotoLibrary,
+                testTag = "tile_gallery",
+                onClick = onNavigateToGallery
             )
         )
         add(
@@ -443,6 +462,133 @@ fun HomeScreen(
                             text = stringResource(R.string.view_brochure),
                             maxLines = 1
                         )
+                    }
+                }
+            }
+        }
+
+        // Gallery Auto-Scroll Carousel (Selected Images)
+        val featuredGallery = (galleryState as? UiState.Success)?.data
+            ?.filter { it.featured }
+            ?.sortedBy { it.order }
+            .orEmpty()
+        if (featuredGallery.isNotEmpty()) {
+            item {
+                val pagerState = rememberPagerState(pageCount = { featuredGallery.size })
+                LaunchedEffect(featuredGallery.size) {
+                    if (featuredGallery.size > 1) {
+                        while (true) {
+                            delay(3500L)
+                            val next = (pagerState.currentPage + 1) % featuredGallery.size
+                            pagerState.animateScrollToPage(next)
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FestSectionHeader(
+                        title = stringResource(R.string.gallery_carousel_title),
+                        icon = Icons.Rounded.PhotoLibrary
+                    )
+                    TextButton(onClick = onNavigateToGallery) {
+                        Text(stringResource(R.string.view_all_gallery))
+                    }
+                }
+                Spacer(modifier = Modifier.height(FestSpacing.xs))
+                Card(
+                    shape = FestDimens.CardShape,
+                    border = BorderStroke(1.5.dp, KashiGold),
+                    elevation = FestCardDefaults.elevation(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onNavigateToGallery)
+                ) {
+                    Box(modifier = Modifier.height(200.dp)) {
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize()
+                        ) { page ->
+                            val item = featuredGallery[page]
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                Image(
+                                    painter = painterResource(id = galleryDrawableForKey(item.imageKey)),
+                                    contentDescription = item.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colors = listOf(
+                                                    Color(0x1814080A),
+                                                    Color(0xDE380A0E)
+                                                )
+                                            )
+                                        )
+                                )
+                                Column(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(FestSpacing.md)
+                                ) {
+                                    Surface(
+                                        color = BhuSaffronDeep,
+                                        shape = FestDimens.PillShape
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.day_format, item.day),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(FestSpacing.xxs))
+                                    Text(
+                                        text = item.title,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (item.caption.isNotBlank()) {
+                                        Text(
+                                            text = item.caption,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color(0xFFFDF6EA),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (featuredGallery.size > 1) {
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(FestSpacing.md),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                repeat(featuredGallery.size) { idx ->
+                                    val selected = pagerState.currentPage == idx
+                                    Box(
+                                        modifier = Modifier
+                                            .size(width = if (selected) 18.dp else 8.dp, height = 8.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (selected) KashiGold else Color.White.copy(alpha = 0.5f)
+                                            )
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

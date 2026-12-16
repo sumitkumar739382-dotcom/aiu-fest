@@ -21,6 +21,7 @@ import com.example.data.model.AuditLogEntry
 import com.example.data.model.Contingent
 import com.example.data.model.EmergencyContact
 import com.example.data.model.FestEvent
+import com.example.data.model.GalleryItem
 import com.example.data.model.Highlight
 import com.example.data.model.ImportBatchRecord
 import com.example.data.model.Notice
@@ -152,6 +153,11 @@ class FestViewModel(
     val highlightsState: StateFlow<UiState<List<Highlight>>> = repository.observeHighlights()
         .map<List<Highlight>, UiState<List<Highlight>>> { UiState.Success(it) }
         .catch { err -> emit(UiState.Error(extractErrorMessage(err, "Failed to load highlights"))) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Loading)
+
+    val galleryState: StateFlow<UiState<List<GalleryItem>>> = repository.observeGallery()
+        .map<List<GalleryItem>, UiState<List<GalleryItem>>> { UiState.Success(it) }
+        .catch { err -> emit(UiState.Error(extractErrorMessage(err, "Failed to load gallery"))) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Loading)
 
     fun observePerformers(eventId: String): kotlinx.coroutines.flow.Flow<List<Performer>> =

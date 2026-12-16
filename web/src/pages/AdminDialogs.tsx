@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Edit2, Plus, Trash2 } from 'lucide-react';
 import { observePerformers } from '../lib/festRepository';
 import { BhuCampusMap } from '../components/CommonUI';
-import type { Contingent, FestEvent, Notice, Performer, StaffMember, Venue } from '../types/fest';
+import { getRoleDisplayName, isSuperAdminRole, type Contingent, type FestEvent, type Notice, type Performer, type StaffMember, type Venue } from '../types/fest';
 
 export const EventEditorModal: React.FC<{
   initial: FestEvent | null;
@@ -563,9 +563,9 @@ export const StaffEditorModal: React.FC<{
   const [saving, setSaving] = useState(false);
 
   const isSelf = initial !== null && initial.id === currentUid;
-  const isOnlyActiveDev = initial !== null && initial.role === 'developer' && !initial.disabled && activeDeveloperCount <= 1;
-  const invalidSelf = isSelf && (role !== 'developer' || disabled);
-  const invalidLastDev = isOnlyActiveDev && (role !== 'developer' || disabled);
+  const isOnlyActiveDev = initial !== null && isSuperAdminRole(initial.role) && !initial.disabled && activeDeveloperCount <= 1;
+  const invalidSelf = isSelf && (!isSuperAdminRole(role) || disabled);
+  const invalidLastDev = isOnlyActiveDev && (!isSuperAdminRole(role) || disabled);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -608,15 +608,15 @@ export const StaffEditorModal: React.FC<{
         <div>
           <label className="field-label">Role (enforced in Firestore)</label>
           <div className="chip-row">
-            {(['official', 'organiser', 'developer'] as const).map((r) => (
+            {(['official', 'organiser', 'super_admin', 'developer'] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 className={`chip ${role === r ? 'active' : ''}`}
-                disabled={isSelf || (isOnlyActiveDev && r !== 'developer')}
+                disabled={isSelf || (isOnlyActiveDev && !isSuperAdminRole(r))}
                 onClick={() => setRole(r)}
               >
-                {r}
+                {r === 'developer' ? 'Super Admin (Dev)' : getRoleDisplayName(r)}
               </button>
             ))}
           </div>
@@ -632,12 +632,12 @@ export const StaffEditorModal: React.FC<{
         </label>
         {isSelf && (
           <div style={{ color: 'var(--alert-crimson)', fontSize: '0.82rem' }}>
-            You cannot demote or disable your own developer account.
+            You cannot demote or disable your own super admin account.
           </div>
         )}
         {!isSelf && isOnlyActiveDev && (
           <div style={{ color: 'var(--alert-crimson)', fontSize: '0.82rem' }}>
-            Last active developer cannot be demoted or disabled.
+            Last active super admin cannot be demoted or disabled.
           </div>
         )}
         <div className="row-between">

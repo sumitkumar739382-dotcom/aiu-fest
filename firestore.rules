@@ -46,7 +46,7 @@ service cloud.firestore {
       return data.userId is string && data.userId.size() >= 2 && data.userId.size() <= 64 &&
              data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 100 &&
              (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
-             data.role in ['official', 'organiser', 'developer'] &&
+             data.role in ['official', 'organiser', 'developer', 'super_admin'] &&
              data.disabled is bool &&
              data.mustChangePassword is bool &&
              data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
@@ -389,18 +389,29 @@ service cloud.firestore {
       allow get: if isValidId(highlightId);
       allow list: if true;
 
-      allow create: if isStaffWith(['organiser', 'developer']) &&
+      allow create: if isStaffWith(['organiser', 'developer', 'super_admin']) &&
                        isValidId(highlightId) &&
                        incoming().keys().hasAll(['title', 'subtitle', 'eventId', 'order']) &&
                        incoming().keys().hasOnly(['title', 'subtitle', 'eventId', 'order']) &&
                        isValidHighlight(incoming());
 
-      allow update: if isStaffWith(['organiser', 'developer']) &&
+      allow update: if isStaffWith(['organiser', 'developer', 'super_admin']) &&
                        isValidId(highlightId) &&
                        isValidHighlight(incoming()) &&
                        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'eventId', 'order']);
 
-      allow delete: if isStaffWith(['organiser', 'developer']) && isValidId(highlightId);
+      allow delete: if isStaffWith(['organiser', 'developer', 'super_admin']) && isValidId(highlightId);
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+
+      allow create, update: if isStaffWith(['organiser', 'developer', 'super_admin']) &&
+                               isValidId(itemId) &&
+                               incoming().keys().hasAll(['title', 'caption', 'day', 'imageKey', 'featured', 'order']);
+
+      allow delete: if isStaffWith(['organiser', 'developer', 'super_admin']) && isValidId(itemId);
     }
 
     match /auditLog/{logId} {

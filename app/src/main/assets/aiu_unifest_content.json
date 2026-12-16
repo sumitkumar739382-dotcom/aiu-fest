@@ -1163,5 +1163,22 @@
    }
   ]
  },
- "designTeam": "Kashi Yuva Mahotsav design team: Dr. Ashish Kumar Gupta (Asst. Professor, Applied Arts) with students of Applied Arts"
+ "developerTeam": [
+  {
+   "name": "Ambuj Singh",
+   "details": "B.Sc. Maths (Hons.), 3rd Year"
+  },
+  {
+   "name": "Sumit Kumar",
+   "details": "B.Sc. Stats (Hons.), 3rd Year"
+  },
+  {
+   "name": "Satvik Patwardhan",
+   "details": ""
+  },
+  {
+   "name": "Raj Srivastava",
+   "details": "M.Sc. Computer Science, 1st Year"
+  }
+ ]
 }

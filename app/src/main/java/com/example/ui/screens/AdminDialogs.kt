@@ -549,12 +549,12 @@ fun StaffEditorDialog(
 
     val isSelf = initial != null && initial.id == currentUid
     val isOnlyActiveDeveloper = initial != null &&
-        initial.role.equals("developer", ignoreCase = true) &&
+        com.example.data.model.StaffRole.fromWire(initial.role).isSuperAdmin() &&
         !initial.disabled &&
         activeDeveloperCount <= 1
 
-    val wouldRemoveLastDeveloper = isOnlyActiveDeveloper && (role != "developer" || disabled)
-    val wouldSelfDemoteOrDisable = isSelf && (role != "developer" || disabled)
+    val wouldRemoveLastDeveloper = isOnlyActiveDeveloper && (!com.example.data.model.StaffRole.fromWire(role).isSuperAdmin() || disabled)
+    val wouldSelfDemoteOrDisable = isSelf && (!com.example.data.model.StaffRole.fromWire(role).isSuperAdmin() || disabled)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -583,12 +583,17 @@ fun StaffEditorDialog(
 
                 Text("Role (enforced in Firestore)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                    listOf("official", "organiser", "developer").forEach { r ->
+                    listOf("official", "organiser", "super_admin", "developer").forEach { r ->
                         FilterChip(
                             selected = role == r,
-                            enabled = !isSelf && !(isOnlyActiveDeveloper && r != "developer"),
+                            enabled = !isSelf && !(isOnlyActiveDeveloper && !com.example.data.model.StaffRole.fromWire(r).isSuperAdmin()),
                             onClick = { role = r },
-                            label = { Text(r) }
+                            label = {
+                                Text(
+                                    if (r == "developer") "Super Admin (Dev)"
+                                    else com.example.data.model.StaffRole.displayName(r)
+                                )
+                            }
                         )
                     }
                 }

@@ -12,6 +12,7 @@ import com.example.data.model.HowToReachInfo
 import com.example.data.model.LogisticsInfo
 import com.example.data.model.OfficialContact
 import com.example.data.model.OfficialEventSpec
+import com.example.data.model.DeveloperTeamMember
 import com.example.data.model.OfficialFestContent
 import com.example.data.model.OfficialVenueInfo
 import com.example.data.model.OrganisingCommitteeInfo
@@ -201,7 +202,12 @@ class OfficialContentRepository(private val context: Context?) {
                 judgmentAndAppeals = judgmentAndAppeals,
                 about = about,
                 organisingCommittee = organisingCommittee,
-                designTeam = root.optString("designTeam")
+                developerTeam = root.optJSONArray("developerTeam").mapObjects {
+                    DeveloperTeamMember(
+                        name = it.optString("name"),
+                        details = it.optString("details")
+                    )
+                }
             )
         }
 

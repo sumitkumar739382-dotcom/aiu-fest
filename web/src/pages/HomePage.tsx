@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   BookmarkCheck,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Download,
   ExternalLink,
   FileText,
   Gavel,
   IdCard,
+  Images,
   Info,
   Landmark,
   Mail,
@@ -21,9 +24,11 @@ import {
   Users,
 } from 'lucide-react';
 import { useFest } from '../context/FestContext';
+import { formatDay } from '../i18n/strings';
 import { officialContent } from '../lib/officialContent';
 import { RoleGuard } from '../types/fest';
 import { getHighlightImage, SectionHeader, StateContainer } from '../components/CommonUI';
+import { resolveGalleryImage } from './GalleryPage';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -33,10 +38,27 @@ export const HomePage: React.FC = () => {
     appConfig,
     contingentsState,
     highlightsState,
+    galleryState,
     emergencyContactsState,
     unreadNoticesCount,
     staffSession,
   } = useFest();
+
+  const selectedGallery = galleryState.data
+    .filter((g) => g.featured)
+    .sort((a, b) => a.order - b.order);
+  const [carouselIdx, setCarouselIdx] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+
+  useEffect(() => {
+    if (selectedGallery.length <= 1 || carouselPaused) return;
+    const timer = window.setInterval(() => {
+      setCarouselIdx((prev) => (prev + 1) % selectedGallery.length);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [selectedGallery.length, carouselPaused]);
+
+  const activeSlide = selectedGallery.length > 0 ? selectedGallery[carouselIdx % selectedGallery.length] : null;
 
   const myContingent = contingentsState.data.find((c) => c.id === prefs.myContingentId);
   const isStaffAdmin =
@@ -50,6 +72,7 @@ export const HomePage: React.FC = () => {
   const tiles = [
     { title: strings.tile_events, sub: strings.tile_events_sub, icon: Calendar, to: '/events' },
     { title: strings.tile_venues, sub: strings.tile_venues_sub, icon: Compass, to: '/venues' },
+    { title: strings.tile_gallery, sub: strings.tile_gallery_sub, icon: Images, to: '/gallery' },
     { title: strings.tile_registration, sub: strings.tile_registration_sub, icon: Landmark, to: '/registration' },
     { title: strings.tile_committee, sub: strings.tile_committee_sub, icon: IdCard, to: '/committee' },
     { title: strings.tile_rules_info, sub: strings.tile_rules_info_sub, icon: Gavel, to: '/rules-info' },
@@ -138,6 +161,74 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Gallery Auto-Scroll Carousel (Selected Images) */}
+      {activeSlide && (
+        <section className="stack-sm">
+          <div className="row-between">
+            <SectionHeader title={strings.gallery_carousel_title} icon={<Images size={18} />} />
+            <button
+              type="button"
+              className="btn-ghost"
+              style={{ fontSize: '0.84rem', fontWeight: 700, padding: '4px 8px' }}
+              onClick={() => navigate('/gallery')}
+            >
+              {strings.view_all_gallery}
+            </button>
+          </div>
+          <div
+            className="fest-card gallery-carousel"
+            onMouseEnter={() => setCarouselPaused(true)}
+            onMouseLeave={() => setCarouselPaused(false)}
+          >
+            <div className="gallery-slide" onClick={() => navigate('/gallery')}>
+              <img src={resolveGalleryImage(activeSlide.imageKey)} alt={activeSlide.title} />
+              <div className="gallery-slide-scrim">
+                <span className="pill pill-saffron-solid">
+                  {formatDay(prefs.languageCode, activeSlide.day)}
+                </span>
+                <div className="gallery-slide-title">{activeSlide.title}</div>
+                {activeSlide.caption ? (
+                  <div className="gallery-slide-caption">{activeSlide.caption}</div>
+                ) : null}
+              </div>
+            </div>
+            {selectedGallery.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="gallery-nav-btn prev"
+                  aria-label="Previous photo"
+                  onClick={() =>
+                    setCarouselIdx((prev) => (prev - 1 + selectedGallery.length) % selectedGallery.length)
+                  }
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="gallery-nav-btn next"
+                  aria-label="Next photo"
+                  onClick={() => setCarouselIdx((prev) => (prev + 1) % selectedGallery.length)}
+                >
+                  <ChevronRight size={18} />
+                </button>
+                <div className="gallery-dots">
+                  {selectedGallery.map((item, i) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`gallery-dot ${i === carouselIdx % selectedGallery.length ? 'active' : ''}`}
+                      aria-label={`Slide ${i + 1}`}
+                      onClick={() => setCarouselIdx(i)}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Quick Access Grid */}
       <section className="stack-sm">
