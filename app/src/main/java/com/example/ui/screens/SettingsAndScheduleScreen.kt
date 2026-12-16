@@ -494,7 +494,8 @@ internal fun buildReportProblemIntent(): Intent {
     }
 
     return Intent(Intent.ACTION_SENDTO).apply {
-        data = Uri.parse("mailto:demogorgan1373@gmail.com")
+        data = Uri.parse("mailto:ambujsingh.sci.2024@bhu.ac.in")
+        putExtra(Intent.EXTRA_CC, arrayOf("sumitkumar.sci.2024@bhu.ac.in"))
         putExtra(Intent.EXTRA_SUBJECT, "AIU Youth Fest - Problem report")
         putExtra(Intent.EXTRA_TEXT, body)
     }

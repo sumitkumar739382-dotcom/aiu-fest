@@ -86,6 +86,7 @@ import com.example.ui.screens.EventsScreen
 import com.example.ui.screens.GalleryScreen
 import com.example.ui.screens.HelpScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.MessagesScreen
 import com.example.ui.screens.NoticeDetailScreen
 import com.example.ui.screens.NoticesScreen
 import com.example.ui.screens.RegistrationScreen
@@ -114,6 +115,7 @@ object FestRoutes {
     const val REGISTRATION = "registration"
     const val RULES_INFO = "rules_info"
     const val ABOUT = "about"
+    const val MESSAGES = "messages"
     const val GALLERY = "gallery"
     const val STAFF_LOGIN = "staff_login"
     const val ADMIN = "admin"
@@ -418,6 +420,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onNavigateToCommittee = { navController.navigate(FestRoutes.COMMITTEE) },
                                         onNavigateToRulesInfo = { navController.navigate(FestRoutes.RULES_INFO) },
                                         onNavigateToAbout = { navController.navigate(FestRoutes.ABOUT) },
+                                        onNavigateToMessages = { navController.navigate(FestRoutes.MESSAGES) },
                                         galleryState = galleryState,
                                         onNavigateToGallery = { navController.navigate(FestRoutes.GALLERY) },
                                         onShowMessage = viewModel::showMessage
@@ -567,6 +570,10 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         galleryState = galleryState,
                                         onBack = { navController.popBackStack() }
                                     )
+                                }
+
+                                composable(FestRoutes.MESSAGES) {
+                                    MessagesScreen(onBack = { navController.popBackStack() })
                                 }
 
                                 composable(FestRoutes.SETTINGS) {

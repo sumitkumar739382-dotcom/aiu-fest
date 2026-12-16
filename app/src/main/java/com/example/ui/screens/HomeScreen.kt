@@ -124,6 +124,7 @@ fun HomeScreen(
     onNavigateToCommittee: () -> Unit = {},
     onNavigateToRulesInfo: () -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
+    onNavigateToMessages: () -> Unit = {},
     galleryState: UiState<List<GalleryItem>> = UiState.Success(emptyList()),
     onNavigateToGallery: () -> Unit = {},
     onShowMessage: (String) -> Unit = {}
@@ -195,6 +196,15 @@ fun HomeScreen(
                 icon = Icons.Rounded.Info,
                 testTag = "tile_about",
                 onClick = onNavigateToAbout
+            )
+        )
+        add(
+            QuickServiceTile(
+                title = "Messages",
+                subtitle = "Official messages from AIU & BHU dignitaries",
+                icon = Icons.Rounded.Info,
+                testTag = "tile_messages",
+                onClick = onNavigateToMessages
             )
         )
         add(

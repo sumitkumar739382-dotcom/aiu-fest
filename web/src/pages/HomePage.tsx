@@ -17,6 +17,7 @@ import {
   Landmark,
   Mail,
   Megaphone,
+  MessageSquareQuote,
   Phone,
   Settings,
   ShieldAlert,
@@ -77,6 +78,7 @@ export const HomePage: React.FC = () => {
     { title: strings.tile_committee, sub: strings.tile_committee_sub, icon: IdCard, to: '/committee' },
     { title: strings.tile_rules_info, sub: strings.tile_rules_info_sub, icon: Gavel, to: '/rules-info' },
     { title: strings.tile_about, sub: strings.tile_about_sub, icon: Info, to: '/about' },
+    { title: 'Messages', sub: 'Official messages from AIU & BHU dignitaries', icon: MessageSquareQuote, to: '/messages' },
     {
       title: strings.tile_notices,
       sub: strings.tile_notices_sub,

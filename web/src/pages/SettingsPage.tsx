@@ -51,7 +51,9 @@ export const SettingsPage: React.FC = () => {
       `Platform: Web (${navigator.platform || 'Browser'})`,
       `Browser: ${navigator.userAgent}`,
     ].join('\n');
-    return `mailto:demogorgan1373@gmail.com?subject=${encodeURIComponent(
+    return `mailto:ambujsingh.sci.2024@bhu.ac.in?cc=${encodeURIComponent(
+      'sumitkumar.sci.2024@bhu.ac.in',
+    )}&subject=${encodeURIComponent(
       'AIU Youth Fest - Problem report',
     )}&body=${encodeURIComponent(body)}`;
   }, []);

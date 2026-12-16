@@ -12,6 +12,7 @@ import { NoticeDetailPage } from './pages/NoticeDetailPage';
 import { HelpPage } from './pages/HelpPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { AboutFestivalPage, CommitteePage, RegistrationPage, RulesInfoPage } from './pages/FestivalInfoPages';
+import { MessagesPage } from './pages/MessagesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StaffAuthPage } from './pages/StaffAuthPage';
 import { AdminPage } from './pages/AdminPage';
@@ -54,6 +55,7 @@ export const App: React.FC = () => {
             <Route path="/registration" element={<RegistrationPage />} />
             <Route path="/rules-info" element={<RulesInfoPage />} />
             <Route path="/about" element={<AboutFestivalPage />} />
+            <Route path="/messages" element={<MessagesPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/staff-login" element={<StaffAuthPage />} />
             <Route path="/admin" element={<AdminPage />} />
