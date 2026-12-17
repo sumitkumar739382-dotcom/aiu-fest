@@ -9,6 +9,9 @@ import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Help
@@ -55,8 +59,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -352,7 +360,19 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                         },
                         bottomBar = {
                             if (isMainTab && !useNavRail) {
-                                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.surface)
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.official_footer),
+                                        contentDescription = null,
+                                        modifier = Modifier.matchParentSize(),
+                                        contentScale = ContentScale.Crop,
+                                        alpha = 0.22f
+                                    )
+                                    NavigationBar(containerColor = Color.Transparent) {
                                     MAIN_TABS.forEach { tab ->
                                         val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                                         NavigationBarItem(
@@ -369,14 +389,27 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                             modifier = Modifier.testTag("bottom_tab_${tab.route}")
                                         )
                                     }
+                                    }
                                 }
                             }
                         }
                     ) { innerPadding ->
+                        var showFooter by remember { mutableStateOf(true) }
+                        val footerScrollConnection = remember {
+                            object : NestedScrollConnection {
+                                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                                    if (available.y < -4f) showFooter = false
+                                    else if (available.y > 4f) showFooter = true
+                                    return Offset.Zero
+                                }
+                            }
+                        }
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(innerPadding),
+                                .statusBarsPadding()
+                                .padding(innerPadding)
+                                .nestedScroll(footerScrollConnection),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Image(
@@ -673,12 +706,18 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                 }
                             }
                             }
-                            Image(
-                                painter = painterResource(id = R.drawable.official_footer),
-                                contentDescription = stringResource(R.string.app_name),
-                                modifier = Modifier.fillMaxWidth(),
-                                contentScale = ContentScale.FillWidth
-                            )
+                            AnimatedVisibility(
+                                visible = showFooter,
+                                enter = expandVertically(),
+                                exit = shrinkVertically()
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.official_footer),
+                                    contentDescription = stringResource(R.string.app_name),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    contentScale = ContentScale.FillWidth
+                                )
+                            }
                         }
                     }
                 }
