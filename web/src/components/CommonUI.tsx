@@ -484,7 +484,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       {isMainTab && (
         <aside className="nav-rail" aria-label="Primary navigation">
           <img
-            src="/images/launcher_emblem.jpg"
+            src="/images/launcher_emblem_transparent.png"
             alt={strings.app_name}
             className="nav-rail-brand"
             onClick={() => navigate('/')}
