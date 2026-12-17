@@ -292,7 +292,7 @@ fun SettingsAndScheduleScreen(
                             Spacer(modifier = Modifier.width(FestSpacing.sm))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                Text("Kashi Yuva Mahotsav 2027 • 6th-10th Jan 2027 • v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Kashi Yuva Mahotsav 2027 • 06th-10th Jan 2027 • v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
