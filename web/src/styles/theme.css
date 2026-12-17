@@ -1141,3 +1141,114 @@ a {
   border-color: #fde68a;
   color: #ffffff;
 }
+
+/* ==========================================================================
+   Handmade Block-Print UI Overrides & Unified .site-dock
+   ========================================================================== */
+:root {
+  --radius-card: 0px;
+  --radius-control: 2px;
+  --dock-height: 68px;
+}
+
+.fest-card,
+.btn,
+.chip,
+.fest-input {
+  border-radius: var(--radius-card) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.btn-primary {
+  border-radius: var(--radius-control) !important;
+  border: 1px solid #241415 !important;
+  box-shadow: 3px 3px 0 #80181b !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.content-container {
+  padding-bottom: calc(var(--dock-height) + 16px);
+}
+
+.site-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  height: var(--dock-height);
+  background-color: var(--surface, #fefdf4);
+  border-top: 1px solid var(--border, #dec89a);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  transition: transform 180ms ease-out;
+  overflow: hidden;
+}
+
+.site-dock.dock-hidden {
+  transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-dock {
+    transition: none;
+  }
+}
+
+.site-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/official_footer.png");
+  background-position: bottom center;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.site-dock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 0%, rgba(254, 253, 244, 0.9) 100%);
+  pointer-events: none;
+}
+
+.site-dock-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  border-top: 3px solid transparent;
+  color: var(--ink-muted, #5c4143);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.site-dock-btn.active {
+  border-top-color: #80181b;
+  color: #80181b;
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .site-dock {
+    display: none;
+  }
+  .content-container {
+    padding-bottom: 24px;
+  }
+}
