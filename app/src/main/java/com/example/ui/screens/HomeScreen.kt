@@ -165,6 +165,7 @@ fun HomeScreen(
                 onClick = onNavigateToGallery
             )
         )
+        if (false) {
         add(
             QuickServiceTile(
                 title = stringResource(R.string.tile_registration),
@@ -174,6 +175,7 @@ fun HomeScreen(
                 onClick = onNavigateToRegistration
             )
         )
+        }
         add(
             QuickServiceTile(
                 title = stringResource(R.string.tile_committee),
@@ -239,6 +241,7 @@ fun HomeScreen(
                 onClick = onNavigateToSettings
             )
         )
+        if (false) {
         add(
             QuickServiceTile(
                 title = stringResource(R.string.tile_contingents),
@@ -248,6 +251,7 @@ fun HomeScreen(
                 onClick = onNavigateToHelp
             )
         )
+        }
         add(
             QuickServiceTile(
                 title = stringResource(R.string.tile_settings),
@@ -647,7 +651,7 @@ fun HomeScreen(
         }
 
         // Registration Deadlines & Fee Summary Card
-        if (officialContent.registration.provisionalDeadline.isNotBlank()) {
+        if (false && officialContent.registration.provisionalDeadline.isNotBlank()) {
             item {
                 val reg = officialContent.registration
                 FestCard(

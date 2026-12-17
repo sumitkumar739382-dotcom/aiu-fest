@@ -72,7 +72,6 @@ export const HomePage: React.FC = () => {
     { title: strings.tile_events, sub: strings.tile_events_sub, icon: Calendar, to: '/events' },
     { title: strings.tile_venues, sub: strings.tile_venues_sub, icon: Compass, to: '/venues' },
     { title: strings.tile_gallery, sub: strings.tile_gallery_sub, icon: Images, to: '/gallery' },
-    { title: strings.tile_registration, sub: strings.tile_registration_sub, icon: Landmark, to: '/registration' },
     { title: strings.tile_committee, sub: strings.tile_committee_sub, icon: IdCard, to: '/committee' },
     { title: strings.tile_rules_info, sub: strings.tile_rules_info_sub, icon: Gavel, to: '/rules-info' },
     { title: strings.tile_about, sub: strings.tile_about_sub, icon: Info, to: '/about' },
@@ -86,7 +85,6 @@ export const HomePage: React.FC = () => {
     },
     { title: strings.tile_emergency, sub: strings.tile_emergency_sub, icon: ShieldAlert, to: '/help', emergency: true },
     { title: strings.tile_schedule, sub: strings.tile_schedule_sub, icon: BookmarkCheck, to: '/settings' },
-    { title: strings.tile_contingents, sub: strings.tile_contingents_sub, icon: Users, to: '/help' },
     { title: strings.tile_settings, sub: strings.tile_settings_sub, icon: Settings, to: '/settings' },
     ...(isStaffAdmin
       ? [{ title: strings.tile_admin, sub: strings.tile_admin_sub, icon: ShieldCheck, to: '/admin' }]
@@ -262,7 +260,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Registration Summary */}
-      {reg.provisionalDeadline && (
+      {false && reg.provisionalDeadline && (
         <div
           className="fest-card fest-card-clickable fest-card-secondary fest-card-pad stack-sm"
           onClick={() => navigate('/registration')}

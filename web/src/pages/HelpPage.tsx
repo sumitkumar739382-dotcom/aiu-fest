@@ -145,7 +145,7 @@ export const HelpPage: React.FC = () => {
       )}
 
       {/* Contingent Rules */}
-      {officialContent.contingent.maxStrength > 0 && (
+      {false && officialContent.contingent.maxStrength > 0 && (
         <div className="fest-card fest-card-secondary fest-card-pad stack-sm">
           <div style={{ fontWeight: 700 }}>Max Contingent Strength: {officialContent.contingent.maxStrength}</div>
           <div style={{ fontSize: '0.88rem' }}>{officialContent.contingent.composition}</div>
@@ -158,7 +158,7 @@ export const HelpPage: React.FC = () => {
       )}
 
       {/* Contingents Directory */}
-      <SectionHeader title={strings.contingents_title} icon={<Users size={18} />} />
+      {false && officialContent.contingent.maxStrength > 0 && (
       <div className="search-box">
         <Search size={18} className="search-box-icon" />
         <input
