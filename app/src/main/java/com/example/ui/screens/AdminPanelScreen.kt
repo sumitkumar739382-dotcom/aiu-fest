@@ -21,16 +21,16 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.LockReset
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.automirrored.sharp.Logout
+import androidx.compose.material.icons.sharp.Add
+import androidx.compose.material.icons.sharp.CloudUpload
+import androidx.compose.material.icons.sharp.Delete
+import androidx.compose.material.icons.sharp.Edit
+import androidx.compose.material.icons.sharp.LockReset
+import androidx.compose.material.icons.sharp.NotificationsActive
+import androidx.compose.material.icons.sharp.Schedule
+import androidx.compose.material.icons.sharp.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -144,7 +144,7 @@ fun AdminPanelScreen(
                     title = { Text(stringResource(R.string.tile_admin)) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                            Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                         }
                     }
                 )
@@ -169,7 +169,7 @@ fun AdminPanelScreen(
                     title = { Text(stringResource(R.string.set_new_password_title)) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                            Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                         }
                     }
                 )
@@ -183,7 +183,7 @@ fun AdminPanelScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(Icons.Rounded.LockReset, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Sharp.LockReset, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(FestSpacing.sm))
                 Text(stringResource(R.string.set_new_password_desc), style = MaterialTheme.typography.bodyMedium)
                 Spacer(modifier = Modifier.height(FestSpacing.md))
@@ -278,7 +278,7 @@ fun AdminPanelScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("admin_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 },
                 actions = {
@@ -289,7 +289,7 @@ fun AdminPanelScreen(
                             .testTag("admin_logout_button")
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.Logout,
+                            imageVector = Icons.AutoMirrored.Sharp.Logout,
                             contentDescription = stringResource(R.string.logout_button),
                             modifier = Modifier.size(18.dp)
                         )
@@ -306,35 +306,35 @@ fun AdminPanelScreen(
                     shape = FestDimens.CardShape,
                     modifier = Modifier.testTag("admin_add_event")
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Add Event")
+                    Icon(Icons.Sharp.Add, contentDescription = "Add Event")
                 }
                 "Venues" -> FloatingActionButton(
                     onClick = { showAddVenue = true },
                     shape = FestDimens.CardShape,
                     modifier = Modifier.testTag("admin_add_venue")
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Add Venue")
+                    Icon(Icons.Sharp.Add, contentDescription = "Add Venue")
                 }
                 "Notices" -> FloatingActionButton(
                     onClick = { showNoticeDialog = true },
                     shape = FestDimens.CardShape,
                     modifier = Modifier.testTag("admin_add_notice")
                 ) {
-                    Icon(Icons.Rounded.NotificationsActive, contentDescription = "Publish Notice")
+                    Icon(Icons.Sharp.NotificationsActive, contentDescription = "Publish Notice")
                 }
                 "Contingents" -> FloatingActionButton(
                     onClick = { showAddContingent = true },
                     shape = FestDimens.CardShape,
                     modifier = Modifier.testTag("admin_add_contingent")
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Add Contingent")
+                    Icon(Icons.Sharp.Add, contentDescription = "Add Contingent")
                 }
                 "Dev & Staff" -> FloatingActionButton(
                     onClick = { showAddStaff = true },
                     shape = FestDimens.CardShape,
                     modifier = Modifier.testTag("admin_add_staff")
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Add Staff")
+                    Icon(Icons.Sharp.Add, contentDescription = "Add Staff")
                 }
             }
         }
@@ -393,13 +393,13 @@ fun AdminPanelScreen(
                                             onClick = { managingScheduleEvent = ev },
                                             modifier = Modifier.testTag("admin_manage_performers_${ev.id}")
                                         ) {
-                                            Icon(Icons.Rounded.Schedule, contentDescription = "Manage performers schedule")
+                                            Icon(Icons.Sharp.Schedule, contentDescription = "Manage performers schedule")
                                         }
                                         IconButton(onClick = { editingEvent = ev }) {
-                                            Icon(Icons.Rounded.Edit, contentDescription = "Edit event")
+                                            Icon(Icons.Sharp.Edit, contentDescription = "Edit event")
                                         }
                                         IconButton(onClick = { onDeleteEvent(ev.id) }) {
-                                            Icon(Icons.Rounded.Delete, contentDescription = "Delete event")
+                                            Icon(Icons.Sharp.Delete, contentDescription = "Delete event")
                                         }
                                     }
                                 }
@@ -465,7 +465,7 @@ fun AdminPanelScreen(
                                             onClick = { editingVenue = venue },
                                             modifier = Modifier.testTag("admin_edit_venue_${venue.id}")
                                         ) {
-                                            Icon(Icons.Rounded.Edit, contentDescription = "Edit venue")
+                                            Icon(Icons.Sharp.Edit, contentDescription = "Edit venue")
                                         }
                                     }
                                     Spacer(modifier = Modifier.height(FestSpacing.xs))
@@ -512,7 +512,7 @@ fun AdminPanelScreen(
                                     }
                                     if (canDeleteNotices) {
                                         IconButton(onClick = { onDeleteNotice(notice.id) }) {
-                                            Icon(Icons.Rounded.Delete, contentDescription = "Delete notice")
+                                            Icon(Icons.Sharp.Delete, contentDescription = "Delete notice")
                                         }
                                     }
                                 }
@@ -540,7 +540,7 @@ fun AdminPanelScreen(
                                         Text("${c.state} • ${c.contactPerson}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     IconButton(onClick = { onDeleteContingent(c.id) }) {
-                                        Icon(Icons.Rounded.Delete, contentDescription = "Delete contingent")
+                                        Icon(Icons.Sharp.Delete, contentDescription = "Delete contingent")
                                     }
                                 }
                             }
@@ -593,7 +593,7 @@ fun AdminPanelScreen(
                                 value = participantQuery,
                                 onValueChange = { participantQuery = it },
                                 placeholder = { Text("Filter participants, university, or event") },
-                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Sharp.Search, contentDescription = null) },
                                 singleLine = true,
                                 shape = FestDimens.CardShape,
                                 modifier = Modifier.fillMaxWidth()
@@ -641,7 +641,7 @@ fun AdminPanelScreen(
                                                 .fillMaxWidth()
                                                 .heightIn(min = FestDimens.MinTouchTarget)
                                         ) {
-                                            Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Sharp.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(modifier = Modifier.width(FestSpacing.xs))
                                             Text("Sync Kashi Yuva Mahotsav Data to Firestore")
                                         }
@@ -741,11 +741,11 @@ fun AdminPanelScreen(
                                     }
                                     Row {
                                         IconButton(onClick = { editingStaff = member }) {
-                                            Icon(Icons.Rounded.Edit, contentDescription = "Edit staff")
+                                            Icon(Icons.Sharp.Edit, contentDescription = "Edit staff")
                                         }
                                         if (!isSelf && !isLastActiveDev) {
                                             IconButton(onClick = { onDeleteStaffMember(member.id) }) {
-                                                Icon(Icons.Rounded.Delete, contentDescription = "Delete staff")
+                                                Icon(Icons.Sharp.Delete, contentDescription = "Delete staff")
                                             }
                                         }
                                     }

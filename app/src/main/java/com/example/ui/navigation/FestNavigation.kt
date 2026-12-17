@@ -26,13 +26,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Help
-import androidx.compose.material.icons.rounded.BookmarkAdded
-import androidx.compose.material.icons.rounded.Campaign
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.automirrored.sharp.Help
+import androidx.compose.material.icons.sharp.BookmarkAdded
+import androidx.compose.material.icons.sharp.Campaign
+import androidx.compose.material.icons.sharp.Event
+import androidx.compose.material.icons.sharp.Home
+import androidx.compose.material.icons.sharp.LocationOn
+import androidx.compose.material.icons.sharp.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -149,11 +149,11 @@ private data class BottomTab(
 )
 
 private val MAIN_TABS = listOf(
-    BottomTab(FestRoutes.HOME, R.string.nav_home, Icons.Rounded.Home),
-    BottomTab(FestRoutes.EVENTS, R.string.nav_events, Icons.Rounded.Event),
-    BottomTab(FestRoutes.VENUES, R.string.nav_venues, Icons.Rounded.LocationOn),
-    BottomTab(FestRoutes.NOTICES, R.string.nav_notices, Icons.Rounded.Campaign),
-    BottomTab(FestRoutes.HELP, R.string.nav_help, Icons.AutoMirrored.Rounded.Help)
+    BottomTab(FestRoutes.HOME, R.string.nav_home, Icons.Sharp.Home),
+    BottomTab(FestRoutes.EVENTS, R.string.nav_events, Icons.Sharp.Event),
+    BottomTab(FestRoutes.VENUES, R.string.nav_venues, Icons.Sharp.LocationOn),
+    BottomTab(FestRoutes.NOTICES, R.string.nav_notices, Icons.Sharp.Campaign),
+    BottomTab(FestRoutes.HELP, R.string.nav_help, Icons.AutoMirrored.Sharp.Help)
 )
 
 private val SECONDARY_MAIN_TABS = setOf(
@@ -369,7 +369,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                         contentWindowInsets = WindowInsets(0, 0, 0, 0),
                         snackbarHost = { SnackbarHost(snackbarHostState) },
                         topBar = {
-                            if (false && isMainTab) {
+                            if (false) {
                                 TopAppBar(
                                     colors = TopAppBarDefaults.topAppBarColors(
                                         containerColor = MaterialTheme.colorScheme.background,
@@ -399,7 +399,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                                 }
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Rounded.BookmarkAdded,
+                                                    imageVector = Icons.Sharp.BookmarkAdded,
                                                     contentDescription = stringResource(R.string.my_schedule_title)
                                                 )
                                             }
@@ -409,7 +409,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                             modifier = Modifier.testTag("topbar_settings")
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Settings,
+                                                imageVector = Icons.Sharp.Settings,
                                                 contentDescription = stringResource(R.string.tile_settings)
                                             )
                                         }
@@ -417,47 +417,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                 )
                             }
                         },
-                        bottomBar = {
-                            if (isMainTab && !useNavRail) {
-                                val navColors = if (isDark) {
-                                    NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Color(0xFF241415),
-                                        selectedTextColor = Color(0xFFD5B369),
-                                        indicatorColor = Color(0xFFD5B369),
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                } else {
-                                    NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Color(0xFF7E1616),
-                                        selectedTextColor = Color(0xFF7E1616),
-                                        indicatorColor = Color(0xFFF7941D).copy(alpha = 0.24f),
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                                    MAIN_TABS.forEach { tab ->
-                                        val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
-                                        NavigationBarItem(
-                                            selected = selected,
-                                            onClick = { navigateToTopLevelTab(navController, tab.route) },
-                                            colors = navColors,
-                                            icon = {
-                                                TabIconWithBadge(
-                                                    tab = tab,
-                                                    selected = selected,
-                                                    unreadCount = if (tab.route == FestRoutes.NOTICES) unreadNoticesCount else 0
-                                                )
-                                            },
-                                            label = { Text(stringResource(tab.labelRes)) },
-                                            modifier = Modifier.testTag("bottom_tab_${tab.route}")
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    ) { innerPadding ->
+                        ) { innerPadding ->
                         var showFooter by remember { mutableStateOf(true) }
                         val footerScrollConnection = remember {
                             object : NestedScrollConnection {
@@ -770,16 +730,13 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                 }
                             }
                             }
-                            AnimatedVisibility(
-                                visible = showFooter,
-                                enter = expandVertically(),
-                                exit = shrinkVertically()
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.official_footer),
-                                    contentDescription = stringResource(R.string.app_name),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentScale = ContentScale.FillWidth
+                            if (isMainTab && !useNavRail) {
+                                FestDock(
+                                    tabs = MAIN_TABS.map { DockTab(it.route, it.labelRes, it.icon) },
+                                    currentRoute = currentRoute,
+                                    unreadNoticesCount = unreadNoticesCount,
+                                    visible = showFooter,
+                                    onSelectTab = { route -> navigateToTopLevelTab(navController, route) }
                                 )
                             }
                         }

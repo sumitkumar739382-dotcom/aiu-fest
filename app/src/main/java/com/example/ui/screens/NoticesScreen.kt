@@ -22,13 +22,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Campaign
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.automirrored.sharp.ArrowForward
+import androidx.compose.material.icons.sharp.Campaign
+import androidx.compose.material.icons.sharp.DoneAll
+import androidx.compose.material.icons.sharp.Event
+import androidx.compose.material.icons.sharp.PushPin
+import androidx.compose.material.icons.sharp.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -122,7 +122,7 @@ fun NoticesScreen(
                         .heightIn(min = FestDimens.MinTouchTarget)
                         .testTag("mark_all_notices_read")
                 ) {
-                    Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Sharp.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(FestSpacing.xxs))
                     Text(
                         text = stringResource(R.string.mark_all_read),
@@ -186,7 +186,7 @@ fun NoticesScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
-                                            imageVector = if (isAlert) Icons.Rounded.WarningAmber else Icons.Rounded.Campaign,
+                                            imageVector = if (isAlert) Icons.Sharp.WarningAmber else Icons.Sharp.Campaign,
                                             contentDescription = null,
                                             tint = if (isAlert) AlertCrimson else MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp)
@@ -212,7 +212,7 @@ fun NoticesScreen(
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     Icon(
-                                                        imageVector = Icons.Rounded.PushPin,
+                                                        imageVector = Icons.Sharp.PushPin,
                                                         contentDescription = null,
                                                         modifier = Modifier.size(11.dp),
                                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -271,7 +271,7 @@ fun NoticesScreen(
                                             )
                                             Spacer(modifier = Modifier.width(FestSpacing.xxs))
                                             Icon(
-                                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                                imageVector = Icons.AutoMirrored.Sharp.ArrowForward,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(14.dp)
@@ -304,7 +304,7 @@ fun NoticeDetailScreen(
                 title = { Text(stringResource(R.string.nav_notices)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("notice_detail_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 }
             )
@@ -397,7 +397,7 @@ fun NoticeDetailScreen(
                         .heightIn(min = FestDimens.MinTouchTarget)
                         .testTag("notice_open_linked_event")
                 ) {
-                    Icon(Icons.Rounded.Event, contentDescription = null)
+                    Icon(Icons.Sharp.Event, contentDescription = null)
                     Spacer(modifier = Modifier.width(FestSpacing.xs))
                     Text(stringResource(R.string.view_linked_event))
                 }

@@ -19,13 +19,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material.icons.rounded.Undo
-import androidx.compose.material.icons.rounded.UploadFile
-import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.sharp.CheckCircle
+import androidx.compose.material.icons.sharp.CloudUpload
+import androidx.compose.material.icons.sharp.Description
+import androidx.compose.material.icons.sharp.Error
+import androidx.compose.material.icons.sharp.Undo
+import androidx.compose.material.icons.sharp.UploadFile
+import androidx.compose.material.icons.sharp.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -137,7 +137,7 @@ fun ImportDataTab(
                                 .heightIn(min = FestDimens.MinTouchTarget)
                                 .testTag("import_pick_file_button")
                         ) {
-                            Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Sharp.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(if (importUiState.fileName.isBlank()) "Choose CSV / XLSX" else "Change File")
                         }
@@ -151,7 +151,7 @@ fun ImportDataTab(
                                     .heightIn(min = FestDimens.MinTouchTarget)
                                     .testTag("import_undo_button")
                             ) {
-                                Icon(Icons.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Sharp.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(FestSpacing.xs))
                                 Text("Undo last")
                             }
@@ -160,7 +160,7 @@ fun ImportDataTab(
 
                     if (importUiState.fileName.isNotBlank()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Description, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Sharp.Description, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(
                                 text = "Loaded: ${importUiState.fileName} (${importUiState.sheet?.rows?.size ?: 0} rows)",
@@ -396,7 +396,7 @@ private fun PreviewSummaryCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(modifier = Modifier.padding(FestSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Sharp.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(FestSpacing.xs))
                         Text(extraWarning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
@@ -412,7 +412,7 @@ private fun PreviewSummaryCard(
                     .heightIn(min = FestDimens.MinTouchTarget)
                     .testTag("import_commit_button")
             ) {
-                Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Sharp.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(FestSpacing.xs))
                 Text("Commit $valid Valid Records")
             }
@@ -446,9 +446,9 @@ private fun PreviewRowCard(
 ) {
     val isDark = LocalFestDarkTheme.current
     val (tint, icon) = when (status) {
-        ImportRowStatus.VALID -> (if (isDark) StatusOpenGreenDark else StatusOpenGreen) to Icons.Rounded.CheckCircle
-        ImportRowStatus.DUPLICATE -> (if (isDark) StatusCrowdedOrangeDark else StatusCrowdedOrange) to Icons.Rounded.WarningAmber
-        ImportRowStatus.INVALID -> (if (isDark) StatusClosedRedDark else AlertCrimson) to Icons.Rounded.Error
+        ImportRowStatus.VALID -> (if (isDark) StatusOpenGreenDark else StatusOpenGreen) to Icons.Sharp.CheckCircle
+        ImportRowStatus.DUPLICATE -> (if (isDark) StatusCrowdedOrangeDark else StatusCrowdedOrange) to Icons.Sharp.WarningAmber
+        ImportRowStatus.INVALID -> (if (isDark) StatusClosedRedDark else AlertCrimson) to Icons.Sharp.Error
     }
     FestCard(
         borderColor = tint.copy(alpha = 0.4f)

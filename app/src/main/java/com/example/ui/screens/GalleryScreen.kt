@@ -17,9 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.sharp.Close
+import androidx.compose.material.icons.sharp.PhotoLibrary
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -79,7 +79,7 @@ fun GalleryScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Sharp.ArrowBack,
                             contentDescription = stringResource(R.string.back_cd)
                         )
                     }
@@ -135,7 +135,7 @@ fun GalleryScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.PhotoLibrary,
+                                imageVector = Icons.Sharp.PhotoLibrary,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(36.dp)
@@ -238,7 +238,7 @@ fun GalleryScreen(
                             )
                         }
                         IconButton(onClick = { lightboxItem = null }) {
-                            Icon(Icons.Rounded.Close, contentDescription = null)
+                            Icon(Icons.Sharp.Close, contentDescription = null)
                         }
                     }
                     Spacer(modifier = Modifier.height(FestSpacing.xs))

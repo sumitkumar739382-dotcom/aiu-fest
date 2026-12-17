@@ -15,11 +15,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.sharp.Add
+import androidx.compose.material.icons.sharp.ArrowDownward
+import androidx.compose.material.icons.sharp.ArrowUpward
+import androidx.compose.material.icons.sharp.Delete
+import androidx.compose.material.icons.sharp.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -177,7 +177,7 @@ fun PerformerScheduleManagerDialog(
                         .heightIn(min = FestDimens.MinTouchTarget)
                         .testTag("admin_add_performer_button")
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Sharp.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(FestSpacing.xs))
                     Text("Add Performer / Team Slot")
                 }
@@ -220,7 +220,7 @@ fun PerformerScheduleManagerDialog(
                                                 onReorderPerformers(mutable)
                                             }
                                         ) {
-                                            Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up", modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Sharp.ArrowUpward, contentDescription = "Move up", modifier = Modifier.size(18.dp))
                                         }
                                         IconButton(
                                             enabled = index < sorted.lastIndex,
@@ -231,13 +231,13 @@ fun PerformerScheduleManagerDialog(
                                                 onReorderPerformers(mutable)
                                             }
                                         ) {
-                                            Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down", modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Sharp.ArrowDownward, contentDescription = "Move down", modifier = Modifier.size(18.dp))
                                         }
                                         IconButton(onClick = { editingPerformer = performer }) {
-                                            Icon(Icons.Rounded.Edit, contentDescription = "Edit performer", modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Sharp.Edit, contentDescription = "Edit performer", modifier = Modifier.size(18.dp))
                                         }
                                         IconButton(onClick = { onDeletePerformer(performer.id) }) {
-                                            Icon(Icons.Rounded.Delete, contentDescription = "Delete performer", modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Sharp.Delete, contentDescription = "Delete performer", modifier = Modifier.size(18.dp))
                                         }
                                     }
                                 }

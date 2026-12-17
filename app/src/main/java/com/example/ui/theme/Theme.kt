@@ -31,12 +31,12 @@ object FestSpacing {
  * Unified corner radius, elevation, and touch-target dimensions for the Kashi Yuva Mahotsav design system.
  */
 object FestDimens {
-    val CornerRadius = 16.dp
-    val CardElevation = 1.dp
+    val CornerRadius = 0.dp
+    val CardElevation = 0.dp
     val BorderWidth = 1.dp
     val MinTouchTarget = 48.dp
-    val CardShape = RoundedCornerShape(CornerRadius)
-    val PillShape = RoundedCornerShape(50)
+    val CardShape = RoundedCornerShape(0.dp)
+    val PillShape = RoundedCornerShape(2.dp)
 }
 
 object FestCardDefaults {
@@ -105,11 +105,11 @@ private val DarkColorScheme = darkColorScheme(
 
 // One corner radius (16.dp) across all cards, surfaces, inputs, and buttons.
 val FestShapes = Shapes(
-    extraSmall = FestDimens.CardShape,
-    small = FestDimens.CardShape,
-    medium = FestDimens.CardShape,
-    large = FestDimens.CardShape,
-    extraLarge = FestDimens.CardShape
+    extraSmall = RoundedCornerShape(0.dp),
+    small = RoundedCornerShape(2.dp),
+    medium = RoundedCornerShape(2.dp),
+    large = RoundedCornerShape(4.dp),
+    extraLarge = RoundedCornerShape(4.dp)
 )
 
 @Composable

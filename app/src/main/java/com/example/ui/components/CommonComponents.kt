@@ -35,17 +35,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Brush
-import androidx.compose.material.icons.rounded.Campaign
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.TheaterComedy
-import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.automirrored.sharp.MenuBook
+import androidx.compose.material.icons.sharp.Brush
+import androidx.compose.material.icons.sharp.Campaign
+import androidx.compose.material.icons.sharp.ErrorOutline
+import androidx.compose.material.icons.sharp.Flag
+import androidx.compose.material.icons.sharp.Info
+import androidx.compose.material.icons.sharp.LocationOn
+import androidx.compose.material.icons.sharp.MusicNote
+import androidx.compose.material.icons.sharp.Refresh
+import androidx.compose.material.icons.sharp.TheaterComedy
+import androidx.compose.material.icons.sharp.ZoomIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -223,12 +223,12 @@ fun openWebUrl(
 }
 
 fun categoryIcon(category: String): ImageVector = when (category.lowercase()) {
-    "music" -> Icons.Rounded.MusicNote
-    "dance" -> Icons.Rounded.Campaign
-    "theatre" -> Icons.Rounded.TheaterComedy
-    "literary" -> Icons.AutoMirrored.Rounded.MenuBook
-    "fine arts" -> Icons.Rounded.Brush
-    else -> Icons.Rounded.MusicNote
+    "music" -> Icons.Sharp.MusicNote
+    "dance" -> Icons.Sharp.Campaign
+    "theatre" -> Icons.Sharp.TheaterComedy
+    "literary" -> Icons.AutoMirrored.Sharp.MenuBook
+    "fine arts" -> Icons.Sharp.Brush
+    else -> Icons.Sharp.MusicNote
 }
 
 /**
@@ -336,7 +336,7 @@ fun DetailErrorBoundary(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.ErrorOutline,
+                        imageVector = Icons.Sharp.ErrorOutline,
                         contentDescription = stringResource(R.string.something_went_wrong),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(30.dp)
@@ -421,7 +421,7 @@ fun <T> StateContainer(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.ErrorOutline,
+                                imageVector = Icons.Sharp.ErrorOutline,
                                 contentDescription = stringResource(R.string.error_state_title),
                                 tint = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(26.dp)
@@ -447,7 +447,7 @@ fun <T> StateContainer(
                                 shape = FestDimens.CardShape,
                                 modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
                             ) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Sharp.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(FestSpacing.xs))
                                 Text(stringResource(R.string.retry_button))
                             }
@@ -480,7 +480,7 @@ fun <T> StateContainer(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Info,
+                                    imageVector = Icons.Sharp.Info,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(24.dp)
@@ -706,7 +706,7 @@ fun BhuCampusMapWithPin(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Rounded.Flag,
+                                imageVector = Icons.Sharp.Flag,
                                 contentDescription = stringResource(R.string.singh_dwar_gate),
                                 tint = Color.White,
                                 modifier = Modifier.size(13.dp)
@@ -757,7 +757,7 @@ fun BhuCampusMapWithPin(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Rounded.LocationOn,
+                                    imageVector = Icons.Sharp.LocationOn,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(15.dp)
@@ -801,7 +801,7 @@ fun BhuCampusMapWithPin(
                                 .background(CampusPinRed.copy(alpha = pulseAlpha))
                         )
                         Icon(
-                            imageVector = Icons.Rounded.LocationOn,
+                            imageVector = Icons.Sharp.LocationOn,
                             contentDescription = focusedVenue.name,
                             tint = CampusPinRed,
                             modifier = Modifier.size(38.dp)
@@ -834,7 +834,7 @@ fun BhuCampusMapWithPin(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.ZoomIn,
+                            imageVector = Icons.Sharp.ZoomIn,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(14.dp)
@@ -865,7 +865,7 @@ fun BhuCampusMapWithPin(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Refresh,
+                                imageVector = Icons.Sharp.Refresh,
                                 contentDescription = stringResource(R.string.reset_zoom),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(14.dp)
@@ -920,7 +920,7 @@ fun BhuCampusMapWithPin(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.LocationOn,
+                                        imageVector = Icons.Sharp.LocationOn,
                                         contentDescription = null,
                                         tint = if (selected) CampusPinRed else MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)

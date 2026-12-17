@@ -13,12 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.LockClock
-import androidx.compose.material.icons.rounded.LockReset
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.sharp.AdminPanelSettings
+import androidx.compose.material.icons.sharp.LockClock
+import androidx.compose.material.icons.sharp.LockReset
+import androidx.compose.material.icons.sharp.Visibility
+import androidx.compose.material.icons.sharp.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -135,7 +135,7 @@ fun StaffAuthScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("staff_auth_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 }
             )
@@ -152,9 +152,9 @@ fun StaffAuthScreen(
         ) {
             Icon(
                 imageVector = when {
-                    mustChangePassword -> Icons.Rounded.LockReset
-                    isLockedOut -> Icons.Rounded.LockClock
-                    else -> Icons.Rounded.AdminPanelSettings
+                    mustChangePassword -> Icons.Sharp.LockReset
+                    isLockedOut -> Icons.Sharp.LockClock
+                    else -> Icons.Sharp.AdminPanelSettings
                 },
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
@@ -197,7 +197,7 @@ fun StaffAuthScreen(
                     trailingIcon = {
                         IconButton(onClick = { showNewPassword = !showNewPassword }) {
                             Icon(
-                                imageVector = if (showNewPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                imageVector = if (showNewPassword) Icons.Sharp.VisibilityOff else Icons.Sharp.Visibility,
                                 contentDescription = "Toggle password visibility"
                             )
                         }
@@ -349,7 +349,7 @@ fun StaffAuthScreen(
                             modifier = Modifier.testTag("staff_password_toggle")
                         ) {
                             Icon(
-                                imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                imageVector = if (showPassword) Icons.Sharp.VisibilityOff else Icons.Sharp.Visibility,
                                 contentDescription = "Toggle password visibility"
                             )
                         }

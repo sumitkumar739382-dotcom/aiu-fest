@@ -19,16 +19,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.BookmarkAdded
-import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.automirrored.sharp.Logout
+import androidx.compose.material.icons.sharp.AdminPanelSettings
+import androidx.compose.material.icons.sharp.BookmarkAdded
+import androidx.compose.material.icons.sharp.BugReport
+import androidx.compose.material.icons.sharp.DeleteOutline
+import androidx.compose.material.icons.sharp.Info
+import androidx.compose.material.icons.sharp.NotificationsActive
+import androidx.compose.material.icons.sharp.PrivacyTip
+import androidx.compose.material.icons.sharp.Security
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -108,7 +108,7 @@ fun SettingsAndScheduleScreen(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("settings_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 }
             )
@@ -125,7 +125,7 @@ fun SettingsAndScheduleScreen(
             item {
                 FestSectionHeader(
                     title = stringResource(R.string.my_schedule_title),
-                    icon = Icons.Rounded.BookmarkAdded,
+                    icon = Icons.Sharp.BookmarkAdded,
                     trailing = if (savedEvents.isNotEmpty()) "${savedEvents.size}" else null
                 )
             }
@@ -175,7 +175,7 @@ fun SettingsAndScheduleScreen(
                                 Spacer(modifier = Modifier.height(FestSpacing.xxs))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        imageVector = Icons.Rounded.NotificationsActive,
+                                        imageVector = Icons.Sharp.NotificationsActive,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.secondary,
                                         modifier = Modifier.size(14.dp)
@@ -192,7 +192,7 @@ fun SettingsAndScheduleScreen(
                                 onClick = { onRemoveSavedEvent(event, venueName) },
                                 modifier = Modifier.testTag("remove_schedule_${event.id}")
                             ) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove from schedule")
+                                Icon(Icons.Sharp.DeleteOutline, contentDescription = "Remove from schedule")
                             }
                         }
                     }
@@ -288,7 +288,7 @@ fun SettingsAndScheduleScreen(
                                 .testTag("settings_about_button"),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Sharp.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(FestSpacing.sm))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -306,7 +306,7 @@ fun SettingsAndScheduleScreen(
                                 .testTag("settings_privacy_button"),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Sharp.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(FestSpacing.sm))
                             Text(stringResource(R.string.privacy_policy_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         }
@@ -325,7 +325,7 @@ fun SettingsAndScheduleScreen(
                                 .testTag("settings_report_problem_button"),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.BugReport, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                            Icon(Icons.Sharp.BugReport, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                             Spacer(modifier = Modifier.width(FestSpacing.sm))
                             Text(stringResource(R.string.report_problem_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         }
@@ -343,7 +343,7 @@ fun SettingsAndScheduleScreen(
                         verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Sharp.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(
                                 text = stringResource(R.string.staff_login_title),
@@ -367,7 +367,7 @@ fun SettingsAndScheduleScreen(
                                             .heightIn(min = FestDimens.MinTouchTarget)
                                             .testTag("settings_open_admin")
                                     ) {
-                                        Icon(Icons.Rounded.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Sharp.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(FestSpacing.xs))
                                         Text(stringResource(R.string.tile_admin))
                                     }
@@ -378,7 +378,7 @@ fun SettingsAndScheduleScreen(
                                             .heightIn(min = FestDimens.MinTouchTarget)
                                             .testTag("staff_logout_button")
                                     ) {
-                                        Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.AutoMirrored.Sharp.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(FestSpacing.xs))
                                         Text(stringResource(R.string.logout_button))
                                     }
