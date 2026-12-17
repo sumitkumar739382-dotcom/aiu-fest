@@ -53,7 +53,7 @@ const EN = {
   reminder_set_msg: 'Reminder set for 30 minutes before start',
   rules_heading: 'Rules & Guidelines',
   judging_heading: 'Judging Criteria',
-  coordinator_heading: 'Event Coordinator',
+  coordinator_heading: 'Venue Coordinator',
   venue_heading: 'Venue',
   tap_for_directions: 'Tap for venue details',
 
@@ -218,7 +218,7 @@ const HI: typeof EN = {
   reminder_set_msg: 'शुरू होने से 30 मिनट पहले रिमाइंडर सेट है',
   rules_heading: 'नियम एवं दिशानिर्देश',
   judging_heading: 'निर्णायक मानदंड',
-  coordinator_heading: 'कार्यक्रम समन्वयक',
+  coordinator_heading: 'स्थल समन्वयक',
   venue_heading: 'आयोजन स्थल',
   tap_for_directions: 'स्थल विवरण देखें',
 

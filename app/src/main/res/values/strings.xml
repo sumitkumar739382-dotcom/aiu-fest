@@ -50,7 +50,7 @@
     <string name="reminder_set_msg">Reminder set for 30 minutes before start</string>
     <string name="rules_heading">Rules &amp; Guidelines</string>
     <string name="judging_heading">Judging Criteria</string>
-    <string name="coordinator_heading">Event Coordinator</string>
+    <string name="coordinator_heading">Venue Coordinator</string>
     <string name="venue_heading">Venue</string>
     <string name="tap_for_directions">Tap for venue details</string>
 
@@ -182,4 +182,5 @@
     <string name="view_all_gallery">View all photos</string>
     <string name="gallery_empty">Photos for this day will be uploaded soon.</string>
     <string name="skip_intro">Skip</string>
+    <string name="unavailable">Unavailable</string>
 </resources>

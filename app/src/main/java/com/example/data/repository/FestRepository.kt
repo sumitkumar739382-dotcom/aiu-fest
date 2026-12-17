@@ -76,7 +76,7 @@ class FestRepository(
     private fun loadSampleBundle(): SampleFestBundle {
         val ctx = context ?: return emptySampleBundle()
         return try {
-            val raw = ctx.assets.open("sample_fest_data.json").bufferedReader().use { it.readText() }
+            val raw = ctx.assets.open("official_fest_data.json").bufferedReader().use { it.readText() }
             val root = JSONObject(raw)
 
             val venuesJson = root.optJSONArray("venues")
@@ -362,7 +362,7 @@ class FestRepository(
                 officialByTitle.containsKey(ev.title.trim().lowercase()) ||
                 ev.description.contains("Kashi Yuva Mahotsav", ignoreCase = true) ||
                 ev.description.contains("UNIFEST", ignoreCase = true) ||
-                ev.coordinatorPhone.contains("7985735729")
+                ev.coordinatorPhone.contains("")
         }
 
         if (!hasModernDatasetSignal) {

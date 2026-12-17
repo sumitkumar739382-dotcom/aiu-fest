@@ -96,21 +96,20 @@ export const VenueDetailPage: React.FC = () => {
             {strings.how_to_reach_heading}: {howToReach}
           </div>
         )}
-        {venue.hasCoordinates !== false ? (
+        {venue.mapsUrl ? (
           <a
-            href={`https://www.google.com/maps/dir/?api=1&destination=${venue.lat},${venue.lng}&travelmode=walking`}
+            href={venue.mapsUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="btn btn-primary btn-full"
           >
             <Navigation size={16} />
             {strings.get_directions_google_maps}
           </a>
         ) : (
-          <button type="button" className="btn btn-outline btn-full" disabled>
-            <Navigation size={16} />
-            Venue coordinates: {strings.to_be_announced}
-          </button>
+          <p className="muted-text" style={{ margin: 0 }}>
+            {strings.get_directions_google_maps}: {strings.unavailable}
+          </p>
         )}
       </section>
 
