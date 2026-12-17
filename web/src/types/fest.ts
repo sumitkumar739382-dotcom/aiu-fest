@@ -163,6 +163,7 @@ export interface Venue {
   mapX: number;
   mapY: number;
   howToReach: string;
+  mapsUrl?: string;
   directions: VenueDirection[];
   createdAt?: Timestamp | Date | null;
   updatedAt?: Timestamp | Date | null;
