@@ -159,6 +159,7 @@ export const HelpPage: React.FC = () => {
 
       {/* Contingents Directory */}
       {false && officialContent.contingent.maxStrength > 0 && (
+        <>
       <div className="search-box">
         <Search size={18} className="search-box-icon" />
         <input
@@ -210,6 +211,8 @@ export const HelpPage: React.FC = () => {
           )
         }
       </StateContainer>
+        </>
+      )}
 
       {/* Discreet Staff Login / Admin Link */}
       <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 8 }}>
