@@ -132,8 +132,8 @@ fun EventEditorDialog(
                             venueId = venueId.trim(),
                             rules = rules.trim(),
                             judgingCriteria = judging.ifBlank { "Standard AIU rubric" },
-                            coordinatorName = coordName.ifBlank { "Cultural Co-ordinator Desk" },
-                            coordinatorPhone = coordPhone.ifBlank { "7985735729" }
+                            coordinatorName = coordName.ifBlank { "" },
+                            coordinatorPhone = coordPhone.ifBlank { "" }
                         )
                     )
                 }

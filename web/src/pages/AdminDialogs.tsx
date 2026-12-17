@@ -38,8 +38,8 @@ export const EventEditorModal: React.FC<{
         venueId: venueId.trim(),
         rules: rules.trim(),
         judgingCriteria: judgingCriteria.trim() || 'Standard AIU rubric',
-        coordinatorName: coordinatorName.trim() || 'Cultural Co-ordinator Desk',
-        coordinatorPhone: coordinatorPhone.trim() || '7985735729',
+        coordinatorName: coordinatorName.trim() || '',
+        coordinatorPhone: coordinatorPhone.trim() || '',
       });
     } finally {
       setSaving(false);
