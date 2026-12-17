@@ -1,5 +1,5 @@
 import rawOfficial from '../data/aiu_unifest_content.json';
-import rawSample from '../data/sample_fest_data.json';
+import rawSample from '../data/official_fest_data.json';
 import type {
   Contingent,
   EmergencyContact,

@@ -29,7 +29,6 @@ export function mapEventRow(row: Record<string, any>): FestEvent {
     judgingCriteria: String(row.judging_criteria || ''),
     day: 0,
     startTime: '',
-    endTime: '',
     venueId: '',
     maxParticipants: Number(row.max_participants || 0),
     maxAccompanists: Number(row.max_accompanists || 0),
@@ -49,8 +48,6 @@ export function mapContingentRow(row: Record<string, any>): Contingent {
     universityName: String(row.university_name || ''),
     state: String(row.state || ''),
     contactPerson: String(row.professor_name || ''),
-    contactPhone: '',
-    totalParticipants: 0,
   };
 }
 
@@ -59,7 +56,7 @@ export function mapNoticeRow(row: Record<string, any>): Notice {
     id: String(row.id || ''),
     title: String(row.title || ''),
     body: String(row.body || ''),
-    type: String(row.type || 'general'),
+    type: (['general', 'event', 'alert'].includes(String(row.type)) ? String(row.type) : 'general') as 'general' | 'event' | 'alert',
     eventId: row.event_id ? String(row.event_id) : null,
     pinned: Boolean(row.pinned),
     createdBy: String(row.created_by || ''),
