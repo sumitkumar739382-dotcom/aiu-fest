@@ -182,4 +182,5 @@
     <string name="view_all_gallery">सभी तस्वीरें देखें</string>
     <string name="gallery_empty">इस दिन की तस्वीरें जल्द अपलोड की जाएँगी।</string>
     <string name="skip_intro">आगे बढ़ें</string>
+    <string name="unavailable">उपलब्ध नहीं</string>
 </resources>

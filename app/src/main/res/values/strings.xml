@@ -182,4 +182,5 @@
     <string name="view_all_gallery">View all photos</string>
     <string name="gallery_empty">Photos for this day will be uploaded soon.</string>
     <string name="skip_intro">Skip</string>
+    <string name="unavailable">Unavailable</string>
 </resources>
