@@ -14,17 +14,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.DirectionsWalk
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Hotel
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MedicalServices
-import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.sharp.AccountBalance
+import androidx.compose.material.icons.sharp.Code
+import androidx.compose.material.icons.sharp.DirectionsWalk
+import androidx.compose.material.icons.sharp.Email
+import androidx.compose.material.icons.sharp.Gavel
+import androidx.compose.material.icons.sharp.Groups
+import androidx.compose.material.icons.sharp.Hotel
+import androidx.compose.material.icons.sharp.Info
+import androidx.compose.material.icons.sharp.MedicalServices
+import androidx.compose.material.icons.sharp.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -65,7 +65,7 @@ fun RulesAndLogisticsScreen(
                 title = { Text(stringResource(R.string.rules_info_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("rules_info_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 }
             )
@@ -87,7 +87,7 @@ fun RulesAndLogisticsScreen(
                     ) {
                         FestSectionHeader(
                             title = "Cultural Procession",
-                            icon = Icons.Rounded.DirectionsWalk
+                            icon = Icons.Sharp.DirectionsWalk
                         )
                         if (cp.note.isNotBlank()) {
                             Text(cp.note, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
@@ -114,7 +114,7 @@ fun RulesAndLogisticsScreen(
                         ) {
                             FestSectionHeader(
                                 title = "Eligibility Criteria",
-                                icon = Icons.Rounded.VerifiedUser,
+                                icon = Icons.Sharp.VerifiedUser,
                                 trailing = "${content.eligibility.size}"
                             )
                             BulletList(content.eligibility)
@@ -132,7 +132,7 @@ fun RulesAndLogisticsScreen(
                     ) {
                         FestSectionHeader(
                             title = "Contingent Rules",
-                            icon = Icons.Rounded.Groups
+                            icon = Icons.Sharp.Groups
                         )
                         if (cont.maxStrength > 0) {
                             InfoLine("Maximum Contingent Strength", "${cont.maxStrength}")
@@ -152,7 +152,7 @@ fun RulesAndLogisticsScreen(
                     ) {
                         FestSectionHeader(
                             title = "Travel, Food & Accommodation",
-                            icon = Icons.Rounded.Hotel
+                            icon = Icons.Sharp.Hotel
                         )
                         InfoLine("Identity Card", log.idCard)
                         InfoLine("Travel", log.travel)
@@ -173,7 +173,7 @@ fun RulesAndLogisticsScreen(
                     ) {
                         FestSectionHeader(
                             title = "Safety, Medical & Discipline",
-                            icon = Icons.Rounded.MedicalServices
+                            icon = Icons.Sharp.MedicalServices
                         )
                         if (safety.medical.isNotEmpty()) {
                             Text("Medical & Emergency Support", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -200,7 +200,7 @@ fun RulesAndLogisticsScreen(
                         ) {
                             FestSectionHeader(
                                 title = "Judgment & Appeals",
-                                icon = Icons.Rounded.Gavel
+                                icon = Icons.Sharp.Gavel
                             )
                             BulletList(content.judgmentAndAppeals)
                         }
@@ -227,7 +227,7 @@ fun AboutFestivalScreen(
                 title = { Text(stringResource(R.string.about_festival_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("about_festival_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 }
             )
@@ -248,7 +248,7 @@ fun AboutFestivalScreen(
                     ) {
                         FestSectionHeader(
                             title = fest.brandName.ifBlank { stringResource(R.string.welcome_title) },
-                            icon = Icons.Rounded.Info
+                            icon = Icons.Sharp.Info
                         )
                         if (fest.brandNameHindi.isNotBlank()) {
                             Text(
@@ -278,7 +278,7 @@ fun AboutFestivalScreen(
                                     .fillMaxWidth()
                                     .heightIn(min = FestDimens.MinTouchTarget)
                             ) {
-                                Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Sharp.Email, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(FestSpacing.xs))
                                 Text("Email ${fest.contactEmail}")
                             }
@@ -296,7 +296,7 @@ fun AboutFestivalScreen(
                         ) {
                             FestSectionHeader(
                                 title = "Association of Indian Universities (AIU)",
-                                icon = Icons.Rounded.AccountBalance
+                                icon = Icons.Sharp.AccountBalance
                             )
                             Text(content.about.aiu, style = MaterialTheme.typography.bodyMedium)
                         }
@@ -313,7 +313,7 @@ fun AboutFestivalScreen(
                         ) {
                             FestSectionHeader(
                                 title = "Banaras Hindu University (BHU)",
-                                icon = Icons.Rounded.AccountBalance
+                                icon = Icons.Sharp.AccountBalance
                             )
                             Text(content.about.bhu, style = MaterialTheme.typography.bodyMedium)
                         }
@@ -330,7 +330,7 @@ fun AboutFestivalScreen(
                         ) {
                             FestSectionHeader(
                                 title = "Developer Team",
-                                icon = Icons.Rounded.Code
+                                icon = Icons.Sharp.Code
                             )
                             content.developerTeam.forEach { dev ->
                                 Text(

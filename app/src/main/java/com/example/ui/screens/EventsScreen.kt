@@ -27,21 +27,21 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.AccessTime
-import androidx.compose.material.icons.rounded.BookmarkAdded
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Directions
-import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Rule
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.automirrored.sharp.KeyboardArrowRight
+import androidx.compose.material.icons.sharp.AccessTime
+import androidx.compose.material.icons.sharp.BookmarkAdded
+import androidx.compose.material.icons.sharp.BookmarkBorder
+import androidx.compose.material.icons.sharp.Call
+import androidx.compose.material.icons.sharp.Directions
+import androidx.compose.material.icons.sharp.Gavel
+import androidx.compose.material.icons.sharp.Info
+import androidx.compose.material.icons.sharp.LocationOn
+import androidx.compose.material.icons.sharp.NotificationsActive
+import androidx.compose.material.icons.sharp.Person
+import androidx.compose.material.icons.sharp.Rule
+import androidx.compose.material.icons.sharp.Schedule
+import androidx.compose.material.icons.sharp.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -124,7 +124,7 @@ fun EventsScreen(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             placeholder = { Text(stringResource(R.string.search_events)) },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Sharp.Search, contentDescription = null) },
             singleLine = true,
             shape = FestDimens.CardShape,
             modifier = Modifier
@@ -272,7 +272,7 @@ private fun EventListCard(
                         )
                     }
                     Icon(
-                        imageVector = if (isSaved) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkBorder,
+                        imageVector = if (isSaved) Icons.Sharp.BookmarkAdded else Icons.Sharp.BookmarkBorder,
                         contentDescription = stringResource(
                             if (isSaved) R.string.saved_tag else R.string.not_saved_tag
                         ),
@@ -289,7 +289,7 @@ private fun EventListCard(
             Spacer(modifier = Modifier.height(FestSpacing.xs))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.AccessTime,
+                    imageVector = Icons.Sharp.AccessTime,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
@@ -312,7 +312,7 @@ private fun EventListCard(
             Spacer(modifier = Modifier.height(FestSpacing.xxs))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.LocationOn,
+                    imageVector = Icons.Sharp.LocationOn,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(16.dp)
@@ -384,7 +384,7 @@ fun EventDetailScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("event_detail_back")) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Sharp.ArrowBack,
                             contentDescription = stringResource(R.string.back_cd)
                         )
                     }
@@ -516,7 +516,7 @@ fun EventDetailScreen(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Rounded.LocationOn,
+                            imageVector = Icons.Sharp.LocationOn,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
@@ -542,7 +542,7 @@ fun EventDetailScreen(
                         ) {
                             FestSectionHeader(
                                 title = "Participation & Timing",
-                                icon = Icons.Rounded.AccessTime
+                                icon = Icons.Sharp.AccessTime
                             )
                             Text(
                                 text = "Participants: max ${event.maxParticipants} • Accompanists: max ${event.maxAccompanists} • Total limit: ${event.maxTotal}",
@@ -575,7 +575,7 @@ fun EventDetailScreen(
                     Column(modifier = Modifier.padding(FestSpacing.md)) {
                         FestSectionHeader(
                             title = stringResource(R.string.about_event_heading),
-                            icon = Icons.Rounded.Info
+                            icon = Icons.Sharp.Info
                         )
                         Spacer(modifier = Modifier.height(FestSpacing.xs))
                         Text(
@@ -591,7 +591,7 @@ fun EventDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
                     FestSectionHeader(
                         title = stringResource(R.string.program_schedule_heading),
-                        icon = Icons.Rounded.Schedule,
+                        icon = Icons.Sharp.Schedule,
                         trailing = if (sortedPerformers.isNotEmpty()) {
                             stringResource(R.string.slots_count, sortedPerformers.size)
                         } else null
@@ -627,7 +627,7 @@ fun EventDetailScreen(
                     ) {
                         FestSectionHeader(
                             title = stringResource(R.string.venue_and_map_heading),
-                            icon = Icons.Rounded.LocationOn
+                            icon = Icons.Sharp.LocationOn
                         )
 
                         BhuCampusMapWithPin(
@@ -666,7 +666,7 @@ fun EventDetailScreen(
                                     LiveStatusBadge(status = venue.liveStatus)
                                 }
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    imageVector = Icons.AutoMirrored.Sharp.KeyboardArrowRight,
                                     contentDescription = stringResource(R.string.tap_for_directions),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -694,7 +694,7 @@ fun EventDetailScreen(
                                 .heightIn(min = FestDimens.MinTouchTarget)
                                 .testTag("event_get_directions_button")
                         ) {
-                            Icon(Icons.Rounded.Directions, contentDescription = null)
+                            Icon(Icons.Sharp.Directions, contentDescription = null)
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(
                                 if (venue != null && venue.hasCoordinates) {
@@ -715,7 +715,7 @@ fun EventDetailScreen(
                         Column(modifier = Modifier.padding(FestSpacing.md)) {
                             FestSectionHeader(
                                 title = stringResource(R.string.rules_heading),
-                                icon = Icons.Rounded.Rule
+                                icon = Icons.Sharp.Rule
                             )
                             Spacer(modifier = Modifier.height(FestSpacing.xs))
                             Text(
@@ -729,7 +729,7 @@ fun EventDetailScreen(
                         Column(modifier = Modifier.padding(FestSpacing.md)) {
                             FestSectionHeader(
                                 title = stringResource(R.string.judging_heading),
-                                icon = Icons.Rounded.Gavel
+                                icon = Icons.Sharp.Gavel
                             )
                             Spacer(modifier = Modifier.height(FestSpacing.xs))
                             Text(
@@ -754,7 +754,7 @@ fun EventDetailScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Person,
+                                    imageVector = Icons.Sharp.Person,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
@@ -790,7 +790,7 @@ fun EventDetailScreen(
                                 .heightIn(min = FestDimens.MinTouchTarget)
                                 .testTag("call_coordinator_button")
                         ) {
-                            Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Sharp.Call, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(stringResource(R.string.call_now))
                         }
@@ -824,7 +824,7 @@ fun EventDetailScreen(
                         .testTag("save_schedule_button")
                 ) {
                     Icon(
-                        imageVector = if (isSaved) Icons.Rounded.NotificationsActive else Icons.Rounded.BookmarkAdded,
+                        imageVector = if (isSaved) Icons.Sharp.NotificationsActive else Icons.Sharp.BookmarkAdded,
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.width(FestSpacing.xs))

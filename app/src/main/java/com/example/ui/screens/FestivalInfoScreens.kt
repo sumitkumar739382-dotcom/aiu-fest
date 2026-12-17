@@ -15,18 +15,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.automirrored.sharp.OpenInNew
+import androidx.compose.material.icons.sharp.AccountBalance
+import androidx.compose.material.icons.sharp.Badge
+import androidx.compose.material.icons.sharp.CheckCircle
+import androidx.compose.material.icons.sharp.Code
+import androidx.compose.material.icons.sharp.ContentCopy
+import androidx.compose.material.icons.sharp.Description
+import androidx.compose.material.icons.sharp.Event
+import androidx.compose.material.icons.sharp.Groups
+import androidx.compose.material.icons.sharp.Payments
+import androidx.compose.material.icons.sharp.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -103,7 +103,7 @@ fun CommitteeScreen(
                 title = { Text(stringResource(R.string.committee_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("committee_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 }
             )
@@ -121,7 +121,7 @@ fun CommitteeScreen(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text("Search committee member, role, or department") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Sharp.Search, contentDescription = null) },
                     singleLine = true,
                     shape = FestDimens.CardShape,
                     modifier = Modifier.fillMaxWidth()
@@ -132,7 +132,7 @@ fun CommitteeScreen(
                 item {
                     FestSectionHeader(
                         title = "Key Office Bearers",
-                        icon = Icons.Rounded.Badge
+                        icon = Icons.Sharp.Badge
                     )
                     Spacer(modifier = Modifier.height(FestSpacing.xs))
                     Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
@@ -166,7 +166,7 @@ fun CommitteeScreen(
                 item {
                     FestSectionHeader(
                         title = "Core Committee",
-                        icon = Icons.Rounded.Groups,
+                        icon = Icons.Sharp.Groups,
                         trailing = "${filteredCore.size}"
                     )
                 }
@@ -197,7 +197,7 @@ fun CommitteeScreen(
                 item {
                     FestSectionHeader(
                         title = "Organising Committee Members",
-                        icon = Icons.Rounded.Groups,
+                        icon = Icons.Sharp.Groups,
                         trailing = "${filteredMembers.size}"
                     )
                 }
@@ -234,7 +234,7 @@ fun CommitteeScreen(
                 item {
                     FestSectionHeader(
                         title = "Developer Team",
-                        icon = Icons.Rounded.Code,
+                        icon = Icons.Sharp.Code,
                         trailing = "${filteredDevs.size}"
                     )
                 }
@@ -281,7 +281,7 @@ fun RegistrationScreen(
                 title = { Text(stringResource(R.string.registration_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("registration_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 }
             )
@@ -303,7 +303,7 @@ fun RegistrationScreen(
                     ) {
                         FestSectionHeader(
                             title = "Deadlines & Fees",
-                            icon = Icons.Rounded.Event
+                            icon = Icons.Sharp.Event
                         )
                         InfoLine("Provisional Registration Deadline", reg.provisionalDeadline)
                         InfoLine("Detailed Entry Deadline", reg.detailedEntryDeadline)
@@ -327,7 +327,7 @@ fun RegistrationScreen(
                             .fillMaxWidth()
                             .heightIn(min = FestDimens.MinTouchTarget)
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Sharp.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(FestSpacing.xs))
                         Text(stringResource(R.string.open_portal))
                     }
@@ -340,7 +340,7 @@ fun RegistrationScreen(
                             .fillMaxWidth()
                             .heightIn(min = FestDimens.MinTouchTarget)
                     ) {
-                        Icon(Icons.Rounded.Description, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Sharp.Description, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(FestSpacing.xs))
                         Text(stringResource(R.string.open_manual))
                     }
@@ -356,7 +356,7 @@ fun RegistrationScreen(
                     ) {
                         FestSectionHeader(
                             title = "Bank Payment Details",
-                            icon = Icons.Rounded.AccountBalance
+                            icon = Icons.Sharp.AccountBalance
                         )
                         InfoLine("Payment Mode", pay.mode)
                         InfoLine("Bank", pay.bank)
@@ -384,7 +384,7 @@ fun RegistrationScreen(
                                 .fillMaxWidth()
                                 .heightIn(min = FestDimens.MinTouchTarget)
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Sharp.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(stringResource(R.string.copy_details))
                         }
@@ -402,7 +402,7 @@ fun RegistrationScreen(
                         ) {
                             FestSectionHeader(
                                 title = "Registration Steps",
-                                icon = Icons.Rounded.Payments,
+                                icon = Icons.Sharp.Payments,
                                 trailing = "${reg.steps.size}"
                             )
                             reg.steps.forEachIndexed { idx, step ->
@@ -441,7 +441,7 @@ fun RegistrationScreen(
                         ) {
                             FestSectionHeader(
                                 title = "Reporting Checklist",
-                                icon = Icons.Rounded.CheckCircle,
+                                icon = Icons.Sharp.CheckCircle,
                                 trailing = "${reg.checklist.size}"
                             )
                             reg.checklist.forEach { itemText ->

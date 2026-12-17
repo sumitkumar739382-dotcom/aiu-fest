@@ -15,19 +15,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.BookmarkAdded
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.Emergency
-import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.sharp.AccountBalance
+import androidx.compose.material.icons.sharp.AdminPanelSettings
+import androidx.compose.material.icons.sharp.Badge
+import androidx.compose.material.icons.sharp.BookmarkAdded
+import androidx.compose.material.icons.sharp.Call
+import androidx.compose.material.icons.sharp.CheckCircle
+import androidx.compose.material.icons.sharp.Email
+import androidx.compose.material.icons.sharp.Emergency
+import androidx.compose.material.icons.sharp.Gavel
+import androidx.compose.material.icons.sharp.Groups
+import androidx.compose.material.icons.sharp.Info
+import androidx.compose.material.icons.sharp.Search
+import androidx.compose.material.icons.sharp.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -111,7 +111,7 @@ fun HelpScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.BookmarkAdded,
+                            imageVector = Icons.Sharp.BookmarkAdded,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -130,7 +130,7 @@ fun HelpScreen(
                         }
                     }
                     Icon(
-                        imageVector = Icons.Rounded.Settings,
+                        imageVector = Icons.Sharp.Settings,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -152,7 +152,7 @@ fun HelpScreen(
                             .weight(1f)
                             .heightIn(min = FestDimens.MinTouchTarget)
                     ) {
-                        Icon(Icons.Rounded.AccountBalance, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Sharp.AccountBalance, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(FestSpacing.xxs))
                         Text(stringResource(R.string.tile_registration), maxLines = 1)
                     }
@@ -163,7 +163,7 @@ fun HelpScreen(
                             .weight(1f)
                             .heightIn(min = FestDimens.MinTouchTarget)
                     ) {
-                        Icon(Icons.Rounded.Badge, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Sharp.Badge, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(FestSpacing.xxs))
                         Text(stringResource(R.string.tile_committee), maxLines = 1)
                     }
@@ -179,7 +179,7 @@ fun HelpScreen(
                             .weight(1f)
                             .heightIn(min = FestDimens.MinTouchTarget)
                     ) {
-                        Icon(Icons.Rounded.Gavel, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Sharp.Gavel, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(FestSpacing.xxs))
                         Text(stringResource(R.string.tile_rules_info), maxLines = 1)
                     }
@@ -190,7 +190,7 @@ fun HelpScreen(
                             .weight(1f)
                             .heightIn(min = FestDimens.MinTouchTarget)
                     ) {
-                        Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Sharp.Info, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(FestSpacing.xxs))
                         Text(stringResource(R.string.tile_about), maxLines = 1)
                     }
@@ -202,7 +202,7 @@ fun HelpScreen(
         item {
             FestSectionHeader(
                 title = stringResource(R.string.emergency_contacts_title),
-                icon = Icons.Rounded.Emergency,
+                icon = Icons.Sharp.Emergency,
                 iconTint = AlertCrimson
             )
         }
@@ -258,7 +258,7 @@ fun HelpScreen(
                                 shape = FestDimens.CardShape,
                                 modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
                             ) {
-                                Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Sharp.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(FestSpacing.xs))
                                 Text(stringResource(R.string.call_now))
                             }
@@ -268,7 +268,7 @@ fun HelpScreen(
                                 shape = FestDimens.CardShape,
                                 modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
                             ) {
-                                Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Sharp.Email, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(FestSpacing.xs))
                                 Text(stringResource(R.string.email_now))
                             }
@@ -318,7 +318,7 @@ fun HelpScreen(
                                             .heightIn(min = FestDimens.MinTouchTarget)
                                             .testTag("call_emergency_${contact.id}")
                                     ) {
-                                        Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Sharp.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(FestSpacing.xs))
                                         Text(stringResource(R.string.call_now))
                                     }
@@ -365,14 +365,14 @@ fun HelpScreen(
             Spacer(modifier = Modifier.height(FestSpacing.xs))
             FestSectionHeader(
                 title = stringResource(R.string.contingents_title),
-                icon = Icons.Rounded.Groups
+                icon = Icons.Sharp.Groups
             )
             Spacer(modifier = Modifier.height(FestSpacing.xs))
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 placeholder = { Text(stringResource(R.string.search_contingents)) },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Sharp.Search, contentDescription = null) },
                 singleLine = true,
                 shape = FestDimens.CardShape,
                 modifier = Modifier
@@ -449,7 +449,7 @@ fun HelpScreen(
                                         modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.CheckCircle,
+                                            imageVector = Icons.Sharp.CheckCircle,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp)
@@ -496,7 +496,7 @@ fun HelpScreen(
                             .heightIn(min = FestDimens.MinTouchTarget)
                             .testTag("help_admin_link")
                     ) {
-                        Icon(Icons.Rounded.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Sharp.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(FestSpacing.xs))
                         Text("${stringResource(R.string.tile_admin)} (${staffSession.role.wireValue})")
                     }

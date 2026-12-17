@@ -18,13 +18,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Directions
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
+import androidx.compose.material.icons.sharp.Directions
+import androidx.compose.material.icons.sharp.Flag
+import androidx.compose.material.icons.sharp.Groups
+import androidx.compose.material.icons.sharp.LocationOn
+import androidx.compose.material.icons.sharp.Map
+import androidx.compose.material.icons.sharp.QrCode2
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -80,7 +80,7 @@ fun VenuesScreen(
             item {
                 FestSectionHeader(
                     title = stringResource(R.string.campus_map_title),
-                    icon = Icons.Rounded.Map
+                    icon = Icons.Sharp.Map
                 )
                 Spacer(modifier = Modifier.height(FestSpacing.xs))
                 BhuInteractiveCampusMap(
@@ -93,7 +93,7 @@ fun VenuesScreen(
             item {
                 FestSectionHeader(
                     title = stringResource(R.string.all_venues_heading),
-                    icon = Icons.Rounded.LocationOn,
+                    icon = Icons.Sharp.LocationOn,
                     trailing = "${venues.size}"
                 )
             }
@@ -128,7 +128,7 @@ fun VenuesScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.QrCode2,
+                                            imageVector = Icons.Sharp.QrCode2,
                                             contentDescription = null,
                                             modifier = Modifier.size(14.dp),
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer
@@ -161,7 +161,7 @@ fun VenuesScreen(
                                 if (venue.capacity > 0) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(
-                                            imageVector = Icons.Rounded.Groups,
+                                            imageVector = Icons.Sharp.Groups,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(16.dp)
@@ -197,7 +197,7 @@ fun VenuesScreen(
                         ) {
                             FestSectionHeader(
                                 title = stringResource(R.string.campus_gates_heading),
-                                icon = Icons.Rounded.Flag,
+                                icon = Icons.Sharp.Flag,
                                 trailing = "${officialContent.gates.size}"
                             )
                             BulletList(officialContent.gates)
@@ -215,7 +215,7 @@ fun VenuesScreen(
                         ) {
                             FestSectionHeader(
                                 title = stringResource(R.string.travel_routes_heading),
-                                icon = Icons.Rounded.Directions
+                                icon = Icons.Sharp.Directions
                             )
                             if (officialContent.howToReach.mainEntry.isNotBlank()) {
                                 Text(
@@ -271,7 +271,7 @@ fun VenueDetailScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("venue_detail_back")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_cd))
+                        Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(R.string.back_cd))
                     }
                 }
             )
@@ -392,7 +392,7 @@ fun VenueDetailScreen(
                     ) {
                         FestSectionHeader(
                             title = stringResource(R.string.campus_map_title),
-                            icon = Icons.Rounded.Map
+                            icon = Icons.Sharp.Map
                         )
                         BhuCampusMapWithPin(
                             focusedVenue = venue,
@@ -428,7 +428,7 @@ fun VenueDetailScreen(
                                 .heightIn(min = FestDimens.MinTouchTarget)
                                 .testTag("open_in_maps_button")
                         ) {
-                            Icon(Icons.Rounded.Directions, contentDescription = null)
+                            Icon(Icons.Sharp.Directions, contentDescription = null)
                             Spacer(modifier = Modifier.width(FestSpacing.xs))
                             Text(
                                 if (venue.hasCoordinates) {
@@ -446,7 +446,7 @@ fun VenueDetailScreen(
                 item {
                     FestSectionHeader(
                         title = stringResource(R.string.directions_heading),
-                        icon = Icons.Rounded.Directions
+                        icon = Icons.Sharp.Directions
                     )
                 }
 
@@ -455,7 +455,7 @@ fun VenueDetailScreen(
                         Column(modifier = Modifier.padding(FestSpacing.md)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Directions,
+                                    imageVector = Icons.Sharp.Directions,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
@@ -492,7 +492,7 @@ fun VenueDetailScreen(
                         ) {
                             FestSectionHeader(
                                 title = stringResource(R.string.travel_routes_heading),
-                                icon = Icons.Rounded.Directions
+                                icon = Icons.Sharp.Directions
                             )
                             if (officialContent.howToReach.mainEntry.isNotBlank()) {
                                 Text(

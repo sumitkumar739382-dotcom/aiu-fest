@@ -28,23 +28,23 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.BookmarkAdded
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Campaign
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.Emergency
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.sharp.AccountBalance
+import androidx.compose.material.icons.sharp.AdminPanelSettings
+import androidx.compose.material.icons.sharp.Badge
+import androidx.compose.material.icons.sharp.BookmarkAdded
+import androidx.compose.material.icons.sharp.Call
+import androidx.compose.material.icons.sharp.Campaign
+import androidx.compose.material.icons.sharp.Description
+import androidx.compose.material.icons.sharp.Email
+import androidx.compose.material.icons.sharp.Emergency
+import androidx.compose.material.icons.sharp.Event
+import androidx.compose.material.icons.sharp.Gavel
+import androidx.compose.material.icons.sharp.Groups
+import androidx.compose.material.icons.sharp.Info
+import androidx.compose.material.icons.sharp.LocationOn
+import androidx.compose.material.icons.sharp.PhotoLibrary
+import androidx.compose.material.icons.sharp.Settings
+import androidx.compose.material.icons.sharp.WarningAmber
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -142,7 +142,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_events),
                 subtitle = stringResource(R.string.tile_events_sub),
-                icon = Icons.Rounded.Event,
+                icon = Icons.Sharp.Event,
                 testTag = "tile_events",
                 onClick = onNavigateToEvents
             )
@@ -151,7 +151,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_venues),
                 subtitle = stringResource(R.string.tile_venues_sub),
-                icon = Icons.Rounded.LocationOn,
+                icon = Icons.Sharp.LocationOn,
                 testTag = "tile_venues",
                 onClick = onNavigateToVenues
             )
@@ -160,7 +160,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_gallery),
                 subtitle = stringResource(R.string.tile_gallery_sub),
-                icon = Icons.Rounded.PhotoLibrary,
+                icon = Icons.Sharp.PhotoLibrary,
                 testTag = "tile_gallery",
                 onClick = onNavigateToGallery
             )
@@ -169,7 +169,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_registration),
                 subtitle = stringResource(R.string.tile_registration_sub),
-                icon = Icons.Rounded.AccountBalance,
+                icon = Icons.Sharp.AccountBalance,
                 testTag = "tile_registration",
                 onClick = onNavigateToRegistration
             )
@@ -178,7 +178,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_committee),
                 subtitle = stringResource(R.string.tile_committee_sub),
-                icon = Icons.Rounded.Badge,
+                icon = Icons.Sharp.Badge,
                 testTag = "tile_committee",
                 onClick = onNavigateToCommittee
             )
@@ -187,7 +187,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_rules_info),
                 subtitle = stringResource(R.string.tile_rules_info_sub),
-                icon = Icons.Rounded.Gavel,
+                icon = Icons.Sharp.Gavel,
                 testTag = "tile_rules_info",
                 onClick = onNavigateToRulesInfo
             )
@@ -196,7 +196,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_about),
                 subtitle = stringResource(R.string.tile_about_sub),
-                icon = Icons.Rounded.Info,
+                icon = Icons.Sharp.Info,
                 testTag = "tile_about",
                 onClick = onNavigateToAbout
             )
@@ -205,7 +205,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = "Messages",
                 subtitle = "Official messages from AIU & BHU dignitaries",
-                icon = Icons.Rounded.Info,
+                icon = Icons.Sharp.Info,
                 testTag = "tile_messages",
                 onClick = onNavigateToMessages
             )
@@ -214,7 +214,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_notices),
                 subtitle = stringResource(R.string.tile_notices_sub),
-                icon = Icons.Rounded.Campaign,
+                icon = Icons.Sharp.Campaign,
                 badgeCount = unreadNoticesCount,
                 testTag = "tile_notices",
                 onClick = onNavigateToNotices
@@ -224,7 +224,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_emergency),
                 subtitle = stringResource(R.string.tile_emergency_sub),
-                icon = Icons.Rounded.Emergency,
+                icon = Icons.Sharp.Emergency,
                 isEmergency = true,
                 testTag = "tile_emergency",
                 onClick = onNavigateToHelp
@@ -234,7 +234,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_schedule),
                 subtitle = stringResource(R.string.tile_schedule_sub),
-                icon = Icons.Rounded.BookmarkAdded,
+                icon = Icons.Sharp.BookmarkAdded,
                 testTag = "tile_schedule",
                 onClick = onNavigateToSettings
             )
@@ -243,7 +243,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_contingents),
                 subtitle = stringResource(R.string.tile_contingents_sub),
-                icon = Icons.Rounded.Groups,
+                icon = Icons.Sharp.Groups,
                 testTag = "tile_contingents",
                 onClick = onNavigateToHelp
             )
@@ -252,7 +252,7 @@ fun HomeScreen(
             QuickServiceTile(
                 title = stringResource(R.string.tile_settings),
                 subtitle = stringResource(R.string.tile_settings_sub),
-                icon = Icons.Rounded.Settings,
+                icon = Icons.Sharp.Settings,
                 testTag = "tile_settings",
                 onClick = onNavigateToSettings
             )
@@ -262,7 +262,7 @@ fun HomeScreen(
                 QuickServiceTile(
                     title = stringResource(R.string.tile_admin),
                     subtitle = stringResource(R.string.tile_admin_sub),
-                    icon = Icons.Rounded.AdminPanelSettings,
+                    icon = Icons.Sharp.AdminPanelSettings,
                     testTag = "tile_admin",
                     onClick = onNavigateToAdmin
                 )
@@ -287,7 +287,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.WarningAmber,
+                            imageVector = Icons.Sharp.WarningAmber,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary
                         )
@@ -322,7 +322,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.WarningAmber,
+                            imageVector = Icons.Sharp.WarningAmber,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error
                         )
@@ -438,7 +438,7 @@ fun HomeScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Description,
+                                    imageVector = Icons.Sharp.Description,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
@@ -509,7 +509,7 @@ fun HomeScreen(
                 ) {
                     FestSectionHeader(
                         title = stringResource(R.string.gallery_carousel_title),
-                        icon = Icons.Rounded.PhotoLibrary
+                        icon = Icons.Sharp.PhotoLibrary
                     )
                     TextButton(onClick = onNavigateToGallery) {
                         Text(stringResource(R.string.view_all_gallery))
@@ -662,7 +662,7 @@ fun HomeScreen(
                     ) {
                         FestSectionHeader(
                             title = stringResource(R.string.registration_title),
-                            icon = Icons.Rounded.AccountBalance
+                            icon = Icons.Sharp.AccountBalance
                         )
                         Spacer(modifier = Modifier.height(FestSpacing.xxs))
                         Text(
@@ -754,7 +754,7 @@ fun HomeScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Emergency,
+                                imageVector = Icons.Sharp.Emergency,
                                 contentDescription = stringResource(R.string.tile_emergency),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
@@ -817,7 +817,7 @@ fun HomeScreen(
                                             shape = FestDimens.CardShape,
                                             modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
                                         ) {
-                                            Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Sharp.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(FestSpacing.xxs))
                                             Text(stringResource(R.string.call_now))
                                         }
@@ -827,7 +827,7 @@ fun HomeScreen(
                                             shape = FestDimens.CardShape,
                                             modifier = Modifier.heightIn(min = FestDimens.MinTouchTarget)
                                         ) {
-                                            Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Sharp.Email, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(FestSpacing.xxs))
                                             Text(stringResource(R.string.email_now))
                                         }
@@ -855,7 +855,7 @@ fun HomeScreen(
                                         .testTag("home_sos_${contact.id}")
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Call,
+                                        imageVector = Icons.Sharp.Call,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
