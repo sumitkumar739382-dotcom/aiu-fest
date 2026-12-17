@@ -50,7 +50,7 @@
     <string name="reminder_set_msg">शुरू होने से 30 मिनट पहले रिमाइंडर सेट है</string>
     <string name="rules_heading">नियम एवं दिशानिर्देश</string>
     <string name="judging_heading">निर्णायक मानदंड</string>
-    <string name="coordinator_heading">कार्यक्रम समन्वयक</string>
+    <string name="coordinator_heading">स्थल समन्वयक</string>
     <string name="venue_heading">आयोजन स्थल</string>
     <string name="tap_for_directions">स्थल विवरण देखें</string>
 
