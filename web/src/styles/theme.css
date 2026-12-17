@@ -1380,3 +1380,47 @@ p.prose-block {
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   Steps 3 & 4: Dark Theme Saffron/Gold Palette, Buttons & Rail Badge
+   ========================================================================== */
+[data-theme="dark"],
+.dark {
+  --primary: #f7941d;
+  --on-primary: #3a1a1a;
+  --primary-container: #7e1616;
+  --link-color: #d7b46b;
+}
+
+.btn-primary {
+  background-color: #f7941d !important;
+  color: #3a1a1a !important;
+  min-height: 44px;
+}
+
+.btn-primary:hover {
+  background-color: #e28312 !important;
+}
+
+.btn-primary:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid #d7b46b;
+  outline-offset: 2px;
+}
+
+.nav-icon-pill {
+  position: relative;
+}
+
+.nav-rail .badge-dot {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 2px solid var(--surface, #231215);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
