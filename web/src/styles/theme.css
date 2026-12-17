@@ -145,10 +145,11 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
-  background: var(--bhu-maroon);
-  color: #ffffff;
-  border-bottom: 3px solid var(--bhu-gold);
+  padding: 10px 16px;
+  background: rgba(253, 250, 246, 0.92);
+  backdrop-filter: blur(8px);
+  color: var(--bhu-maroon);
+  border-bottom: 1px solid rgba(122, 26, 26, 0.14);
 }
 
 .top-bar-left {
@@ -168,7 +169,7 @@ a {
 }
 
 .top-app-bar .icon-btn {
-  color: #ffffff;
+  color: var(--bhu-maroon);
 }
 
 .top-bar-title {
@@ -1078,7 +1079,7 @@ a {
 /* Official Header & Footer for all pages */
 .official-page-header {
   width: 100%;
-  background-color: #ffffff;
+  background-color: transparent;
   line-height: 0;
 }
 
