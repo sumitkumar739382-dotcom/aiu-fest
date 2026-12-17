@@ -38,7 +38,6 @@ object SupabaseMappers {
             judgingCriteria = row["judging_criteria"]?.toString().orEmpty(),
             day = 0,
             startTime = "",
-            endTime = "",
             venueId = "",
             maxParticipants = (row["max_participants"] as? Number)?.toInt() ?: 0,
             maxAccompanists = (row["max_accompanists"] as? Number)?.toInt() ?: 0,
@@ -57,9 +56,7 @@ object SupabaseMappers {
             id = row["id"]?.toString().orEmpty(),
             universityName = row["university_name"]?.toString().orEmpty(),
             state = row["state"]?.toString().orEmpty(),
-            contactPerson = row["professor_name"]?.toString().orEmpty(),
-            contactPhone = "",
-            totalParticipants = 0
+            contactPerson = row["professor_name"]?.toString().orEmpty()
         )
     }
 
