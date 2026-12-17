@@ -2,6 +2,8 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,8 +21,11 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -347,86 +353,136 @@ fun VenueEditorDialog(
 ) {
     var name by remember { mutableStateOf(initial?.name.orEmpty()) }
     var description by remember { mutableStateOf(initial?.description.orEmpty()) }
-    var capacityText by remember { mutableStateOf((initial?.capacity ?: 500).toString()) }
+    var capacityText by remember {
+        mutableStateOf(initial?.capacity?.takeIf { it > 0 }?.toString().orEmpty())
+    }
     var liveStatus by remember { mutableStateOf(initial?.liveStatus ?: "Open") }
     var latText by remember { mutableStateOf((initial?.lat ?: 25.2677).toString()) }
     var lngText by remember { mutableStateOf((initial?.lng ?: 82.9913).toString()) }
     var howToReach by remember { mutableStateOf(initial?.howToReach.orEmpty()) }
-    var mapX by remember { mutableDoubleStateOf(initial?.mapX ?: 0.5) }
-    var mapY by remember { mutableDoubleStateOf(initial?.mapY ?: 0.5) }
+    val mapX = initial?.mapX ?: 0.5
+    val mapY = initial?.mapY ?: 0.5
 
-    val previewVenue = remember(initial, name, mapX, mapY) {
-        (initial ?: Venue()).copy(
-            id = initial?.id?.ifBlank { "preview" } ?: "preview",
-            name = name.ifBlank { "Venue Pin" },
-            mapX = mapX,
-            mapY = mapY
-        )
-    }
+    val nameError = if (name.isBlank()) "Venue name is required" else null
+    val capacityInt = capacityText.trim().toIntOrNull()
+    val capacityError = if (capacityText.isNotBlank() && (capacityInt == null || capacityInt < 0)) {
+        "Enter a whole number >= 0"
+    } else null
+    val latVal = latText.trim().toDoubleOrNull()
+    val latError = if (latVal == null || latVal !in -90.0..90.0) "-90 to 90" else null
+    val lngVal = lngText.trim().toDoubleOrNull()
+    val lngError = if (lngVal == null || lngVal !in -180.0..180.0) "-180 to 180" else null
+    val isValid = nameError == null && capacityError == null && latError == null && lngError == null
 
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = FestDimens.CardShape,
-        title = { Text(if (initial == null) "Add Venue & Pin" else "Edit Venue & Pin") },
+        title = { Text(if (initial == null) "Add Venue" else "Edit Venue") },
         text = {
             Column(
                 modifier = Modifier
-                    .height(430.dp)
+                    .heightIn(max = 460.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Venue Name") }, shape = FestDimens.CardShape)
-                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, minLines = 2, shape = FestDimens.CardShape)
-                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                    OutlinedTextField(value = capacityText, onValueChange = { capacityText = it }, label = { Text("Capacity") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Venue Name") },
+                    isError = nameError != null,
+                    supportingText = nameError?.let { msg -> { Text(msg) } },
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Description") },
+                    placeholder = { Text("Optional venue description") },
+                    minLines = 2,
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = capacityText,
+                    onValueChange = { capacityText = it },
+                    label = { Text("Capacity") },
+                    placeholder = { Text("e.g. 500") },
+                    isError = capacityError != null,
+                    supportingText = capacityError?.let { msg -> { Text(msg) } },
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                ) {
                     listOf("Open", "In Progress", "Crowded", "Closed").forEach { s ->
-                        FilterChip(selected = liveStatus == s, onClick = { liveStatus = s }, label = { Text(s) })
+                        FilterChip(
+                            selected = liveStatus == s,
+                            onClick = { liveStatus = s },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Color(0xFFF7941D),
+                                selectedLabelColor = Color(0xFF3A1A1A)
+                            ),
+                            label = { Text(s, maxLines = 1) }
+                        )
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                    OutlinedTextField(value = latText, onValueChange = { latText = it }, label = { Text("Latitude") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = lngText, onValueChange = { lngText = it }, label = { Text("Longitude") }, shape = FestDimens.CardShape, modifier = Modifier.weight(1f))
+                    OutlinedTextField(
+                        value = latText,
+                        onValueChange = { latText = it },
+                        label = { Text("Latitude") },
+                        isError = latError != null,
+                        supportingText = latError?.let { msg -> { Text(msg) } },
+                        shape = FestDimens.CardShape,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = lngText,
+                        onValueChange = { lngText = it },
+                        label = { Text("Longitude") },
+                        isError = lngError != null,
+                        supportingText = lngError?.let { msg -> { Text(msg) } },
+                        shape = FestDimens.CardShape,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
-                OutlinedTextField(value = howToReach, onValueChange = { howToReach = it }, label = { Text("How to reach") }, minLines = 2, shape = FestDimens.CardShape)
-
-                Text(
-                    text = "Tap on map to place pin (${String.format(Locale.US, "%.2f", mapX)}, ${String.format(Locale.US, "%.2f", mapY)})",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                BhuCampusMapWithPin(
-                    focusedVenue = previewVenue,
-                    allVenues = emptyList(),
-                    onMapTap = { x, y ->
-                        mapX = x
-                        mapY = y
-                    },
-                    showVenueChips = false
+                OutlinedTextField(
+                    value = howToReach,
+                    onValueChange = { howToReach = it },
+                    label = { Text("How to reach") },
+                    minLines = 2,
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = name.isNotBlank(),
+            Button(
+                enabled = isValid,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFF7941D),
+                    contentColor = Color(0xFF3A1A1A)
+                ),
                 onClick = {
                     onSave(
                         (initial ?: Venue()).copy(
                             name = name.trim(),
-                            description = description.ifBlank { "Kashi Yuva Mahotsav Campus Venue at BHU" },
-                            capacity = capacityText.toIntOrNull()?.coerceAtLeast(1) ?: 200,
+                            description = description.trim(),
+                            capacity = capacityInt ?: 0,
                             liveStatus = liveStatus,
-                            lat = latText.toDoubleOrNull() ?: 25.2677,
-                            lng = lngText.toDoubleOrNull() ?: 82.9913,
+                            lat = latVal ?: 25.2677,
+                            lng = lngVal ?: 82.9913,
                             howToReach = howToReach.trim(),
                             mapX = mapX.coerceIn(0.0, 1.0),
                             mapY = mapY.coerceIn(0.0, 1.0)
                         )
                     )
                 }
-            ) { Text("Save") }
+            ) { Text("Save", fontWeight = FontWeight.Bold) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancel") }

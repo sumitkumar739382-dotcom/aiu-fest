@@ -56,15 +56,15 @@ object FestCardDefaults {
 val LocalFestDarkTheme = staticCompositionLocalOf { false }
 
 private val LightColorScheme = lightColorScheme(
-    primary = BhuMaroon,
-    onPrimary = Color.White,
-    primaryContainer = BhuMaroonContainer,
-    onPrimaryContainer = BhuOnMaroonContainer,
-    secondary = KashiIndigo,
+    primary = Color(0xFFF7941D),
+    onPrimary = Color(0xFF3A1A1A),
+    primaryContainer = BhuSaffronContainer,
+    onPrimaryContainer = BhuOnSaffronContainer,
+    secondary = Color(0xFF7E1616),
     onSecondary = Color.White,
-    secondaryContainer = KashiIndigoContainer,
-    onSecondaryContainer = KashiOnIndigoContainer,
-    tertiary = BhuSaffron,
+    secondaryContainer = BhuMaroonContainer,
+    onSecondaryContainer = BhuOnMaroonContainer,
+    tertiary = KashiGold,
     onTertiary = BhuInk,
     background = BhuCream,
     onBackground = BhuInk,

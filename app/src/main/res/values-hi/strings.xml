@@ -13,7 +13,7 @@
     <string name="tile_events">प्रतियोगिताएँ</string>
     <string name="tile_events_sub">27 विधाएँ व नियम</string>
     <string name="tile_venues">स्थल</string>
-    <string name="tile_venues_sub">5 स्थल व प्रवेश द्वार</string>
+    <string name="tile_venues_sub">5 स्थल व परिसर मानचित्र</string>
     <string name="tile_notices">सूचना पट्ट</string>
     <string name="tile_notices_sub">ताज़ा घोषणाएँ</string>
     <string name="tile_emergency">संपर्क</string>
@@ -181,4 +181,5 @@
     <string name="gallery_carousel_title">गैलरी झलकियाँ</string>
     <string name="view_all_gallery">सभी तस्वीरें देखें</string>
     <string name="gallery_empty">इस दिन की तस्वीरें जल्द अपलोड की जाएँगी।</string>
+    <string name="skip_intro">आगे बढ़ें</string>
 </resources>
