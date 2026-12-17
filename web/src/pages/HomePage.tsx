@@ -67,12 +67,7 @@ export const HomePage: React.FC = () => {
     staffSession.kind === 'authenticated' && RoleGuard.canAccessAdmin(staffSession.role, staffSession.staff.disabled);
 
   const fest = officialContent.festival;
-  const rangeText = formatDateRangeDDMMYYYY(fest.dates.start, fest.dates.end, '');
-  const pillText = fest.dates.display
-    ? rangeText
-      ? `${fest.dates.display} (${rangeText})`
-      : fest.dates.display
-    : strings.unavailable;
+  const pillText = '06-10 January 2027';
 
   const tiles = [
     { title: strings.tile_events, sub: strings.tile_events_sub, icon: Calendar, to: '/events' },
