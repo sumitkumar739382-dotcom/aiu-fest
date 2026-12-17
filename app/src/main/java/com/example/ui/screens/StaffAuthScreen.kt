@@ -412,7 +412,7 @@ fun StaffAuthScreen(
             title = { Text("Staff Access & Password Reset") },
             text = {
                 Text(
-                    "Staff accounts are provisioned by the KCC / AIU Youth Fest development team using @aiuBHU.internal User IDs. Ask the dev team to run the reset script if you forgot your password or need your account created."
+                    "Staff accounts are provisioned by the KCC / Kashi Yuva Mahotsav development team using @aiuBHU.internal User IDs. Ask the dev team to run the reset script if you forgot your password or need your account created."
                 )
             },
             confirmButton = {

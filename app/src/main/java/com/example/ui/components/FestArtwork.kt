@@ -15,7 +15,7 @@ import com.example.R
 import com.example.ui.theme.FestDimens
 
 /**
- * Central artwork slot registry for AIU Youth Fest.
+ * Central artwork slot registry for Kashi Yuva Mahotsav.
  *
  * All banner, category, and map artwork references live here so faculty or designers
  * can swap replacement PNG/JPG/WebP assets in `res/drawable/` without touching screen code:

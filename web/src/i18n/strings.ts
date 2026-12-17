@@ -4,7 +4,7 @@ export const APP_VERSION_NAME = '1.0.0-web';
 export const APP_VERSION_CODE = 2;
 
 const EN = {
-  app_name: 'AIU Youth Fest',
+  app_name: 'Kashi Yuva Mahotsav',
   fest_subtitle: 'Kashi Yuva Mahotsav 2027 • 6th-10th January 2027',
   nav_home: 'Home',
   nav_events: 'Events',

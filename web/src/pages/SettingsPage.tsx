@@ -54,7 +54,7 @@ export const SettingsPage: React.FC = () => {
     return `mailto:ambujsingh.sci.2024@bhu.ac.in?cc=${encodeURIComponent(
       'sumitkumar.sci.2024@bhu.ac.in',
     )}&subject=${encodeURIComponent(
-      'AIU Youth Fest - Problem report',
+      'Kashi Yuva Mahotsav - Problem report',
     )}&body=${encodeURIComponent(body)}`;
   }, []);
 

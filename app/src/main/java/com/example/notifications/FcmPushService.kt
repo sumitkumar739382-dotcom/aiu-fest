@@ -56,7 +56,7 @@ class AiuFirebaseMessagingService : FirebaseMessagingService() {
                         "Festival Notices & Alerts",
                         NotificationManager.IMPORTANCE_HIGH
                     ).apply {
-                        description = "Official announcements, alerts, and contingent updates for AIU Youth Fest"
+                        description = "Official announcements, alerts, and contingent updates for Kashi Yuva Mahotsav"
                     }
                     context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
                 }

@@ -265,7 +265,7 @@ export const StaffAuthPage: React.FC = () => {
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
             <h3 style={{ margin: 0 }}>Staff Access & Password Reset</h3>
             <p style={{ margin: 0, lineHeight: 1.5 }}>
-              Staff accounts are provisioned by the KCC / AIU Youth Fest development team using @aiuBHU.internal User IDs.
+              Staff accounts are provisioned by the KCC / Kashi Yuva Mahotsav development team using @aiuBHU.internal User IDs.
               Ask the dev team to run the reset script (`admin/reset_password.js`) if you forgot your password or need your
               account created.
             </p>

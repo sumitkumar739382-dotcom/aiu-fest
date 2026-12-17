@@ -197,7 +197,7 @@ class FestImportRepository(private val base: FestRepository) {
                     startTime = firstRow.startTime.take(40),
                     durationMin = 90,
                     venueId = resolvedVenueId,
-                    rules = "Standard AIU Youth Fest competition rules apply.",
+                    rules = "Standard Kashi Yuva Mahotsav competition rules apply.",
                     judgingCriteria = "Technique, presentation, and stage adherence.",
                     coordinatorName = "Cultural Co-ordinator Desk",
                     coordinatorPhone = "7985735729"

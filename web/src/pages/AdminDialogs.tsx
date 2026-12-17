@@ -347,7 +347,7 @@ export const VenueEditorModal: React.FC<{
       await onSave({
         ...(initial || { id: '', facilities: [], directions: [] }),
         name: name.trim(),
-        description: description.trim() || 'AIU Youth Fest Campus Venue at BHU',
+        description: description.trim() || 'Kashi Yuva Mahotsav Campus Venue at BHU',
         capacity: Math.max(10, Number.parseInt(capacity, 10) || 200),
         liveStatus,
         lat: Number.parseFloat(lat) || 25.2677,

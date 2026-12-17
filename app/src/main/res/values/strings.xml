@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AIU Youth Fest</string>
+    <string name="app_name">Kashi Yuva Mahotsav</string>
     <string name="fest_subtitle">Kashi Yuva Mahotsav 2027 • 6th-10th January 2027</string>
     <string name="nav_home">Home</string>
     <string name="nav_events">Events</string>
@@ -113,7 +113,7 @@
     <string name="token_revoked_relogin">Your password was changed or your account was updated. Please sign in again.</string>
     <string name="maintenance_active_banner">Festival Desk Notice: Live updates are temporarily paused for maintenance.</string>
     <string name="update_required_title">App Update Available</string>
-    <string name="update_required_desc">A newer release of AIU Youth Fest is available. Please update for the latest updates.</string>
+    <string name="update_required_desc">A newer release of Kashi Yuva Mahotsav is available. Please update for the latest updates.</string>
 
     <string name="loading_data">Loading festival information…</string>
     <string name="empty_state_title">To be announced</string>

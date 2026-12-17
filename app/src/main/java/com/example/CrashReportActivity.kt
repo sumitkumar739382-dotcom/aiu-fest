@@ -48,7 +48,7 @@ class CrashReportActivity : ComponentActivity() {
         }
 
         val titleView = TextView(this).apply {
-            text = "AIU Youth Fest — Startup Crash Report"
+            text = "Kashi Yuva Mahotsav — Startup Crash Report"
             setTextColor(Color.parseColor("#7A1F2B"))
             textSize = 20f
             setTypeface(Typeface.DEFAULT_BOLD)
@@ -94,7 +94,7 @@ class CrashReportActivity : ComponentActivity() {
             minHeight = dp(48)
             setOnClickListener {
                 val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                clipboard?.setPrimaryClip(ClipData.newPlainText("AIU Youth Fest Crash Trace", stackTrace))
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Kashi Yuva Mahotsav Crash Trace", stackTrace))
                 Toast.makeText(this@CrashReportActivity, "Crash trace copied", Toast.LENGTH_SHORT).show()
             }
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
@@ -108,7 +108,7 @@ class CrashReportActivity : ComponentActivity() {
             setOnClickListener {
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "AIU Youth Fest Crash Report")
+                    putExtra(Intent.EXTRA_SUBJECT, "Kashi Yuva Mahotsav Crash Report")
                     putExtra(Intent.EXTRA_TEXT, stackTrace)
                 }
                 runCatching {

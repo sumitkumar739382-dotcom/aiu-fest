@@ -415,7 +415,7 @@ fun VenueEditorDialog(
                     onSave(
                         (initial ?: Venue()).copy(
                             name = name.trim(),
-                            description = description.ifBlank { "AIU Youth Fest Campus Venue at BHU" },
+                            description = description.ifBlank { "Kashi Yuva Mahotsav Campus Venue at BHU" },
                             capacity = capacityText.toIntOrNull()?.coerceAtLeast(1) ?: 200,
                             liveStatus = liveStatus,
                             lat = latText.toDoubleOrNull() ?: 25.2677,

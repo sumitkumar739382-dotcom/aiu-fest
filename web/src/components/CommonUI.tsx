@@ -208,13 +208,13 @@ export function downloadEventIcs(ev: FestEvent, venueName: string) {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//AIU Youth Fest//BHU Varanasi//EN',
+    'PRODID:-//Kashi Yuva Mahotsav//BHU Varanasi//EN',
     'BEGIN:VEVENT',
     `UID:${ev.id}@aiuyouthfest.bhuvns`,
     `DTSTAMP:${fmt(new Date())}`,
     `DTSTART:${fmt(startDate)}`,
     `DTEND:${fmt(endDate)}`,
-    `SUMMARY:${ev.title} — AIU Youth Fest`,
+    `SUMMARY:${ev.title} — Kashi Yuva Mahotsav`,
     `LOCATION:${venueName || 'Banaras Hindu University, Varanasi'}`,
     `DESCRIPTION:${(ev.description || ev.title).replace(/\n/g, '\\n')}`,
     'BEGIN:VALARM',
@@ -519,7 +519,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           />
         </div>
 
-        {isMainTab && (
+        {false && isMainTab && (
           <header className="top-app-bar">
             <div className="top-bar-left">
               <img src="/images/launcher_emblem.jpg" alt={strings.app_name} className="top-bar-emblem" />
@@ -559,6 +559,31 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             alt="Kashi Yuva Mahotsav 2027 — Varanasi Skyline"
             className="official-footer-img"
           />
+          <div className="official-footer-overlay">
+            {mainTabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = location.pathname === tab.path;
+              return (
+                <button
+                  key={tab.path}
+                  type="button"
+                  className={`footer-overlay-btn ${active ? 'active' : ''}`}
+                  onClick={() => navigate(tab.path)}
+                >
+                  <Icon size={15} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              className={`footer-overlay-btn ${location.pathname === '/settings' ? 'active' : ''}`}
+              onClick={() => navigate('/settings')}
+            >
+              <Settings size={15} />
+              <span>{strings.tile_settings}</span>
+            </button>
+          </div>
         </footer>
       </div>
 

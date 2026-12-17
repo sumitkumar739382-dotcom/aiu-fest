@@ -1103,3 +1103,41 @@ a {
   display: block;
   object-fit: cover;
 }
+
+.official-page-footer {
+  position: relative;
+}
+
+.official-footer-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.footer-overlay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(114, 22, 35, 0.88);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(4px);
+}
+
+.footer-overlay-btn:hover,
+.footer-overlay-btn.active {
+  background: #d97706;
+  border-color: #fde68a;
+  color: #ffffff;
+}

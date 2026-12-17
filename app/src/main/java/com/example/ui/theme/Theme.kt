@@ -28,7 +28,7 @@ object FestSpacing {
 }
 
 /**
- * Unified corner radius, elevation, and touch-target dimensions for the AIU Youth Fest design system.
+ * Unified corner radius, elevation, and touch-target dimensions for the Kashi Yuva Mahotsav design system.
  */
 object FestDimens {
     val CornerRadius = 16.dp

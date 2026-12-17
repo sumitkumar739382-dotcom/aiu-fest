@@ -51,7 +51,7 @@ class AiuYouthFestApplication : Application() {
     private fun buildCrashReport(thread: Thread, throwable: Throwable): String {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date())
         return buildString {
-            appendLine("AIU Youth Fest — Diagnostic Crash Report")
+            appendLine("Kashi Yuva Mahotsav — Diagnostic Crash Report")
             appendLine("Timestamp: $timestamp")
             appendLine("App: ${BuildConfig.APPLICATION_ID} v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})")

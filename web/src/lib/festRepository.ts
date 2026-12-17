@@ -399,7 +399,7 @@ export async function upsertEvent(event: FestEvent) {
   const ref = isCreate ? doc(collection(firestore, 'events')) : doc(firestore, 'events', event.id);
   const payload = {
     title: event.title.trim(),
-    description: event.description.trim() || 'AIU Youth Fest competition.',
+    description: event.description.trim() || 'Kashi Yuva Mahotsav competition.',
     category: event.category,
     day: Math.min(10, Math.max(1, event.day || 1)),
     startTime: event.startTime.trim() || '10:00 AM',
@@ -475,7 +475,7 @@ export async function upsertVenue(venue: Venue) {
   const ref = isCreate ? doc(collection(firestore, 'venues')) : doc(firestore, 'venues', venue.id);
   await setDoc(ref, {
     name: venue.name.trim(),
-    description: venue.description.trim() || 'AIU Youth Fest Campus Venue at BHU',
+    description: venue.description.trim() || 'Kashi Yuva Mahotsav Campus Venue at BHU',
     capacity: Math.min(100000, Math.max(10, venue.capacity || 200)),
     facilities: venue.facilities || [],
     liveStatus: ['Open', 'In Progress', 'Crowded', 'Closed'].includes(venue.liveStatus) ? venue.liveStatus : 'Open',
@@ -644,7 +644,7 @@ export async function seedSampleDataToCloud() {
     ops.push((b) =>
       b.set(doc(firestore, 'venues', v.id), {
         name: v.name,
-        description: v.description || 'AIU Youth Fest Campus Venue at BHU',
+        description: v.description || 'Kashi Yuva Mahotsav Campus Venue at BHU',
         capacity: Math.max(10, v.capacity || 200),
         facilities: v.facilities || [],
         liveStatus: v.liveStatus || 'Open',
@@ -670,7 +670,7 @@ export async function seedSampleDataToCloud() {
         startTime: ev.startTime || 'TBA',
         durationMin: Math.min(600, Math.max(10, ev.durationMin || 60)),
         venueId: ev.venueId || sample.venues[0]?.id || 'swatantrata_bhawan',
-        rules: ev.rules || 'Standard AIU Youth Fest rules apply.',
+        rules: ev.rules || 'Standard Kashi Yuva Mahotsav rules apply.',
         judgingCriteria: ev.judgingCriteria || 'Standard AIU judging criteria.',
         coordinatorName: ev.coordinatorName || 'Cultural Co-ordinator Desk',
         coordinatorPhone: ev.coordinatorPhone || '7985735729',
@@ -837,7 +837,7 @@ export async function commitScheduleImport(
           startTime: firstRow.startTime.slice(0, 40),
           durationMin: 90,
           venueId: resolvedVenueId,
-          rules: 'Standard AIU Youth Fest competition rules apply.',
+          rules: 'Standard Kashi Yuva Mahotsav competition rules apply.',
           judgingCriteria: 'Technique, presentation, and stage adherence.',
           coordinatorName: 'Cultural Co-ordinator Desk',
           coordinatorPhone: '7985735729',
