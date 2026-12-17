@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -34,14 +35,18 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -67,11 +72,14 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -104,6 +112,7 @@ import com.example.ui.screens.StaffAuthScreen
 import com.example.ui.screens.VenueDetailScreen
 import com.example.ui.screens.VenuesScreen
 import com.example.ui.theme.AiuYouthFestTheme
+import com.example.ui.theme.LocalFestDarkTheme
 import com.example.ui.viewmodel.FestViewModel
 import com.example.ui.viewmodel.UiState
 import java.util.Locale
@@ -216,17 +225,35 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
 
     CompositionLocalProvider(*providedLocals) {
         AiuYouthFestTheme(themeMode = prefs.themeMode) {
+            val isDark = LocalFestDarkTheme.current
             var showSplash by rememberSaveable { mutableStateOf(true) }
             LaunchedEffect(Unit) {
-                delay(1000L)
+                delay(1500L)
                 showSplash = false
             }
 
             if (showSplash) {
+                val view = LocalView.current
+                val activity = remember(baseContext) { baseContext.findActivity() }
+                DisposableEffect(view, activity, isDark) {
+                    val window = activity?.window
+                    if (window != null) {
+                        val controller = WindowInsetsControllerCompat(window, view)
+                        controller.isAppearanceLightStatusBars = true
+                        controller.isAppearanceLightNavigationBars = true
+                    }
+                    onDispose {
+                        if (window != null) {
+                            val controller = WindowInsetsControllerCompat(window, view)
+                            controller.isAppearanceLightStatusBars = !isDark
+                            controller.isAppearanceLightNavigationBars = !isDark
+                        }
+                    }
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xFFFDF8F2)),
+                        .background(Color(0xFFFEFDF4)),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -235,6 +262,20 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
                     )
+                    Button(
+                        onClick = { showSplash = false },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFF7941D),
+                            contentColor = Color(0xFF3A1A1A)
+                        ),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .navigationBarsPadding()
+                            .padding(16.dp)
+                            .testTag("skip_poster_button")
+                    ) {
+                        Text(text = stringResource(R.string.skip_intro), fontWeight = FontWeight.Bold)
+                    }
                 }
                 return@AiuYouthFestTheme
             }
@@ -287,11 +328,29 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (isMainTab && useNavRail) {
                         NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+                            val railColors = if (isDark) {
+                                NavigationRailItemDefaults.colors(
+                                    selectedIconColor = Color(0xFF241415),
+                                    selectedTextColor = Color(0xFFD5B369),
+                                    indicatorColor = Color(0xFFD5B369),
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                NavigationRailItemDefaults.colors(
+                                    selectedIconColor = Color(0xFF7E1616),
+                                    selectedTextColor = Color(0xFF7E1616),
+                                    indicatorColor = Color(0xFFF7941D).copy(alpha = 0.24f),
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             MAIN_TABS.forEach { tab ->
                                 val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                                 NavigationRailItem(
                                     selected = selected,
                                     onClick = { navigateToTopLevelTab(navController, tab.route) },
+                                    colors = railColors,
                                     icon = {
                                         TabIconWithBadge(
                                             tab = tab,
@@ -360,24 +419,30 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                         },
                         bottomBar = {
                             if (isMainTab && !useNavRail) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(MaterialTheme.colorScheme.surface)
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.official_footer),
-                                        contentDescription = null,
-                                        modifier = Modifier.matchParentSize(),
-                                        contentScale = ContentScale.Crop,
-                                        alpha = 0.22f
+                                val navColors = if (isDark) {
+                                    NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Color(0xFF241415),
+                                        selectedTextColor = Color(0xFFD5B369),
+                                        indicatorColor = Color(0xFFD5B369),
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    NavigationBar(containerColor = Color.Transparent) {
+                                } else {
+                                    NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Color(0xFF7E1616),
+                                        selectedTextColor = Color(0xFF7E1616),
+                                        indicatorColor = Color(0xFFF7941D).copy(alpha = 0.24f),
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                                     MAIN_TABS.forEach { tab ->
                                         val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                                         NavigationBarItem(
                                             selected = selected,
                                             onClick = { navigateToTopLevelTab(navController, tab.route) },
+                                            colors = navColors,
                                             icon = {
                                                 TabIconWithBadge(
                                                     tab = tab,
@@ -388,7 +453,6 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                             label = { Text(stringResource(tab.labelRes)) },
                                             modifier = Modifier.testTag("bottom_tab_${tab.route}")
                                         )
-                                    }
                                     }
                                 }
                             }

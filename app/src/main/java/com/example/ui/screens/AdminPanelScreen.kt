@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +44,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -52,6 +60,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -237,15 +246,35 @@ fun AdminPanelScreen(
     }
     val dateFormatter = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "${stringResource(R.string.tile_admin)} • ${authSession.role.wireValue.uppercase()}",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.tile_admin),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = FestDimens.PillShape
+                        ) {
+                            Text(
+                                text = authSession.role.wireValue.replaceFirstChar { it.uppercase() },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("admin_back")) {
@@ -315,16 +344,15 @@ fun AdminPanelScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = FestSpacing.md, vertical = FestSpacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+            ScrollableTabRow(
+                selectedTabIndex = selectedTab.coerceIn(0, (tabs.size - 1).coerceAtLeast(0)),
+                edgePadding = FestSpacing.md
             ) {
-                items(tabs.size) { index ->
-                    val label = tabs[index]
-                    FilterChip(
+                tabs.forEachIndexed { index, label ->
+                    Tab(
                         selected = selectedTab == index,
                         onClick = { selectedTab = index },
-                        label = { Text(label) },
+                        text = { Text(label, maxLines = 1) },
                         modifier = Modifier.testTag("admin_tab_${label.lowercase().replace(" ", "_")}")
                     )
                 }
@@ -333,9 +361,19 @@ fun AdminPanelScreen(
             when (activeTab) {
                 "Events" -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(FestSpacing.md),
+                        contentPadding = PaddingValues(start = FestSpacing.md, end = FestSpacing.md, top = FestSpacing.md, bottom = 96.dp),
                         verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
+                        if (events.isEmpty()) {
+                            item {
+                                Text(
+                                    text = "No events yet",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(FestSpacing.md)
+                                )
+                            }
+                        }
                         items(events, key = { it.id }) { ev ->
                             FestCard {
                                 Row(
@@ -371,10 +409,43 @@ fun AdminPanelScreen(
                 }
 
                 "Venues" -> {
+                    val isVenuesLoading = venuesState is UiState.Loading
                     LazyColumn(
-                        contentPadding = PaddingValues(FestSpacing.md),
+                        contentPadding = PaddingValues(start = FestSpacing.md, end = FestSpacing.md, top = FestSpacing.md, bottom = 96.dp),
                         verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                     ) {
+                        if (isVenuesLoading) {
+                            items(3) {
+                                FestCard {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(FestSpacing.md),
+                                        verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth(0.6f)
+                                                .height(18.dp)
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(32.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        } else if (venues.isEmpty()) {
+                            item {
+                                Text(
+                                    text = "No venues yet",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(FestSpacing.md)
+                                )
+                            }
+                        }
                         items(venues, key = { it.id }) { venue ->
                             FestCard {
                                 Column(modifier = Modifier.padding(FestSpacing.md)) {
@@ -383,29 +454,35 @@ fun AdminPanelScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(venue.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                            Text(
-                                                text = "Pin: (${String.format(Locale.US, "%.2f", venue.mapX)}, ${String.format(Locale.US, "%.2f", venue.mapY)})",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
+                                        Text(
+                                            text = venue.name,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.weight(1f)
+                                        )
                                         LiveStatusBadge(status = venue.liveStatus)
                                         IconButton(
                                             onClick = { editingVenue = venue },
                                             modifier = Modifier.testTag("admin_edit_venue_${venue.id}")
                                         ) {
-                                            Icon(Icons.Rounded.Edit, contentDescription = "Edit venue and pin")
+                                            Icon(Icons.Rounded.Edit, contentDescription = "Edit venue")
                                         }
                                     }
                                     Spacer(modifier = Modifier.height(FestSpacing.xs))
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                                        items(listOf("Open", "In Progress", "Crowded", "Closed")) { status ->
+                                    @OptIn(ExperimentalLayoutApi::class)
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs),
+                                        verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                                    ) {
+                                        listOf("Open", "In Progress", "Crowded", "Closed").forEach { status ->
                                             FilterChip(
                                                 selected = venue.liveStatus == status,
                                                 onClick = { onSetVenueStatus(venue, status) },
-                                                label = { Text(status) }
+                                                colors = FilterChipDefaults.filterChipColors(
+                                                    selectedContainerColor = Color(0xFFF7941D),
+                                                    selectedLabelColor = Color(0xFF3A1A1A)
+                                                ),
+                                                label = { Text(status, maxLines = 1) }
                                             )
                                         }
                                     }

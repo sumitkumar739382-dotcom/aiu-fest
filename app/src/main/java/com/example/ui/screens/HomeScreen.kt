@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -270,7 +273,7 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(FestSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(FestSpacing.lg)
+        verticalArrangement = Arrangement.spacedBy(FestSpacing.md)
     ) {
         if (appConfig.minSupportedVersionCode > com.example.BuildConfig.VERSION_CODE) {
             item {
@@ -368,9 +371,7 @@ fun HomeScreen(
                             .padding(FestSpacing.md)
                     ) {
                         val fest = officialContent.festival
-                        val pillText = if (fest.dates.display.isNotBlank()) {
-                            "${fest.dates.display} (${fest.dates.start} to ${fest.dates.end})"
-                        } else {
+                        val pillText = fest.dates.display.ifBlank {
                             stringResource(R.string.fest_subtitle)
                         }
                         Surface(
@@ -420,15 +421,14 @@ fun HomeScreen(
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
                 borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(FestSpacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                 ) {
                     Row(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
@@ -446,12 +446,14 @@ fun HomeScreen(
                             }
                         }
                         Spacer(modifier = Modifier.width(FestSpacing.sm))
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.official_brochure_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = stringResource(R.string.official_brochure_sub),
@@ -462,14 +464,20 @@ fun HomeScreen(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.width(FestSpacing.sm))
                     Button(
                         onClick = { openBrochurePdf(context, onError = onShowMessage) },
                         shape = FestDimens.PillShape,
-                        modifier = Modifier.testTag("view_brochure_button")
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFF7941D),
+                            contentColor = Color(0xFF3A1A1A)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("view_brochure_button")
                     ) {
                         Text(
                             text = stringResource(R.string.view_brochure),
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
                     }
@@ -516,7 +524,12 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .clickable(onClick = onNavigateToGallery)
                 ) {
-                    Box(modifier = Modifier.height(200.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
                         HorizontalPager(
                             state = pagerState,
                             modifier = Modifier.fillMaxSize()
@@ -536,7 +549,7 @@ fun HomeScreen(
                                             Brush.verticalGradient(
                                                 colors = listOf(
                                                     Color(0x1814080A),
-                                                    Color(0xDE380A0E)
+                                                    Color(0xE6200609)
                                                 )
                                             )
                                         )
@@ -564,7 +577,7 @@ fun HomeScreen(
                                         style = MaterialTheme.typography.titleMedium,
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
+                                        maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     if (item.caption.isNotBlank()) {
@@ -572,32 +585,32 @@ fun HomeScreen(
                                             text = item.caption,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = Color(0xFFFDF6EA),
-                                            maxLines = 1,
+                                            maxLines = 2,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
                             }
                         }
-                        if (featuredGallery.size > 1) {
-                            Row(
+                    }
+                }
+                if (featuredGallery.size > 1) {
+                    Spacer(modifier = Modifier.height(FestSpacing.xs))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        repeat(featuredGallery.size) { idx ->
+                            val selected = pagerState.currentPage == idx
+                            Box(
                                 modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(FestSpacing.md),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                repeat(featuredGallery.size) { idx ->
-                                    val selected = pagerState.currentPage == idx
-                                    Box(
-                                        modifier = Modifier
-                                            .size(width = if (selected) 18.dp else 8.dp, height = 8.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (selected) KashiGold else Color.White.copy(alpha = 0.5f)
-                                            )
+                                    .size(width = if (selected) 18.dp else 8.dp, height = 8.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (selected) KashiGold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
                                     )
-                                }
-                            }
+                            )
                         }
                     }
                 }
@@ -613,13 +626,17 @@ fun HomeScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
                     tiles.chunked(columns).forEach { rowTiles ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Max),
                             horizontalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                         ) {
                             rowTiles.forEach { tile ->
                                 ServiceGridCard(
                                     tile = tile,
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
                                 )
                             }
                             repeat(columns - rowTiles.size) {
@@ -877,7 +894,7 @@ private fun ServiceGridCard(
 
     Card(
         modifier = modifier
-            .heightIn(min = 108.dp)
+            .heightIn(min = 128.dp)
             .clip(FestDimens.CardShape)
             .clickable(onClick = tile.onClick)
             .testTag(tile.testTag),
@@ -928,7 +945,7 @@ private fun ServiceGridCard(
                 text = tile.subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
