@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { formatDateRangeDDMMYYYY } from '../lib/dates';
 import {
   AlertTriangle,
   BookmarkCheck,
@@ -66,9 +67,7 @@ export const HomePage: React.FC = () => {
     staffSession.kind === 'authenticated' && RoleGuard.canAccessAdmin(staffSession.role, staffSession.staff.disabled);
 
   const fest = officialContent.festival;
-  const pillText = fest.dates.display
-    ? `${fest.dates.display} (${fest.dates.start} to ${fest.dates.end})`
-    : strings.fest_subtitle;
+  const pillText = formatDateRangeDDMMYYYY(fest.dates.start, fest.dates.end, strings.fest_subtitle);
 
   const tiles = [
     { title: strings.tile_events, sub: strings.tile_events_sub, icon: Calendar, to: '/events' },

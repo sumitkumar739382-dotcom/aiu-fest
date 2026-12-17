@@ -371,9 +371,11 @@ fun HomeScreen(
                             .padding(FestSpacing.md)
                     ) {
                         val fest = officialContent.festival
-                        val pillText = fest.dates.display.ifBlank {
+                        val pillText = com.example.ui.components.FestDateFormat.formatRange(
+                            fest.dates.start,
+                            fest.dates.end,
                             stringResource(R.string.fest_subtitle)
-                        }
+                        )
                         Surface(
                             color = BhuSaffronDeep,
                             shape = FestDimens.PillShape
