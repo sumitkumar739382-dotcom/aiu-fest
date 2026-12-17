@@ -484,7 +484,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       {isMainTab && (
         <aside className="nav-rail" aria-label="Primary navigation">
           <img
-            src="/images/launcher_emblem.jpg"
+            src="/images/launcher_emblem_transparent.png"
             alt={strings.app_name}
             className="nav-rail-brand"
             onClick={() => navigate('/')}
@@ -553,42 +553,21 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
         <main className="content-container">{children}</main>
 
-        <footer className="official-page-footer">
+        <footer className="desktop-skyline-footer" aria-label="Festival skyline footer">
           <img
             src="/images/official_footer.png"
             alt="Kashi Yuva Mahotsav 2027 — Varanasi Skyline"
-            className="official-footer-img"
+            className="desktop-skyline-img"
           />
-          <div className="official-footer-overlay">
-            {mainTabs.map((tab) => {
-              const Icon = tab.icon;
-              const active = location.pathname === tab.path;
-              return (
-                <button
-                  key={tab.path}
-                  type="button"
-                  className={`footer-overlay-btn ${active ? 'active' : ''}`}
-                  onClick={() => navigate(tab.path)}
-                >
-                  <Icon size={15} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              className={`footer-overlay-btn ${location.pathname === '/settings' ? 'active' : ''}`}
-              onClick={() => navigate('/settings')}
-            >
-              <Settings size={15} />
-              <span>{strings.tile_settings}</span>
-            </button>
-          </div>
+          <div className="desktop-skyline-rule" />
+          <p className="desktop-skyline-credit">
+            {strings.app_name} • Banaras Hindu University • Association of Indian Universities
+          </p>
         </footer>
       </div>
 
       {isMainTab && (
-        <nav className="bottom-nav" aria-label="Mobile navigation">
+        <nav className="site-dock" aria-label="Mobile navigation">
           {mainTabs.map((tab) => {
             const Icon = tab.icon;
             const active = location.pathname === tab.path;
@@ -596,7 +575,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
               <button
                 key={tab.path}
                 type="button"
-                className={`bottom-nav-item ${active ? 'active' : ''}`}
+                className={`site-dock-btn ${active ? 'active' : ''}`}
                 onClick={() => navigate(tab.path)}
               >
                 <span className="nav-icon-pill">
