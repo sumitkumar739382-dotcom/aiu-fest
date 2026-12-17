@@ -5,7 +5,7 @@ export const APP_VERSION_CODE = 2;
 
 const EN = {
   app_name: 'Kashi Yuva Mahotsav',
-  fest_subtitle: 'Kashi Yuva Mahotsav 2027 • 6th-10th January 2027',
+  fest_subtitle: 'Kashi Yuva Mahotsav 2027 • 06th-10th January 2027',
   nav_home: 'Home',
   nav_events: 'Events',
   nav_venues: 'Venues',
@@ -359,5 +359,5 @@ export function formatAboutBody(lang: LanguageCode): string {
   if (lang === 'hi') {
     return `AIU का 40वाँ अंतर-विश्वविद्यालय उत्तर मध्य क्षेत्र युवा महोत्सव 2026-27 (UNIFEST)\nकाशी युवा महोत्सव 2027 (Kashi Yuva Mahotsav 2027)\nतिथियाँ: 6–10 जनवरी 2027\nमेज़बान: काशी हिन्दू विश्वविद्यालय, वाराणसी, उत्तर प्रदेश\nआयोजक: भारतीय विश्वविद्यालय संघ (AIU), नई दिल्ली\nसंपर्क ईमेल: youthfest@bhu.ac.in\nसंस्करण: ${APP_VERSION_NAME} (${APP_VERSION_CODE})`;
   }
-  return `AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST)\nKashi Yuva Mahotsav 2027 (काशी युवा महोत्सव)\nDates: 6th-10th January 2027\nHost: Banaras Hindu University, Varanasi, Uttar Pradesh\nOrganiser: Association of Indian Universities (AIU), New Delhi\nContact Email: youthfest@bhu.ac.in\nVersion: ${APP_VERSION_NAME} (${APP_VERSION_CODE})`;
+  return `AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST)\nKashi Yuva Mahotsav 2027 (काशी युवा महोत्सव)\nDates: 06th-10th January 2027\nHost: Banaras Hindu University, Varanasi, Uttar Pradesh\nOrganiser: Association of Indian Universities (AIU), New Delhi\nContact Email: youthfest@bhu.ac.in\nVersion: ${APP_VERSION_NAME} (${APP_VERSION_CODE})`;
 }

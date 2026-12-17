@@ -190,7 +190,7 @@ export const SettingsPage: React.FC = () => {
           <div style={{ textAlign: 'left' }}>
             <div>{strings.about_title}</div>
             <div className="muted-text" style={{ fontSize: '0.78rem' }}>
-              Kashi Yuva Mahotsav 2027 • 6th-10th Jan 2027 • v{APP_VERSION_NAME}
+              Kashi Yuva Mahotsav 2027 • 06th-10th Jan 2027 • v{APP_VERSION_NAME}
             </div>
           </div>
         </button>
