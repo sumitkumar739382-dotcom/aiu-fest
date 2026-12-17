@@ -190,7 +190,7 @@ a {
 
 .content-container {
   width: 100%;
-  max-width: 960px;
+  max-width: 1680px;
   margin: 0 auto;
   padding: 16px;
   display: flex;
@@ -1343,5 +1343,40 @@ p.prose-block {
 @media (min-width: 1536px) {
   .gallery-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   Step 2: Desktop Skyline Strip & Mobile .site-dock
+   ========================================================================== */
+.desktop-skyline-footer {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .desktop-skyline-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding-top: 24px;
+    padding-bottom: 16px;
+  }
+  .desktop-skyline-img {
+    width: min(100%, 1024px);
+    max-height: 191px;
+    height: auto;
+    display: block;
+  }
+  .desktop-skyline-rule {
+    width: 100%;
+    height: 2px;
+    background-color: #d7b46b;
+  }
+  .desktop-skyline-credit {
+    margin: 8px 0 0;
+    font-size: 0.78rem;
+    color: var(--ink-muted, #5c4143);
+    text-align: center;
   }
 }
