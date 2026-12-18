@@ -656,9 +656,13 @@ class FestRepository(
                     ascending = true,
                     useAnonOnly = true
                 )
-                rows.map(SupabaseMappers::mapEmergencyContact)
+                val remote = rows.map(SupabaseMappers::mapEmergencyContact)
                     .filterNot { isLegacySpandanText(it.label, it.phone) }
-                    .sortedBy { it.order }
+                val seen = remote.map { "${it.label.lowercase()}|${it.phone.replace(Regex("[^0-9+]"), "")}" }.toSet()
+                val extras = bundledSample.emergencyContacts.filter {
+                    "${it.label.lowercase()}|${it.phone.replace(Regex("[^0-9+]"), "")}" !in seen
+                }
+                (remote + extras).sortedBy { it.order }
             }
         }
         return observePublicCollection("emergencyContacts", bundledSample.emergencyContacts) { snap ->

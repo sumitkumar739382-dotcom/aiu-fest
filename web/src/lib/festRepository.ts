@@ -249,7 +249,13 @@ export function observeEmergencyContacts(
     'festival_contacts',
     'position',
     (r) => ({ id: String(r.id), label: String(r.label || ''), phone: String(r.phone || ''), order: Number(r.position || 0) }),
-    onData,
+    (items) => {
+      const seen = new Set(items.map((c) => `${c.label.toLowerCase()}|${c.phone.replace(/[^0-9+]/g, '')}`));
+      const extras = sampleData.emergencyContacts.filter(
+        (c) => !seen.has(`${c.label.toLowerCase()}|${c.phone.replace(/[^0-9+]/g, '')}`),
+      );
+      onData([...items, ...extras].sort((a, b) => a.order - b.order));
+    },
     onError,
     sampleData.emergencyContacts,
   );
