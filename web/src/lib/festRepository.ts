@@ -229,9 +229,10 @@ export function observeStaffMember(uid: string, onData: (member: StaffMember | n
         return;
       }
       onData({
-        uid: String(data.id),
+        id: String(data.id),
         userId: String(data.user_id),
         displayName: String(data.display_name),
+        email: '',
         role: String(data.role) as StaffMember['role'],
         disabled: Boolean(data.disabled),
         mustChangePassword: Boolean(data.must_change_password),
@@ -250,9 +251,10 @@ export function observeAllStaff(onData: (items: StaffMember[]) => void): Unsubsc
     'staff',
     'created_at',
     (d) => ({
-      uid: String(d.id),
+      id: String(d.id),
       userId: String(d.user_id),
       displayName: String(d.display_name),
+      email: '',
       role: String(d.role) as StaffMember['role'],
       disabled: Boolean(d.disabled),
       mustChangePassword: Boolean(d.must_change_password),
