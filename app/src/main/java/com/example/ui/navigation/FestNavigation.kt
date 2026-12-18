@@ -595,14 +595,6 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                     )
                                 }
 
-                                composable(FestRoutes.REGISTRATION) {
-                                    RegistrationScreen(
-                                        content = officialContent,
-                                        onBack = { navController.popBackStack() },
-                                        onShowMessage = viewModel::showMessage
-                                    )
-                                }
-
                                 composable(FestRoutes.RULES_INFO) {
                                     RulesAndLogisticsScreen(
                                         content = officialContent,
