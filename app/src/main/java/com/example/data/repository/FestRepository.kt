@@ -1149,7 +1149,4 @@ class FestRepository(
         }
         return h24 * 60 + min
     }
-
-        return h24 * 60 + min
-    }
 }
