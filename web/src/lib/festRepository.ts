@@ -91,6 +91,66 @@ function startTimeToMinutes(time: string): number {
   return h24 * 60 + min;
 }
 
+function reconcileEvents(remote: FestEvent[]): FestEvent[] {
+  if (sampleData.events.length === 0) return remote;
+  const remoteById = new Map(remote.map((e) => [e.id, e]));
+  const matchedIds = new Set<string>();
+  const merged = sampleData.events.map((base) => {
+    const match = remoteById.get(base.id);
+    if (!match) return base;
+    matchedIds.add(match.id);
+    return {
+      ...base,
+      title: match.title || base.title,
+      hindiName: match.hindiName || base.hindiName || null,
+      category: match.category || base.category,
+      description: match.description || base.description,
+      rules: match.rules || base.rules,
+      judgingCriteria: match.judgingCriteria || base.judgingCriteria,
+      day: match.day > 0 ? match.day : base.day,
+      startTime: match.startTime || base.startTime,
+      durationMin: match.durationMin > 0 ? match.durationMin : base.durationMin,
+      venueId: match.venueId || base.venueId,
+      maxParticipants: match.maxParticipants || base.maxParticipants || 0,
+      maxAccompanists: match.maxAccompanists || base.maxAccompanists || 0,
+      maxTotal: match.maxTotal || base.maxTotal || 0,
+      minMinutes: match.minMinutes ?? base.minMinutes ?? null,
+      maxMinutes: match.maxMinutes ?? base.maxMinutes ?? null,
+      setupMinutes: match.setupMinutes ?? base.setupMinutes ?? null,
+      entriesPerUniversity: match.entriesPerUniversity || base.entriesPerUniversity || 1,
+      coordinatorName: match.coordinatorName || base.coordinatorName,
+      coordinatorPhone: '',
+    };
+  });
+  const extras = remote.filter((e) => !matchedIds.has(e.id));
+  return [...merged, ...extras];
+}
+
+function reconcileVenues(remote: Venue[]): Venue[] {
+  if (sampleData.venues.length === 0) return remote;
+  const remoteById = new Map(remote.map((v) => [v.id, v]));
+  const matchedIds = new Set<string>();
+  const merged = sampleData.venues.map((base) => {
+    const match = remoteById.get(base.id);
+    if (!match) return base;
+    matchedIds.add(match.id);
+    return {
+      ...base,
+      name: match.name || base.name,
+      description: match.description || base.description,
+      capacity: match.capacity > 0 ? match.capacity : base.capacity,
+      facilities: match.facilities.length > 0 ? match.facilities : base.facilities,
+      liveStatus: match.liveStatus || base.liveStatus,
+      coordinatorName: match.coordinatorName || base.coordinatorName || '',
+      mapsUrl: match.mapsUrl || base.mapsUrl,
+      howToReach: match.howToReach || base.howToReach,
+      directions: match.directions.length > 0 ? match.directions : base.directions,
+    };
+  });
+  const extras = remote.filter((v) => !matchedIds.has(v.id));
+  return [...merged, ...extras];
+}
+
 export function observeEvents(onData: (events: FestEvent[]) => void, onError: (msg: string) => void): Unsubscribe {
   const indexMap = new Map(sampleData.events.map((e, i) => [e.id, i]));
   const sortEvents = (items: FestEvent[]) =>
@@ -103,7 +163,14 @@ export function observeEvents(onData: (events: FestEvent[]) => void, onError: (m
       if (ta !== tb) return ta - tb;
       return (indexMap.get(a.id) ?? 999) - (indexMap.get(b.id) ?? 999);
     });
-  return subscribeTable('events', 'id', mapEventRow, (items) => onData(sortEvents(items)), onError, sampleData.events);
+  return subscribeTable(
+    'events',
+    'id',
+    mapEventRow,
+    (items) => onData(sortEvents(reconcileEvents(items))),
+    onError,
+    sampleData.events,
+  );
 }
 
 export function observePerformers(
@@ -156,7 +223,14 @@ export function observePerformers(
 }
 
 export function observeVenues(onData: (venues: Venue[]) => void, onError: (msg: string) => void): Unsubscribe {
-  return subscribeTable('venues', 'name', mapVenueRow, onData, onError, sampleData.venues);
+  return subscribeTable(
+    'venues',
+    'name',
+    mapVenueRow,
+    (items) => onData(reconcileVenues(items).sort((a, b) => a.name.localeCompare(b.name))),
+    onError,
+    sampleData.venues,
+  );
 }
 
 export function observeNotices(onData: (notices: Notice[]) => void, onError: (msg: string) => void): Unsubscribe {

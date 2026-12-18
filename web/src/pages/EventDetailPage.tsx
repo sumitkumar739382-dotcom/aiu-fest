@@ -239,9 +239,12 @@ export const EventDetailPage: React.FC = () => {
             </div>
           )}
         </div>
-        {venue && venue.hasCoordinates !== false ? (
+        {venue && (venue.mapsUrl || venue.hasCoordinates !== false) ? (
           <a
-            href={`https://www.google.com/maps/dir/?api=1&destination=${venue.lat},${venue.lng}&travelmode=walking`}
+            href={
+              venue.mapsUrl ||
+              `https://www.google.com/maps/dir/?api=1&destination=${venue.lat},${venue.lng}&travelmode=walking`
+            }
             target="_blank"
             rel="noreferrer"
             className="btn btn-primary btn-full"
