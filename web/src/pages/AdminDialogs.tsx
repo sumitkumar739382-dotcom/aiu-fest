@@ -554,10 +554,12 @@ export const StaffEditorModal: React.FC<{
   activeDeveloperCount: number;
   onClose: () => void;
   onSave: (s: StaffMember) => Promise<void>;
-}> = ({ initial, currentUid, activeDeveloperCount, onClose, onSave }) => {
-  const [uid, setUid] = useState(initial?.id || '');
+  onCreate?: (userId: string, displayName: string, password: string, role: StaffMember['role']) => Promise<void>;
+}> = ({ initial, currentUid, activeDeveloperCount, onClose, onSave, onCreate }) => {
+  const [uid] = useState(initial?.id || '');
   const [userId, setUserId] = useState(initial?.userId || '');
   const [displayName, setDisplayName] = useState(initial?.displayName || '');
+  const [password, setPassword] = useState('');
   const [role, setRole] = useState<StaffMember['role']>(initial?.role || 'organiser');
   const [disabled, setDisabled] = useState(initial?.disabled || false);
   const [saving, setSaving] = useState(false);
@@ -572,15 +574,19 @@ export const StaffEditorModal: React.FC<{
     setSaving(true);
     const normId = userId.trim().toLowerCase().split('@')[0];
     try {
-      await onSave({
-        ...(initial || { id: uid.trim(), createdBy: currentUid, mustChangePassword: true }),
-        id: initial?.id || uid.trim(),
-        userId: normId,
-        displayName: displayName.trim(),
-        email: `${normId}@aiuBHU.internal`,
-        role,
-        disabled,
-      });
+      if (!initial && onCreate) {
+        await onCreate(normId, displayName.trim(), password, role);
+      } else {
+        await onSave({
+          ...(initial || { id: uid.trim(), createdBy: currentUid, mustChangePassword: true }),
+          id: initial?.id || uid.trim(),
+          userId: normId,
+          displayName: displayName.trim(),
+          email: `${normId}@aiuBHU.internal`,
+          role,
+          disabled,
+        });
+      }
     } finally {
       setSaving(false);
     }
@@ -589,18 +595,27 @@ export const StaffEditorModal: React.FC<{
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <form className="modal-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
-        <h3 style={{ margin: 0 }}>{initial ? 'Edit Staff Role & Status' : 'Register Staff Profile'}</h3>
+        <h3 style={{ margin: 0 }}>{initial ? 'Edit Staff Role & Status' : 'Create Fellow Admin / Staff Account'}</h3>
         <div>
-          <label className="field-label">Firebase Auth UID *</label>
-          <input className="input-field" value={uid} onChange={(e) => setUid(e.target.value)} disabled={initial !== null} required />
-        </div>
-        <div>
-          <label className="field-label">Staff User ID (before @) *</label>
-          <input className="input-field" value={userId} onChange={(e) => setUserId(e.target.value.toLowerCase())} required />
+          <label className="field-label">Username (Staff User ID) *</label>
+          <input className="input-field" value={userId} onChange={(e) => setUserId(e.target.value.toLowerCase())} disabled={initial !== null} required />
           <div className="muted-text" style={{ fontSize: '0.76rem', marginTop: 3 }}>
             {userId.trim().toLowerCase().split('@')[0] || 'user'}@aiuBHU.internal
           </div>
         </div>
+        {!initial && (
+          <div>
+            <label className="field-label">Password (min 6 characters) *</label>
+            <input
+              type="password"
+              className="input-field"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={6}
+              required
+            />
+          </div>
+        )}
         <div>
           <label className="field-label">Display Name *</label>
           <input className="input-field" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />

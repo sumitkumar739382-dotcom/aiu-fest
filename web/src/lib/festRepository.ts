@@ -463,6 +463,22 @@ export async function deleteContingent(contingentId: string) {
   if (error) throw new Error(translateSupabaseError(error));
 }
 
+export async function createStaffAccount(
+  userId: string,
+  displayName: string,
+  password: string,
+  role: StaffMember['role'],
+) {
+  if (!supabase) throw new Error('Supabase is not configured');
+  const { error } = await supabase.rpc('create_staff_account', {
+    p_user_id: userId,
+    p_display_name: displayName,
+    p_password: password,
+    p_role: role,
+  });
+  if (error) throw new Error(error.message || translateSupabaseError(error));
+}
+
 export async function upsertStaffMember(staff: StaffMember) {
   if (!supabase) throw new Error('Supabase is not configured');
   const { error } = await supabase.from('staff').upsert({

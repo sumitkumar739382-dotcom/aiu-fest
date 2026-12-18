@@ -4,6 +4,7 @@ import { Clock, CloudUpload, Edit2, LogOut, Plus, Search, Trash2 } from 'lucide-
 import { useFest } from '../context/FestContext';
 import { APP_VERSION_CODE } from '../i18n/strings';
 import {
+  createStaffAccount,
   deleteContingent,
   deleteEvent,
   deleteNotice,
@@ -535,6 +536,14 @@ export const AdminPage: React.FC = () => {
           }}
           onSave={async (s) => {
             await runAction(() => upsertStaffMember(s), 'Staff profile saved');
+            setShowAddStaff(false);
+            setEditingStaff(null);
+          }}
+          onCreate={async (userId, displayName, password, role) => {
+            await runAction(
+              () => createStaffAccount(userId, displayName, password, role),
+              `Created account: ${userId}`,
+            );
             setShowAddStaff(false);
             setEditingStaff(null);
           }}
