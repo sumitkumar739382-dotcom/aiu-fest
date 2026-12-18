@@ -640,6 +640,54 @@
       "label": "Dr. Sanjeev Kumar Ranjan (Dean of Students Office)",
       "phone": "9889863702",
       "order": 3
+    },
+    {
+      "id": "bhu-chief-proctor-1",
+      "label": "Chief Proctor Office, BHU",
+      "phone": "0542 2369 134",
+      "order": 10
+    },
+    {
+      "id": "bhu-chief-proctor-2",
+      "label": "Chief Proctor Office, BHU (Alt)",
+      "phone": "0542 2369 242",
+      "order": 11
+    },
+    {
+      "id": "bhu-chief-proctor-3",
+      "label": "Chief Proctor Office, BHU (Mobile)",
+      "phone": "+91 88872 55334",
+      "order": 12
+    },
+    {
+      "id": "bhu-control-room",
+      "label": "B.H.U. Control Room",
+      "phone": "0542 2369 242",
+      "order": 13
+    },
+    {
+      "id": "bhu-ssh-emergency-1",
+      "label": "S.S.H. Emergency Ward",
+      "phone": "0542 2309 308",
+      "order": 14
+    },
+    {
+      "id": "bhu-ssh-emergency-2",
+      "label": "S.S.H. Emergency Ward (Alt)",
+      "phone": "0542 2309 309",
+      "order": 15
+    },
+    {
+      "id": "bhu-ambulance-1",
+      "label": "Ambulance BHU",
+      "phone": "0542 2369 088",
+      "order": 16
+    },
+    {
+      "id": "bhu-ambulance-2",
+      "label": "Ambulance BHU (Alt)",
+      "phone": "0542 2369 033",
+      "order": 17
     }
   ],
   "highlights": [],
