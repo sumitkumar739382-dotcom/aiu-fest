@@ -1450,3 +1450,13 @@ p.prose-block {
 .hero-text .hero-banner-sub {
   color: #5b4a3f;
 }
+
+/* Sticky desktop sidebar rail */
+@media (min-width: 768px) {
+  .nav-rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    align-self: flex-start;
+  }
+}
