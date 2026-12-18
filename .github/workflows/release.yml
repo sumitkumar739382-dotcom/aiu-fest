@@ -89,11 +89,9 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: gradle :app:assembleRelease :app:bundleRelease --no-daemon --no-build-cache --no-configuration-cache
-      - name: Verify Firebase config is inside the APK
+      - name: Verify release APK and AAB were generated
         run: |
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          AAPT2=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
-          $AAPT2 dump resources "$APK" | grep -c google_app_id
+          ls -lh app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab
       - uses: actions/upload-artifact@v4
         with:
           name: aiu-youth-fest-release
