@@ -117,12 +117,8 @@ fun AiuYouthFestTheme(
     themeMode: String = "system",
     content: @Composable () -> Unit
 ) {
-    val darkTheme = when (themeMode) {
-        "dark" -> true
-        "light" -> false
-        else -> isSystemInDarkTheme()
-    }
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val darkTheme = false
+    val colorScheme = LightColorScheme
 
     CompositionLocalProvider(LocalFestDarkTheme provides darkTheme) {
         MaterialTheme(

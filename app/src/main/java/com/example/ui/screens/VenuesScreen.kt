@@ -1,6 +1,14 @@
 package com.example.ui.screens
 
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -24,11 +32,13 @@ import androidx.compose.material.icons.sharp.Flag
 import androidx.compose.material.icons.sharp.Groups
 import androidx.compose.material.icons.sharp.LocationOn
 import androidx.compose.material.icons.sharp.Map
+import androidx.compose.material.icons.sharp.PhotoLibrary
 import androidx.compose.material.icons.sharp.QrCode2
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +47,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -45,11 +59,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
 import com.example.data.model.OfficialFestContent
 import com.example.data.model.Venue
-import com.example.ui.components.BhuCampusMapWithPin
-import com.example.ui.components.BhuInteractiveCampusMap
 import com.example.ui.components.DetailErrorBoundary
 import com.example.ui.components.FestCard
 import com.example.ui.components.FestSectionHeader
@@ -78,16 +91,33 @@ fun VenuesScreen(
             verticalArrangement = Arrangement.spacedBy(FestSpacing.md)
         ) {
             item {
+                var selectedMapQuery by remember { mutableStateOf("Banaras Hindu University, Varanasi") }
                 FestSectionHeader(
                     title = stringResource(R.string.campus_map_title),
                     icon = Icons.Sharp.Map
                 )
                 Spacer(modifier = Modifier.height(FestSpacing.xs))
-                BhuInteractiveCampusMap(
-                    venues = venues,
-                    selectedVenueId = null,
-                    onSelectVenue = { onVenueClick(it.id) }
-                )
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(FestSpacing.xxs)
+                ) {
+                    FilterChip(
+                        selected = selectedMapQuery == "Banaras Hindu University, Varanasi",
+                        onClick = { selectedMapQuery = "Banaras Hindu University, Varanasi" },
+                        label = { Text("BHU Campus") }
+                    )
+                    venues.forEach { v ->
+                        val q = "${v.name}, Banaras Hindu University, Varanasi"
+                        FilterChip(
+                            selected = selectedMapQuery == q,
+                            onClick = { selectedMapQuery = q },
+                            label = { Text(v.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(FestSpacing.xs))
+                GoogleMapsEmbedView(query = selectedMapQuery)
             }
 
             item {
@@ -104,6 +134,13 @@ fun VenuesScreen(
                     modifier = Modifier.testTag("venue_card_${venue.id}")
                 ) {
                     Column(modifier = Modifier.padding(FestSpacing.md)) {
+                        MediaPhotoPlaceholder(
+                            label = "Venue photo placeholder",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(140.dp)
+                        )
+                        Spacer(modifier = Modifier.height(FestSpacing.sm))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -358,6 +395,12 @@ fun VenueDetailScreen(
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
+                    MediaPhotoPlaceholder(
+                        label = "Venue photo placeholder",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(160.dp)
+                    )
                     Text(
                         text = venue.description.ifBlank { "Venue details: ${stringResource(R.string.to_be_announced)}" },
                         style = MaterialTheme.typography.bodyLarge
@@ -394,14 +437,7 @@ fun VenueDetailScreen(
                             title = stringResource(R.string.campus_map_title),
                             icon = Icons.Sharp.Map
                         )
-                        if (false) {
-                        BhuCampusMapWithPin(
-                            focusedVenue = venue,
-                            allVenues = allVenues,
-                            onSelectVenue = { onSelectOtherVenue(it.id) },
-                            showVenueChips = allVenues.size > 1
-                        )
-                        }
+                        GoogleMapsEmbedView(query = "${venue.name}, Banaras Hindu University, Varanasi")
                         if (resolvedHowToReach.isNotBlank()) {
                             Text(
                                 text = "${stringResource(R.string.how_to_reach_heading)}: $resolvedHowToReach",
@@ -514,6 +550,57 @@ fun VenueDetailScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun GoogleMapsEmbedView(query: String, modifier: Modifier = Modifier) {
+    val embedUrl = "https://maps.google.com/maps?q=${Uri.encode(query)}&z=16&output=embed"
+    AndroidView(
+        factory = { ctx ->
+            WebView(ctx).apply {
+                settings.javaScriptEnabled = true
+                webViewClient = WebViewClient()
+                loadUrl(embedUrl)
+            }
+        },
+        update = { webView ->
+            if (webView.url != embedUrl) {
+                webView.loadUrl(embedUrl)
+            }
+        },
+        modifier = modifier
+            .fillMaxWidth()
+            .height(220.dp)
+            .border(1.dp, MaterialTheme.colorScheme.outline)
+    )
+}
+
+@Composable
+private fun MediaPhotoPlaceholder(label: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outline),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Sharp.PhotoLibrary,
+                contentDescription = label,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

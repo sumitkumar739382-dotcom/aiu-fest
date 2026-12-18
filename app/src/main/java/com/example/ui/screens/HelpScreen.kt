@@ -146,17 +146,6 @@ fun HelpScreen(
                     horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)
                 ) {
                     OutlinedButton(
-                        onClick = onOpenRegistration,
-                        shape = FestDimens.CardShape,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = FestDimens.MinTouchTarget)
-                    ) {
-                        Icon(Icons.Sharp.AccountBalance, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(FestSpacing.xxs))
-                        Text(stringResource(R.string.tile_registration), maxLines = 1)
-                    }
-                    OutlinedButton(
                         onClick = onOpenCommittee,
                         shape = FestDimens.CardShape,
                         modifier = Modifier

@@ -228,33 +228,6 @@ fun SettingsAndScheduleScreen(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
 
                         Text(
-                            text = stringResource(R.string.theme_setting),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                            FilterChip(
-                                selected = prefs.themeMode == "system",
-                                onClick = { onThemeChange("system") },
-                                label = { Text(stringResource(R.string.theme_system)) },
-                                modifier = Modifier.testTag("theme_chip_system")
-                            )
-                            FilterChip(
-                                selected = prefs.themeMode == "light",
-                                onClick = { onThemeChange("light") },
-                                label = { Text(stringResource(R.string.theme_light)) },
-                                modifier = Modifier.testTag("theme_chip_light")
-                            )
-                            FilterChip(
-                                selected = prefs.themeMode == "dark",
-                                onClick = { onThemeChange("dark") },
-                                label = { Text(stringResource(R.string.theme_dark)) },
-                                modifier = Modifier.testTag("theme_chip_dark")
-                            )
-                        }
-
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-
-                        Text(
                             text = stringResource(R.string.contingent_setting),
                             style = MaterialTheme.typography.titleMedium
                         )

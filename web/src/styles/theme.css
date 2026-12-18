@@ -1464,3 +1464,34 @@ p.prose-block {
 html, body {
   overflow-x: clip;
 }
+
+.fest-media-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px dashed var(--border, #dec89a);
+  background-color: var(--bg, #fff2c7);
+  color: var(--ink-muted, #5c4143);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.dignitary-photo-placeholder {
+  width: 80px;
+  height: 96px;
+  flex-shrink: 0;
+  border: 1px dashed var(--border, #dec89a);
+  background-color: var(--bg, #fff2c7);
+  color: var(--ink-muted, #5c4143);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}

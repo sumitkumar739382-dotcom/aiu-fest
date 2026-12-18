@@ -172,18 +172,10 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => window.clearTimeout(t);
   }, [toastMessage]);
 
-  // Apply theme mode to <html data-theme="...">
+  // Force light theme only (dark mode removed)
   useEffect(() => {
-    const apply = () => {
-      const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-      const isDark = prefs.themeMode === 'dark' || (prefs.themeMode === 'system' && prefersDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    };
-    apply();
-    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-    media?.addEventListener?.('change', apply);
-    return () => media?.removeEventListener?.('change', apply);
-  }, [prefs.themeMode]);
+    document.documentElement.setAttribute('data-theme', 'light');
+  }, []);
 
   // Subscribe to public streams
   useEffect(() => {

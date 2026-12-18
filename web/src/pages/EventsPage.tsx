@@ -9,7 +9,7 @@ const CATEGORIES = ['All', 'Music', 'Dance', 'Theatre', 'Literary', 'Fine Arts']
 
 export const EventsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { prefs, strings, eventsState, venuesState } = useFest();
+  const { prefs, strings, eventsState, venuesState, toggleSavedEvent } = useFest();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedDay, setSelectedDay] = useState(0);
@@ -127,11 +127,22 @@ export const EventsPage: React.FC = () => {
                           <span className={`pill ${ev.day > 0 ? 'pill-primary' : 'pill-neutral'}`}>
                             {ev.day > 0 ? formatDay(prefs.languageCode, ev.day) : strings.to_be_announced}
                           </span>
-                          {isSaved ? (
-                            <BookmarkCheck size={19} style={{ color: 'var(--secondary)' }} />
-                          ) : (
-                            <Bookmark size={19} className="muted-text" />
-                          )}
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label={isSaved ? strings.saved_tag : strings.not_saved_tag}
+                            title={isSaved ? strings.saved_in_schedule : strings.save_to_schedule}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleSavedEvent(ev, venueName);
+                            }}
+                          >
+                            {isSaved ? (
+                              <BookmarkCheck size={19} style={{ color: 'var(--secondary)' }} />
+                            ) : (
+                              <Bookmark size={19} className="muted-text" />
+                            )}
+                          </button>
                         </div>
                       </div>
 

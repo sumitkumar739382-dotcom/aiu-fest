@@ -50,6 +50,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -108,7 +110,8 @@ fun EventsScreen(
     eventsState: UiState<List<FestEvent>>,
     venuesState: UiState<List<Venue>>,
     savedEventIds: Set<String>,
-    onEventClick: (String) -> Unit
+    onEventClick: (String) -> Unit,
+    onToggleSave: (FestEvent, String) -> Unit = { _, _ -> }
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("All") }
@@ -220,7 +223,8 @@ fun EventsScreen(
                             event = event,
                             venueName = venueName,
                             isSaved = isSaved,
-                            onClick = { onEventClick(event.id) }
+                            onClick = { onEventClick(event.id) },
+                            onToggleSave = { onToggleSave(event, venueName) }
                         )
                     }
                 }
@@ -234,7 +238,8 @@ private fun EventListCard(
     event: FestEvent,
     venueName: String,
     isSaved: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onToggleSave: () -> Unit
 ) {
     val timingText = when {
         event.day > 0 -> {
@@ -271,14 +276,19 @@ private fun EventListCard(
                             modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = FestSpacing.xxs)
                         )
                     }
-                    Icon(
-                        imageVector = if (isSaved) Icons.Sharp.BookmarkAdded else Icons.Sharp.BookmarkBorder,
-                        contentDescription = stringResource(
-                            if (isSaved) R.string.saved_tag else R.string.not_saved_tag
-                        ),
-                        tint = if (isSaved) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    IconButton(
+                        onClick = onToggleSave,
+                        modifier = Modifier.testTag("event_save_btn_${event.id}")
+                    ) {
+                        Icon(
+                            imageVector = if (isSaved) Icons.Sharp.BookmarkAdded else Icons.Sharp.BookmarkBorder,
+                            contentDescription = stringResource(
+                                if (isSaved) R.string.saved_tag else R.string.not_saved_tag
+                            ),
+                            tint = if (isSaved) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(FestSpacing.sm))

@@ -495,7 +495,10 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         eventsState = eventsState,
                                         venuesState = venuesState,
                                         savedEventIds = prefs.savedEventIds,
-                                        onEventClick = { id -> navController.navigate(FestRoutes.eventDetail(id)) }
+                                        onEventClick = { id -> navController.navigate(FestRoutes.eventDetail(id)) },
+                                        onToggleSave = { ev, vName ->
+                                            viewModel.toggleSavedEvent(localizedContext, ev, vName)
+                                        }
                                     )
                                 }
 

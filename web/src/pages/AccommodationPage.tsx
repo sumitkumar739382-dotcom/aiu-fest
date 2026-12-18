@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, Navigation } from 'lucide-react';
+import { Building2, Image, Navigation } from 'lucide-react';
 import { PageTopBar, SectionHeader } from '../components/CommonUI';
 
 const HOSTELS = [
@@ -28,6 +28,10 @@ export const AccommodationPage: React.FC = () => {
       <div className="grid-2">
         {HOSTELS.map((hostel, idx) => (
           <article key={hostel.id} className="fest-card fest-card-pad stack-sm">
+            <div className="fest-media-placeholder" aria-label={`${hostel.name} photo placeholder`}>
+              <Image size={22} />
+              <span>Hostel photo placeholder</span>
+            </div>
             <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
               {idx + 1}. {hostel.name}
             </div>

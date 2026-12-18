@@ -1,14 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Compass, Flag, MapPin, Navigation, QrCode, Users } from 'lucide-react';
+import { Compass, Flag, Image, MapPin, Navigation, QrCode, Users } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatCapacity } from '../i18n/strings';
 import { officialContent } from '../lib/officialContent';
-import { BhuCampusMap, LiveStatusBadge, SectionHeader, StateContainer } from '../components/CommonUI';
+import { LiveStatusBadge, SectionHeader, StateContainer } from '../components/CommonUI';
 
 export const VenuesPage: React.FC = () => {
   const navigate = useNavigate();
   const { prefs, strings, venuesState } = useFest();
+  const [mapQuery, setMapQuery] = useState('Banaras Hindu University, Varanasi');
 
   return (
     <div className="stack-md">
@@ -17,12 +18,37 @@ export const VenuesPage: React.FC = () => {
           <>
             <section className="stack-sm">
               <SectionHeader title={strings.campus_map_title} icon={<Compass size={18} />} />
-              <BhuCampusMap
-                focusedVenue={null}
-                allVenues={venues}
-                onSelectVenue={(v) => navigate(`/venues/${v.id}`)}
-                showVenueChips={venues.length > 0}
-              />
+              <div className="chip-row">
+                <button
+                  type="button"
+                  className={`chip ${mapQuery === 'Banaras Hindu University, Varanasi' ? 'active' : ''}`}
+                  onClick={() => setMapQuery('Banaras Hindu University, Varanasi')}
+                >
+                  BHU Campus
+                </button>
+                {venues.map((v) => {
+                  const q = `${v.name}, Banaras Hindu University, Varanasi`;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className={`chip ${mapQuery === q ? 'active' : ''}`}
+                      onClick={() => setMapQuery(q)}
+                    >
+                      {v.name}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="fest-card" style={{ overflow: 'hidden' }}>
+                <iframe
+                  title={strings.campus_map_title}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`}
+                  style={{ width: '100%', height: 320, border: 0, display: 'block' }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
             </section>
 
             <section className="stack-sm">
@@ -38,6 +64,10 @@ export const VenuesPage: React.FC = () => {
                     className="fest-card fest-card-clickable fest-card-pad stack-sm"
                     onClick={() => navigate(`/venues/${v.id}`)}
                   >
+                    <div className="fest-media-placeholder" aria-label={`${v.name} photo placeholder`}>
+                      <Image size={22} />
+                      <span>Venue photo placeholder</span>
+                    </div>
                     <div className="row-between">
                       <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>{v.name}</h3>
                       {v.liveStatus ? (

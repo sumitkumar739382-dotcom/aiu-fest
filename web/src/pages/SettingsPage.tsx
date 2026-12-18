@@ -143,30 +143,6 @@ export const SettingsPage: React.FC = () => {
         <div className="divider" />
 
         <div className="stack-sm">
-          <div style={{ fontWeight: 700 }}>{strings.theme_setting}</div>
-          <div className="chip-row">
-            {(
-              [
-                ['system', strings.theme_system],
-                ['light', strings.theme_light],
-                ['dark', strings.theme_dark],
-              ] as Array<[ThemeMode, string]>
-            ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                className={`chip ${prefs.themeMode === mode ? 'active' : ''}`}
-                onClick={() => setThemeMode(mode)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="divider" />
-
-        <div className="stack-sm">
           <div style={{ fontWeight: 700 }}>{strings.contingent_setting}</div>
           <button
             type="button"

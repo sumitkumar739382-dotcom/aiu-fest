@@ -1,10 +1,10 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Compass, Navigation } from 'lucide-react';
+import { Compass, Image, Navigation } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatCapacity } from '../i18n/strings';
 import { officialContent } from '../lib/officialContent';
-import { BhuCampusMap, LiveStatusBadge, PageTopBar, SectionHeader } from '../components/CommonUI';
+import { LiveStatusBadge, PageTopBar, SectionHeader } from '../components/CommonUI';
 
 export const VenueDetailPage: React.FC = () => {
   const { venueId = '' } = useParams();
@@ -65,6 +65,10 @@ export const VenueDetailPage: React.FC = () => {
         </div>
 
         <h1 className="font-display" style={{ margin: 0, fontSize: '1.6rem' }}>{venue.name}</h1>
+        <div className="fest-media-placeholder" aria-label={`${venue.name} photo placeholder`}>
+          <Image size={24} />
+          <span>Venue photo placeholder</span>
+        </div>
         <p style={{ margin: 0, lineHeight: 1.55 }}>
           {venue.description || `Venue details: ${strings.to_be_announced}`}
         </p>
@@ -85,12 +89,15 @@ export const VenueDetailPage: React.FC = () => {
 
       <section className="fest-card fest-card-pad stack-sm">
         <SectionHeader title={strings.campus_map_title} icon={<Compass size={18} />} />
-        <BhuCampusMap
-          focusedVenue={venue}
-          allVenues={allVenues}
-          onSelectVenue={(v) => navigate(`/venues/${v.id}`, { replace: true })}
-          showVenueChips={allVenues.length > 1}
-        />
+        <div className="fest-card" style={{ overflow: 'hidden' }}>
+          <iframe
+            title={venue.name}
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(`${venue.name}, Banaras Hindu University, Varanasi`)}&z=16&output=embed`}
+            style={{ width: '100%', height: 300, border: 0, display: 'block' }}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
         {howToReach && (
           <div className="muted-text" style={{ fontSize: '0.9rem' }}>
             {strings.how_to_reach_heading}: {howToReach}

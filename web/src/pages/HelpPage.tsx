@@ -6,7 +6,6 @@ import {
   Gavel,
   IdCard,
   Info,
-  Landmark,
   Mail,
   Phone,
   Search,
@@ -60,10 +59,6 @@ export const HelpPage: React.FC = () => {
 
       {/* Festival Guides */}
       <div className="grid-2">
-        <button type="button" className="btn btn-outline btn-full" onClick={() => navigate('/registration')}>
-          <Landmark size={16} />
-          {strings.tile_registration}
-        </button>
         <button type="button" className="btn btn-outline btn-full" onClick={() => navigate('/committee')}>
           <IdCard size={16} />
           {strings.tile_committee}
