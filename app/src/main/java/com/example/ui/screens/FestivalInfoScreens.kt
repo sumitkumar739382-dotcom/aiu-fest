@@ -78,11 +78,11 @@ fun CommitteeScreen(
             "Organising Secretary" to comm.organisingSecretary,
             "Cultural Co-ordinator" to comm.culturalCoordinator,
             "Joint Secretary" to comm.jointSecretary,
-            "Student Counsellor" to com.example.data.model.CommitteeOfficer(
+            "Student Counsellor" to comm.jointSecretary.copy(
                 name = "Shri Nityanand Tiwari",
                 role = "Dean of Students Office"
             ),
-            "Office Bearer" to com.example.data.model.CommitteeOfficer(
+            "Office Bearer" to comm.jointSecretary.copy(
                 name = "Dr. Sanjeev Kumar Ranjan",
                 role = "Dean of Students Office"
             )
