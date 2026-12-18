@@ -45,8 +45,6 @@ import androidx.compose.material.icons.sharp.LocationOn
 import androidx.compose.material.icons.sharp.PhotoLibrary
 import androidx.compose.material.icons.sharp.Settings
 import androidx.compose.material.icons.sharp.WarningAmber
-import androidx.compose.material.icons.sharp.Wifi
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -144,8 +142,6 @@ fun HomeScreen(
         RoleGuard.canAccessAdmin(it.role, it.staff.disabled)
     } == true
 
-    var showWifiDialog by remember { mutableStateOf(false) }
-
     val tiles = buildList {
         add(
             QuickServiceTile(
@@ -219,15 +215,6 @@ fun HomeScreen(
                 icon = Icons.Sharp.AccountBalance,
                 testTag = "tile_accommodation",
                 onClick = onNavigateToAccommodation
-            )
-        )
-        add(
-            QuickServiceTile(
-                title = "BHU WiFi",
-                subtitle = "Campus WiFi ID & Password",
-                icon = Icons.Sharp.Wifi,
-                testTag = "tile_wifi",
-                onClick = { showWifiDialog = true }
             )
         )
         add(
@@ -875,32 +862,6 @@ fun HomeScreen(
                 }
             }
         }
-    }
-
-    if (showWifiDialog) {
-        AlertDialog(
-            onDismissRequest = { showWifiDialog = false },
-            shape = FestDimens.CardShape,
-            title = { Text("BHU WiFi Credentials", fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                    Text("Username: 2525", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                    Text("Password: 2525", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = { showWifiDialog = false },
-                    shape = FestDimens.PillShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFF7941D),
-                        contentColor = Color(0xFF3A1A1A)
-                    )
-                ) {
-                    Text("Close", fontWeight = FontWeight.Bold)
-                }
-            }
-        )
     }
 }
 
