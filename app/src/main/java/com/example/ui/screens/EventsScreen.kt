@@ -80,7 +80,6 @@ import com.example.R
 import com.example.data.model.FestEvent
 import com.example.data.model.Performer
 import com.example.data.model.Venue
-import com.example.ui.components.BhuCampusMapWithPin
 import com.example.ui.components.CategoryBadge
 import com.example.ui.components.DetailErrorBoundary
 import com.example.ui.components.FestArtwork
@@ -104,6 +103,13 @@ import com.example.ui.theme.StatusProgressAmberDark
 import com.example.ui.viewmodel.UiState
 
 private val EVENT_CATEGORIES = listOf("All", "Music", "Dance", "Theatre", "Literary", "Fine Arts")
+private val DAY_DATES = mapOf(
+    1 to "06-01-2027",
+    2 to "07-01-2027",
+    3 to "08-01-2027",
+    4 to "09-01-2027",
+    5 to "10-01-2027"
+)
 
 @Composable
 fun EventsScreen(
@@ -174,7 +180,7 @@ fun EventsScreen(
                         FilterChip(
                             selected = selectedDay == day,
                             onClick = { selectedDay = day },
-                            label = { Text(stringResource(R.string.day_label, day)) }
+                            label = { Text("${stringResource(R.string.day_label, day)} • ${DAY_DATES[day].orEmpty()}") }
                         )
                     }
                 }
@@ -215,6 +221,25 @@ fun EventsScreen(
                     contentPadding = PaddingValues(FestSpacing.md),
                     verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                 ) {
+                    item {
+                        FestCard {
+                            Column(
+                                modifier = Modifier.padding(FestSpacing.md),
+                                verticalArrangement = Arrangement.spacedBy(FestSpacing.xxs)
+                            ) {
+                                Text(
+                                    text = "Tentative Schedule Highlights (06-01-2027 to 10-01-2027)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "06-01-2027 (Day 1): Manager's Meet (09:30 AM, Senate Hall) • Cultural Procession (01:00 PM, Main Gate of Institute of Environment & Sustainable Development) • Opening Ceremony (04:00 PM) • Folk Orchestra (06:00 PM)\n10-01-2027 (Day 5): Valedictory Ceremony (10:00 AM, Swatantrata Bhawan)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
                     items(filtered, key = { it.id }) { event ->
                         val venueName = venueMap[event.venueId]?.name
                             ?: event.venueId.ifBlank { stringResource(R.string.venue_missing_placeholder) }
@@ -270,7 +295,7 @@ private fun EventListCard(
                         shape = FestDimens.PillShape
                     ) {
                         Text(
-                            text = if (event.day > 0) stringResource(R.string.day_label, event.day) else stringResource(R.string.to_be_announced),
+                            text = if (event.day > 0) "${stringResource(R.string.day_label, event.day)} • ${DAY_DATES[event.day].orEmpty()}" else stringResource(R.string.to_be_announced),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (event.day > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = FestSpacing.xs, vertical = FestSpacing.xxs)
@@ -579,23 +604,6 @@ fun EventDetailScreen(
                 }
             }
 
-            // (b) "About this event"
-            item {
-                FestCard {
-                    Column(modifier = Modifier.padding(FestSpacing.md)) {
-                        FestSectionHeader(
-                            title = stringResource(R.string.about_event_heading),
-                            icon = Icons.Sharp.Info
-                        )
-                        Spacer(modifier = Modifier.height(FestSpacing.xs))
-                        Text(
-                            text = resolvedDescription,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                }
-            }
-
             // (c) "Program schedule"
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)) {
@@ -640,10 +648,9 @@ fun EventDetailScreen(
                             icon = Icons.Sharp.LocationOn
                         )
 
-                        BhuCampusMapWithPin(
-                            focusedVenue = venue,
-                            allVenues = emptyList(),
-                            showVenueChips = false
+                        GoogleMapsEmbedView(
+                            query = venue?.let { "${it.name}, Banaras Hindu University, Varanasi" }
+                                ?: "Banaras Hindu University, Varanasi"
                         )
 
                         Row(

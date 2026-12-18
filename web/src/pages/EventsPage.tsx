@@ -6,6 +6,13 @@ import { formatDay, formatDuration } from '../i18n/strings';
 import { CategoryBadge, formatBrochureTiming, StateContainer } from '../components/CommonUI';
 
 const CATEGORIES = ['All', 'Music', 'Dance', 'Theatre', 'Literary', 'Fine Arts'];
+const DAY_DATES: Record<number, string> = {
+  1: '06-01-2027',
+  2: '07-01-2027',
+  3: '08-01-2027',
+  4: '09-01-2027',
+  5: '10-01-2027',
+};
 
 export const EventsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -87,7 +94,7 @@ export const EventsPage: React.FC = () => {
                     className={`chip ${selectedDay === day ? 'active' : ''}`}
                     onClick={() => setSelectedDay(day)}
                   >
-                    {formatDay(prefs.languageCode, day)}
+                    {formatDay(prefs.languageCode, day)} • {DAY_DATES[day]}
                   </button>
                 ))}
               </div>
@@ -96,6 +103,16 @@ export const EventsPage: React.FC = () => {
                 {strings.schedule_publish_soon}
               </p>
             )}
+
+            <div className="fest-card fest-card-pad stack-sm">
+              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                Tentative Schedule Highlights (06-01-2027 to 10-01-2027)
+              </div>
+              <div className="muted-text" style={{ fontSize: '0.84rem', lineHeight: 1.55 }}>
+                • <strong>06-01-2027 (Day 1):</strong> Manager&apos;s Meet (09:30 AM, Senate Hall, Swatantrata Bhawan) • Cultural Procession (01:00 PM, Main Gate of Institute of Environment &amp; Sustainable Development) • Opening Ceremony (04:00 PM, Swatantrata Bhawan) • Folk Orchestra (06:00 PM, Swatantrata Bhawan)
+                <br />• <strong>10-01-2027 (Day 5):</strong> Valedictory Ceremony (10:00 AM, Swatantrata Bhawan)
+              </div>
+            </div>
 
             {filtered.length === 0 ? (
               <div className="fest-card fest-card-muted fest-card-pad" style={{ textAlign: 'center', padding: 28 }}>
@@ -125,7 +142,7 @@ export const EventsPage: React.FC = () => {
                         <CategoryBadge category={ev.category} />
                         <div className="row-center">
                           <span className={`pill ${ev.day > 0 ? 'pill-primary' : 'pill-neutral'}`}>
-                            {ev.day > 0 ? formatDay(prefs.languageCode, ev.day) : strings.to_be_announced}
+                            {ev.day > 0 ? `${formatDay(prefs.languageCode, ev.day)} • ${DAY_DATES[ev.day] || ''}` : strings.to_be_announced}
                           </span>
                           <button
                             type="button"

@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Clock,
   Gavel,
-  Info,
   ListChecks,
   MapPin,
   Navigation,
@@ -19,7 +18,6 @@ import { formatDay, formatDuration, formatSlots } from '../i18n/strings';
 import { observePerformers } from '../lib/festRepository';
 import type { Performer } from '../types/fest';
 import {
-  BhuCampusMap,
   CategoryBadge,
   downloadEventIcs,
   formatBrochureTiming,
@@ -139,11 +137,6 @@ export const EventDetailPage: React.FC = () => {
         </div>
       ) : null}
 
-      <div className="fest-card fest-card-pad stack-sm">
-        <SectionHeader title={strings.about_event_heading} icon={<Info size={18} />} />
-        <p style={{ margin: 0, lineHeight: 1.55 }}>{event.description || strings.to_be_announced}</p>
-      </div>
-
       {/* Program Schedule */}
       <section className="stack-sm">
         <SectionHeader
@@ -218,7 +211,17 @@ export const EventDetailPage: React.FC = () => {
       {/* Venue & Map */}
       <section className="fest-card fest-card-pad stack-sm">
         <SectionHeader title={strings.venue_and_map_heading} icon={<MapPin size={18} />} />
-        <BhuCampusMap focusedVenue={venue || null} showVenueChips={false} />
+        <div className="fest-card" style={{ overflow: 'hidden' }}>
+          <iframe
+            title={venue?.name || 'BHU Venue Map'}
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(
+              venue ? `${venue.name}, Banaras Hindu University, Varanasi` : 'Banaras Hindu University, Varanasi',
+            )}&z=16&output=embed`}
+            style={{ width: '100%', height: 280, border: 0, display: 'block' }}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
         <div
           className={venue ? 'fest-card-clickable' : ''}
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 0' }}

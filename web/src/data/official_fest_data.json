@@ -38,6 +38,28 @@
   ],
   "events": [
     {
+      "id": "cultural-procession",
+      "title": "Cultural Procession",
+      "hindiName": "सांस्कृतिक शोभायात्रा",
+      "category": "Dance",
+      "description": "Assembly Point: Main Gate of the Institute of Environment and Sustainable Development. Time: 01:00 PM.",
+      "rules": "All participating university contingents assemble at the Main Gate of the Institute of Environment and Sustainable Development at 01:00 PM.",
+      "judgingCriteria": "Non-competitive inaugural cultural procession.",
+      "day": 1,
+      "startTime": "01:00 PM",
+      "venueId": "swatantrata_bhawan",
+      "durationMin": 90,
+      "maxParticipants": 60,
+      "maxAccompanists": 0,
+      "maxTotal": 60,
+      "minMinutes": 0,
+      "maxMinutes": 0,
+      "setupMinutes": 0,
+      "entriesPerUniversity": 1,
+      "coordinatorName": "",
+      "coordinatorPhone": ""
+    },
+    {
       "id": "music-classical-vocal",
       "category": "Music",
       "title": "Classical Vocal Solo (Hindustani/Karnatak)",

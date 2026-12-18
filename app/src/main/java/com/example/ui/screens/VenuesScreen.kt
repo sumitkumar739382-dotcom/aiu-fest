@@ -556,7 +556,7 @@ fun VenueDetailScreen(
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun GoogleMapsEmbedView(query: String, modifier: Modifier = Modifier) {
+internal fun GoogleMapsEmbedView(query: String, modifier: Modifier = Modifier) {
     val embedUrl = "https://maps.google.com/maps?q=${Uri.encode(query)}&z=16&output=embed"
     AndroidView(
         factory = { ctx ->
