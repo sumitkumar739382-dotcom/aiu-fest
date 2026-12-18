@@ -689,6 +689,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                     LostAndFoundScreen(
                                         driveGalleryUrl = driveGalleryUrl,
                                         isAdmin = isAdmin,
+                                        initialCachedItems = viewModel.getCachedLostAndFoundItems(),
                                         onFetchItems = viewModel::fetchLostAndFoundItems,
                                         onUploadItem = { uri, status, description, contactName, contactPhone, onDone ->
                                             viewModel.uploadLostAndFoundToDrive(

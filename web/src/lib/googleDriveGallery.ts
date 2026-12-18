@@ -104,6 +104,33 @@ export async function uploadImageToGoogleDrive(
   };
 }
 
+export function getDriveThumbnailUrl(urlOrPath: string, width = 800): string {
+  const m = urlOrPath.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+  if (m && m[1]) {
+    return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${width}`;
+  }
+  return urlOrPath;
+}
+
+export function getCachedDriveImages(category: 'gallery' | 'lost_and_found'): DriveListImage[] {
+  try {
+    const raw = window.localStorage.getItem(`kashi_drive_cache_${category}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as DriveListImage[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function setCachedDriveImages(category: 'gallery' | 'lost_and_found', images: DriveListImage[]): void {
+  try {
+    window.localStorage.setItem(`kashi_drive_cache_${category}`, JSON.stringify(images));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export async function fetchImagesFromGoogleDrive(
   webAppUrl: string,
   category?: 'gallery' | 'lost_and_found',
@@ -125,8 +152,13 @@ export async function fetchImagesFromGoogleDrive(
     throw new Error(json.error || 'Failed to fetch images from Google Drive');
   }
   const list = json.images || [];
-  if (!category) return list;
-  return list.filter((item) => (item.category || 'gallery').toLowerCase() === category);
+  const filtered = category
+    ? list.filter((item) => (item.category || 'gallery').toLowerCase() === category)
+    : list;
+  if (category) {
+    setCachedDriveImages(category, filtered);
+  }
+  return filtered;
 }
 
 export async function uploadLostAndFoundToGoogleDrive(

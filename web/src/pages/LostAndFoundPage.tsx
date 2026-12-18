@@ -3,6 +3,9 @@ import { PackageSearch, Phone, RefreshCw, Upload, User, X } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import {
   fetchImagesFromGoogleDrive,
+  getCachedDriveImages,
+  getDriveThumbnailUrl,
+  setCachedDriveImages,
   uploadLostAndFoundToGoogleDrive,
   type DriveListImage,
 } from '../lib/googleDriveGallery';
@@ -14,8 +17,8 @@ export const LostAndFoundPage: React.FC = () => {
   const isAdmin =
     staffSession.kind === 'authenticated' &&
     RoleGuard.canAccessAdmin(staffSession.role, staffSession.staff.disabled);
-  const [items, setItems] = useState<DriveListImage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<DriveListImage[]>(() => getCachedDriveImages('lost_and_found'));
+  const [loading, setLoading] = useState(() => getCachedDriveImages('lost_and_found').length === 0);
   const [error, setError] = useState('');
   const [filterStatus, setFilterStatus] = useState<'All' | 'Lost' | 'Found'>('All');
   const [lightboxItem, setLightboxItem] = useState<DriveListImage | null>(null);
@@ -35,13 +38,15 @@ export const LostAndFoundPage: React.FC = () => {
       setItems([]);
       return;
     }
-    setLoading(true);
+    if (items.length === 0) setLoading(true);
     setError('');
     try {
       const list = await fetchImagesFromGoogleDrive(driveGalleryUrl, 'lost_and_found');
       setItems(list);
     } catch (err) {
-      setError((err as Error).message || 'Could not load Lost & Found items.');
+      if (items.length === 0) {
+        setError((err as Error).message || 'Could not load Lost & Found items.');
+      }
     } finally {
       setLoading(false);
     }
@@ -83,7 +88,11 @@ export const LostAndFoundPage: React.FC = () => {
         contactPhone,
       });
       if (isAdmin || (created.status || 'Lost').toLowerCase() !== 'found') {
-        setItems((prev) => [created, ...prev]);
+        setItems((prev) => {
+          const next = [created, ...prev];
+          setCachedDriveImages('lost_and_found', next);
+          return next;
+        });
       }
       setShowUpload(false);
       setFile(null);
@@ -153,7 +162,7 @@ export const LostAndFoundPage: React.FC = () => {
                 onClick={() => setLightboxItem(item)}
               >
                 <div className="gallery-card-media">
-                  <img src={item.imageUrl} alt={item.description || item.name} loading="lazy" />
+                  <img src={getDriveThumbnailUrl(item.imageUrl, 800)} alt={item.description || item.name} loading="lazy" />
                   <span
                     className={`pill gallery-day-badge ${isFound ? 'pill-saffron-solid' : 'pill-alert'}`}
                   >

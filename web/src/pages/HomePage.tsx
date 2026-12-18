@@ -31,6 +31,7 @@ import { officialContent } from '../lib/officialContent';
 import { RoleGuard } from '../types/fest';
 import { getHighlightImage, SectionHeader, StateContainer } from '../components/CommonUI';
 import { resolveGalleryImage } from './GalleryPage';
+import { getDriveThumbnailUrl } from '../lib/googleDriveGallery';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -186,7 +187,7 @@ export const HomePage: React.FC = () => {
             onMouseLeave={() => setCarouselPaused(false)}
           >
             <div className="gallery-slide" onClick={() => navigate('/gallery')}>
-              <img src={resolveGalleryImage(activeSlide.imageKey)} alt={activeSlide.title} />
+              <img src={getDriveThumbnailUrl(resolveGalleryImage(activeSlide.imageKey), 1000)} alt={activeSlide.title} />
               <div className="gallery-slide-scrim">
                 <span className="pill pill-saffron-solid">
                   {formatDay(prefs.languageCode, activeSlide.day)}

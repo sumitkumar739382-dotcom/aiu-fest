@@ -73,6 +73,7 @@ import kotlinx.coroutines.launch
 fun LostAndFoundScreen(
     driveGalleryUrl: String,
     isAdmin: Boolean = false,
+    initialCachedItems: List<LostAndFoundItem> = emptyList(),
     onFetchItems: suspend () -> List<LostAndFoundItem>,
     onUploadItem: (
         uri: Uri,
@@ -87,8 +88,8 @@ fun LostAndFoundScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var items by remember { mutableStateOf<List<LostAndFoundItem>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
+    var items by remember { mutableStateOf(initialCachedItems) }
+    var loading by remember { mutableStateOf(initialCachedItems.isEmpty()) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var filterStatus by remember { mutableStateOf("All") }
     var lightboxItem by remember { mutableStateOf<LostAndFoundItem?>(null) }
@@ -96,11 +97,11 @@ fun LostAndFoundScreen(
 
     fun reload() {
         scope.launch {
-            loading = true
+            if (items.isEmpty()) loading = true
             errorMsg = null
             runCatching { onFetchItems() }
                 .onSuccess { items = it }
-                .onFailure { errorMsg = it.localizedMessage ?: "Failed to load Lost & Found items" }
+                .onFailure { if (items.isEmpty()) errorMsg = it.localizedMessage ?: "Failed to load Lost & Found items" }
             loading = false
         }
     }
@@ -220,7 +221,8 @@ fun LostAndFoundScreen(
                                 RemoteOrLocalGalleryImage(
                                     imageKey = item.imageUrl,
                                     contentDescription = item.description,
-                                    modifier = Modifier.fillMaxSize()
+                                    modifier = Modifier.fillMaxSize(),
+                                    useThumbnail = true
                                 )
                                 Surface(
                                     color = if (isFound) BhuSaffronDeep else AlertCrimson,

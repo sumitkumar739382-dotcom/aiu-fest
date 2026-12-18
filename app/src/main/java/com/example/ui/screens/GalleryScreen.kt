@@ -84,17 +84,33 @@ fun galleryDrawableForKey(imageKey: String): Int = when (imageKey.trim().lowerca
     else -> FestArtwork.drawableForSlot(ArtworkSlot.HOME_HERO_BANNER)
 }
 
+private val DRIVE_ID_REGEX = Regex("""lh3\.googleusercontent\.com/d/([a-zA-Z0-9_-]+)""")
+
+fun driveThumbnailUrl(imageKey: String, width: Int = 800): String {
+    val match = DRIVE_ID_REGEX.find(imageKey)
+    val fileId = match?.groupValues?.getOrNull(1)
+    return if (!fileId.isNullOrBlank()) {
+        "https://drive.google.com/thumbnail?id=$fileId&sz=w$width"
+    } else {
+        imageKey
+    }
+}
+
 @Composable
 fun RemoteOrLocalGalleryImage(
     imageKey: String,
     contentDescription: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    useThumbnail: Boolean = false
 ) {
-    val isRemote = imageKey.startsWith("http://", ignoreCase = true) ||
-        imageKey.startsWith("https://", ignoreCase = true)
+    val resolvedUrl = remember(imageKey, useThumbnail) {
+        if (useThumbnail) driveThumbnailUrl(imageKey, 800) else imageKey
+    }
+    val isRemote = resolvedUrl.startsWith("http://", ignoreCase = true) ||
+        resolvedUrl.startsWith("https://", ignoreCase = true)
     if (!isRemote) {
         Image(
-            painter = painterResource(id = galleryDrawableForKey(imageKey)),
+            painter = painterResource(id = galleryDrawableForKey(resolvedUrl)),
             contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
             modifier = modifier
@@ -102,10 +118,10 @@ fun RemoteOrLocalGalleryImage(
         return
     }
 
-    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = imageKey) {
+    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = resolvedUrl) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                val conn = (URL(imageKey).openConnection() as HttpURLConnection).apply {
+                val conn = (URL(resolvedUrl).openConnection() as HttpURLConnection).apply {
                     instanceFollowRedirects = true
                     connectTimeout = 10000
                     readTimeout = 15000
@@ -273,7 +289,8 @@ fun GalleryScreen(
                                         RemoteOrLocalGalleryImage(
                                             imageKey = item.imageKey,
                                             contentDescription = item.title,
-                                            modifier = Modifier.fillMaxSize()
+                                            modifier = Modifier.fillMaxSize(),
+                                            useThumbnail = true
                                         )
                                         Surface(
                                             color = BhuSaffronDeep,

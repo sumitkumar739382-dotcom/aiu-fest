@@ -766,6 +766,7 @@ class FestRepository(
                 throw IllegalStateException(root.optString("error", "Failed to list Google Drive images"))
             }
             val arr = root.optJSONArray("images") ?: return@withContext emptyList()
+            cacheDriveJson("lost_and_found", arr.toString())
             buildList {
                 for (i in 0 until arr.length()) {
                     val obj = arr.getJSONObject(i)
@@ -793,6 +794,40 @@ class FestRepository(
         }
     }
 
+    private fun cacheDriveJson(category: String, jsonArrayStr: String) {
+        context?.getSharedPreferences("kashi_drive_cache", Context.MODE_PRIVATE)
+            ?.edit()
+            ?.putString("cache_$category", jsonArrayStr)
+            ?.apply()
+    }
+
+    fun getCachedLostAndFoundItems(): List<LostAndFoundItem> {
+        val raw = context?.getSharedPreferences("kashi_drive_cache", Context.MODE_PRIVATE)
+            ?.getString("cache_lost_and_found", null) ?: return emptyList()
+        return runCatching {
+            val arr = org.json.JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    if (obj.optString("category", "gallery").lowercase() != "lost_and_found") continue
+                    val imageUrl = obj.optString("imageUrl")
+                    if (imageUrl.isBlank()) continue
+                    add(
+                        LostAndFoundItem(
+                            fileId = obj.optString("fileId"),
+                            imageUrl = imageUrl,
+                            status = obj.optString("status", "Lost"),
+                            description = obj.optString("description", obj.optString("caption")),
+                            contactName = obj.optString("contactName"),
+                            contactPhone = obj.optString("contactPhone"),
+                            createdAt = obj.optString("createdAt")
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
     suspend fun fetchLostAndFoundItems(webAppUrl: String): List<LostAndFoundItem> = withContext(Dispatchers.IO) {
         val url = webAppUrl.trim()
         if (url.isBlank()) return@withContext emptyList()
@@ -814,6 +849,7 @@ class FestRepository(
                 throw IllegalStateException(root.optString("error", "Failed to load Lost & Found items"))
             }
             val arr = root.optJSONArray("images") ?: return@withContext emptyList()
+            cacheDriveJson("lost_and_found", arr.toString())
             buildList {
                 for (i in 0 until arr.length()) {
                     val obj = arr.getJSONObject(i)

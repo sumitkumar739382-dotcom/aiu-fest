@@ -3,7 +3,12 @@ import { Images, Upload, X } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatDay } from '../i18n/strings';
 import { insertGalleryImage } from '../lib/festRepository';
-import { fetchImagesFromGoogleDrive } from '../lib/googleDriveGallery';
+import {
+  fetchImagesFromGoogleDrive,
+  getCachedDriveImages,
+  getDriveThumbnailUrl,
+  type DriveListImage,
+} from '../lib/googleDriveGallery';
 import { PageTopBar, StateContainer } from '../components/CommonUI';
 import { RoleGuard, type GalleryItem } from '../types/fest';
 import { GalleryDriveUploadModal } from './AdminDialogs';
@@ -29,7 +34,17 @@ export const GalleryPage: React.FC = () => {
   const { prefs, strings, galleryState, driveGalleryUrl, staffSession, showMessage } = useFest();
   const [selectedDay, setSelectedDay] = useState<number>(0);
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
-  const [driveItems, setDriveItems] = useState<GalleryItem[]>([]);
+  const [driveItems, setDriveItems] = useState<GalleryItem[]>(() =>
+    getCachedDriveImages('gallery').map((im: DriveListImage, idx: number) => ({
+      id: `gdrive_${im.fileId}`,
+      title: im.caption || im.name,
+      caption: im.caption || im.name,
+      day: im.day || 1,
+      imageKey: im.imageUrl,
+      featured: Boolean(im.featured),
+      order: 1000 + idx,
+    })),
+  );
   const [showUploadModal, setShowUploadModal] = useState(false);
 
   const canUpload =
@@ -139,7 +154,7 @@ export const GalleryPage: React.FC = () => {
                   onClick={() => setLightboxItem(item)}
                 >
                   <div className="gallery-card-media">
-                    <img src={resolveGalleryImage(item.imageKey)} alt={item.title} loading="lazy" />
+                    <img src={getDriveThumbnailUrl(resolveGalleryImage(item.imageKey), 800)} alt={item.title} loading="lazy" />
                     <span className="pill pill-saffron-solid gallery-day-badge">
                       {formatDay(prefs.languageCode, item.day)}
                     </span>

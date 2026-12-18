@@ -775,6 +775,9 @@ class FestViewModel(
         return runCatching { repository.fetchDriveGalleryImages(driveUrl) }.getOrDefault(emptyList())
     }
 
+    fun getCachedLostAndFoundItems(): List<LostAndFoundItem> =
+        repository.getCachedLostAndFoundItems()
+
     suspend fun fetchLostAndFoundItems(): List<LostAndFoundItem> {
         val driveUrl = driveGalleryUrl.value.trim()
         if (driveUrl.isBlank()) return emptyList()

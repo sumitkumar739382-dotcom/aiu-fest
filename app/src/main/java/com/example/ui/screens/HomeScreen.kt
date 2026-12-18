@@ -539,7 +539,8 @@ fun HomeScreen(
                                 RemoteOrLocalGalleryImage(
                                     imageKey = item.imageKey,
                                     contentDescription = item.title,
-                                    modifier = Modifier.fillMaxSize()
+                                    modifier = Modifier.fillMaxSize(),
+                                    useThumbnail = true
                                 )
                                 Box(
                                     modifier = Modifier
