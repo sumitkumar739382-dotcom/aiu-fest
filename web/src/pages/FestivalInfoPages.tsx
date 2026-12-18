@@ -396,7 +396,7 @@ export const AboutFestivalPage: React.FC = () => {
 
       {committees.length > 0 && (
         <div className="fest-card fest-card-pad stack-sm">
-          <SectionHeader title="Festival Committees" icon={<Users size={18} />} trailing={committees.length} />
+          <SectionHeader title="Festival Committees" icon={<Users size={18} />} trailing={String(committees.length)} />
           <div className="stack-xs">
             {committees.map((committee) => {
               const isOpen = openCommittee === committee.name;
