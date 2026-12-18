@@ -223,7 +223,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Auth & privileged streams
   useEffect(() => {
-    if (!auth) return;
+    if (!supabase) return;
     let unsubStaff: (() => void) | null = null;
     let unsubPrivileged: Array<() => void> = [];
 
@@ -236,7 +236,8 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setImportBatches([]);
     };
 
-    const unsubAuth = onAuthStateChanged(auth, (user) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user;
       unsubStaff?.();
       unsubStaff = null;
       cleanupPrivileged();
@@ -426,16 +427,22 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (newPassword.length < 8) {
         throw new Error('New password must be at least 8 characters.');
       }
-      if (!auth?.currentUser) {
+      if (!supabase) {
+        throw new Error('Supabase Auth is not configured.');
+      }
+      const { data: userData } = await supabase.auth.getUser();
+      const currentUser = userData.user;
+      if (!currentUser) {
         throw new Error('No active staff session. Please sign in again.');
       }
       const currentUserId =
         staffSession.kind === 'authenticated'
           ? staffSession.staff.userId
-          : UserIdMapper.fromSyntheticEmail(auth.currentUser.email || '');
+          : UserIdMapper.fromSyntheticEmail(currentUser.email || '');
 
-      await updatePassword(auth.currentUser, newPassword);
-      await completeInitialPasswordChange(auth.currentuser.id);
+      const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
+      if (pwErr) throw pwErr;
+      await completeInitialPasswordChange(currentUser.id);
       setPrefilledStaffUserId(currentUserId || null);
       setStaffLoginBanner({ message: strings.password_updated_relogin, isError: false });
       updatePrefs((p) => ({ ...p, staffLastActiveMillis: 0 }));

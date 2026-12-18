@@ -78,7 +78,7 @@ export function observeEvents(onData: (events: FestEvent[]) => void, onError: (m
 export function observePerformers(
   eventId: string,
   onData: (items: Performer[]) => void,
-  onError: (msg: string) => void,
+  onError?: (msg: string) => void,
 ): Unsubscribe {
   if (!supabase) {
     onData([]);
@@ -93,7 +93,7 @@ export function observePerformers(
       .order('position', { ascending: true });
     if (!active) return;
     if (error) {
-      onError(translateSupabaseError(error));
+      onError?.(translateSupabaseError(error));
       return;
     }
     onData(
@@ -102,10 +102,10 @@ export function observePerformers(
         eventId: String(r.event_id),
         name: String(r.university_name || ''),
         university: String(r.university_name || ''),
-        contingentId: r.contingent_id ? String(r.contingent_id) : undefined,
         order: Number(r.position || 0),
         status: (r.status || 'upcoming') as Performer['status'],
-        slotTime: r.start_time ? String(r.start_time) : '',
+        startTime: r.start_time ? String(r.start_time) : '',
+        endTime: r.end_time ? String(r.end_time) : '',
         notes: r.notes ? String(r.notes) : '',
       })),
     );
@@ -184,7 +184,7 @@ export function observeGallery(onData: (items: GalleryItem[]) => void, onError: 
 
 export function observeAppConfig(onData: (cfg: AppConfig) => void): Unsubscribe {
   if (!supabase) {
-    onData({ maintenanceMode: false, bannerMessage: '', minSupportedVersionCode: 1 });
+    onData({ id: 'maintenance', maintenanceMode: false, bannerMessage: '', minSupportedVersionCode: 1, updatedBy: '' });
     return () => {};
   }
   let active = true;
@@ -193,9 +193,11 @@ export function observeAppConfig(onData: (cfg: AppConfig) => void): Unsubscribe 
     if (!active) return;
     const val = (data?.value as Record<string, any>) || {};
     onData({
+      id: 'maintenance',
       maintenanceMode: Boolean(val.maintenanceMode),
       bannerMessage: String(val.bannerMessage || ''),
       minSupportedVersionCode: Number(val.minSupportedVersionCode || 1),
+      updatedBy: String(val.updatedBy || ''),
     });
   };
   fetchCfg();
@@ -230,7 +232,7 @@ export function observeStaffMember(uid: string, onData: (member: StaffMember | n
         uid: String(data.id),
         userId: String(data.user_id),
         displayName: String(data.display_name),
-        role: String(data.role),
+        role: String(data.role) as StaffMember['role'],
         disabled: Boolean(data.disabled),
         mustChangePassword: Boolean(data.must_change_password),
         createdBy: String(data.created_by || ''),
@@ -251,7 +253,7 @@ export function observeAllStaff(onData: (items: StaffMember[]) => void): Unsubsc
       uid: String(d.id),
       userId: String(d.user_id),
       displayName: String(d.display_name),
-      role: String(d.role),
+      role: String(d.role) as StaffMember['role'],
       disabled: Boolean(d.disabled),
       mustChangePassword: Boolean(d.must_change_password),
       createdBy: String(d.created_by || ''),
@@ -296,6 +298,10 @@ export function observeImportBatches(onData: (items: ImportBatchRecord[]) => voi
       updatedCount: 0,
       skippedCount: 0,
       targetDocPaths: [],
+      createdParticipantIds: [],
+      createdContingentIds: [],
+      createdEventIds: [],
+      createdPerformerPaths: [],
       createdBy: String(d.created_by || ''),
       createdAt: d.created_at ? new Date(d.created_at) : null,
     }),
@@ -347,7 +353,6 @@ export async function upsertPerformer(eventId: string, performer: Performer) {
   const { error } = await supabase.from('performances').upsert({
     id: performer.id || undefined,
     event_id: eventId,
-    contingent_id: performer.contingentId || null,
     university_name: performer.university || performer.name,
     position: performer.order,
     status: performer.status,
@@ -426,7 +431,7 @@ export async function deleteContingent(contingentId: string) {
 export async function upsertStaffMember(staff: StaffMember) {
   if (!supabase) throw new Error('Supabase is not configured');
   const { error } = await supabase.from('staff').upsert({
-    id: staff.uid,
+    id: staff.id,
     user_id: staff.userId,
     display_name: staff.displayName,
     role: staff.role,
