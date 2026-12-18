@@ -1149,17 +1149,7 @@ class FestRepository(
         }
         return h24 * 60 + min
     }
-    private fun startTimeToMinutes(time: String): Int {
-        val m = Regex("""^(\d{1,2}):(\d{2})\s*(AM|PM)$""", RegexOption.IGNORE_CASE).find(time.trim())
-            ?: return Int.MAX_VALUE
-        val hRaw = m.groupValues[1].toIntOrNull() ?: return Int.MAX_VALUE
-        val min = m.groupValues[2].toIntOrNull() ?: return Int.MAX_VALUE
-        val amPm = m.groupValues[3].uppercase()
-        val h24 = when {
-            amPm == "AM" && hRaw == 12 -> 0
-            amPm == "PM" && hRaw != 12 -> hRaw + 12
-            else -> hRaw
-        }
+
         return h24 * 60 + min
     }
 }
