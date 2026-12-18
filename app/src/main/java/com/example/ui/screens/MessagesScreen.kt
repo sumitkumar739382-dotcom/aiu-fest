@@ -22,12 +22,17 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.sharp.ArrowBack
 import androidx.compose.material.icons.sharp.Person
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +62,7 @@ fun MessagesScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(OfficialMessages.all, key = { it.id }) { msg ->
+                var expanded by remember(msg.id) { mutableStateOf(false) }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -124,11 +130,20 @@ fun MessagesScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
-                        msg.paragraphs.forEach { para ->
+                        val shownParagraphs = if (expanded) msg.paragraphs else msg.paragraphs.take(1)
+                        shownParagraphs.forEach { para ->
                             Text(
                                 text = para,
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                        }
+                        if (msg.paragraphs.size > 1) {
+                            TextButton(onClick = { expanded = !expanded }) {
+                                Text(
+                                    text = if (expanded) "Show less" else "Read more",
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
