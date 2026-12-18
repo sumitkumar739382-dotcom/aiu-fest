@@ -23,6 +23,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Wifi,
+  type LucideIcon,
 } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatDay } from '../i18n/strings';
@@ -72,7 +73,7 @@ export const HomePage: React.FC = () => {
   const tiles: Array<{
     title: string;
     sub: string;
-    icon: React.ComponentType<{ size?: number }>;
+    icon: LucideIcon;
     to: string;
     badge?: number;
     emergency?: boolean;
