@@ -179,3 +179,5 @@ export function getBundledSampleBundle(): SampleFestBundle {
 
   return { events, venues, notices, contingents, emergencyContacts, highlights, gallery, performersByEvent };
 }
+
+export const sampleData: SampleFestBundle = getBundledSampleBundle();
