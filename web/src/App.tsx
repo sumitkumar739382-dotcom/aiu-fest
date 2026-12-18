@@ -30,7 +30,7 @@ export const App: React.FC = () => {
     return (
       <div className="splash-overlay" role="status" aria-label="Loading Kashi Yuva Mahotsav 2027">
         <img
-          src="/images/splash_poster.png"
+          src="/images/official_header_home.webp"
           alt="AIU 40th Inter-University North Central Zone Youth Festival 2026-27"
           className="splash-poster-img"
         />

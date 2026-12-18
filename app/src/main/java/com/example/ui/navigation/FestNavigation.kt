@@ -257,7 +257,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.splash_poster),
+                        painter = painterResource(id = R.drawable.official_header_home),
                         contentDescription = stringResource(R.string.app_name),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
