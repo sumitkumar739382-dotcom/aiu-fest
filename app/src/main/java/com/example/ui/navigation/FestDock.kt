@@ -18,12 +18,17 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -105,12 +110,18 @@ fun FestDock(
                 )
         )
 
-        // Layer 2 (front): 5 tabs
-        Row(
+        // Layer 2 (front): 5 tabs + copyright footer button
+        var showCopyrightDialog by remember { mutableStateOf(false) }
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 4.dp, vertical = 4.dp),
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -169,6 +180,34 @@ fun FestDock(
                     )
                 }
             }
+        }
+            Text(
+                text = "© Dean of Students, BHU",
+                style = MaterialTheme.typography.labelSmall,
+                color = unselectedColor,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .clickable { showCopyrightDialog = true }
+                    .padding(horizontal = 12.dp, vertical = 3.dp)
+                    .testTag("footer_copyright_button")
+            )
+        }
+
+        if (showCopyrightDialog) {
+            AlertDialog(
+                onDismissRequest = { showCopyrightDialog = false },
+                title = { Text("© Dean of Students, BHU", fontWeight = FontWeight.Bold) },
+                text = {
+                    Text(
+                        "© 2026–2027 Office of the Dean of Students, Banaras Hindu University (BHU), Varanasi.\n\nOfficial app for Kashi Yuva Mahotsav 2027 — AIU's 40th Inter-University North Central Zone Youth Festival."
+                    )
+                },
+                confirmButton = {
+                    Button(onClick = { showCopyrightDialog = false }) {
+                        Text("Close")
+                    }
+                }
+            )
         }
     }
 }

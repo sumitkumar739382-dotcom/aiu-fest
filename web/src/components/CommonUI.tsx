@@ -467,6 +467,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { prefs, strings, unreadNoticesCount, toastMessage } = useFest();
+  const [showCopyright, setShowCopyright] = useState(false);
 
   const mainTabs = [
     { path: '/', label: strings.nav_home, icon: Home },
@@ -576,6 +577,15 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             {strings.app_name} • Banaras Hindu University • Association of Indian Universities
           </p>
         </footer>
+        <div className="footer-copyright-bar">
+          <button
+            type="button"
+            className="copyright-footer-btn"
+            onClick={() => setShowCopyright(true)}
+          >
+            © Dean of Students, BHU
+          </button>
+        </div>
       </div>
 
       {isMainTab && (
@@ -599,6 +609,22 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+      )}
+
+      {showCopyright && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setShowCopyright(false)}>
+          <div className="fest-card fest-card-pad modal-card stack-sm" onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ margin: 0 }}>© Dean of Students, BHU</h3>
+            <p className="muted-text" style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.5 }}>
+              © 2026–2027 Office of the Dean of Students, Banaras Hindu University (BHU), Varanasi.
+              <br />
+              Official portal for Kashi Yuva Mahotsav 2027 — AIU&apos;s 40th Inter-University North Central Zone Youth Festival.
+            </p>
+            <button type="button" className="btn btn-primary" onClick={() => setShowCopyright(false)}>
+              Close
+            </button>
+          </div>
+        </div>
       )}
 
       {toastMessage && (
