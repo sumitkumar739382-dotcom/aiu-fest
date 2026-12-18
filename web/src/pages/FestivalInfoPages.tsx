@@ -97,21 +97,6 @@ export const CommitteePage: React.FC = () => {
         </section>
       )}
 
-      {filteredCore.length > 0 && (
-        <section className="stack-sm">
-          <SectionHeader title="Core Committee" icon={<Users size={18} />} trailing={`${filteredCore.length}`} />
-          <div className="grid-2">
-            {filteredCore.map((m) => (
-              <div key={`${m.name}-${m.responsibility}`} className="fest-card fest-card-pad">
-                <div style={{ fontWeight: 700 }}>{m.name}</div>
-                <div style={{ color: 'var(--primary)', fontSize: '0.9rem', fontWeight: 600 }}>{m.responsibility}</div>
-                <div className="muted-text" style={{ fontSize: '0.82rem' }}>{m.department}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       {filteredMembers.length > 0 && (
         <section className="stack-sm">
           <SectionHeader
@@ -124,6 +109,21 @@ export const CommitteePage: React.FC = () => {
               <div key={`${m.name}-${m.role}`} className="fest-card fest-card-pad">
                 <div style={{ fontWeight: 700 }}>{m.name}</div>
                 <div className="muted-text" style={{ fontSize: '0.84rem' }}>{m.role}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {filteredCore.length > 0 && (
+        <section className="stack-sm">
+          <SectionHeader title="Core Committee" icon={<Users size={18} />} trailing={`${filteredCore.length}`} />
+          <div className="grid-2">
+            {filteredCore.map((m) => (
+              <div key={`${m.name}-${m.responsibility}`} className="fest-card fest-card-pad">
+                <div style={{ fontWeight: 700 }}>{m.name}</div>
+                <div style={{ color: 'var(--primary)', fontSize: '0.9rem', fontWeight: 600 }}>{m.responsibility}</div>
+                <div className="muted-text" style={{ fontSize: '0.82rem' }}>{m.department}</div>
               </div>
             ))}
           </div>

@@ -162,37 +162,6 @@ fun CommitteeScreen(
                 }
             }
 
-            if (filteredCore.isNotEmpty()) {
-                item {
-                    FestSectionHeader(
-                        title = "Core Committee",
-                        icon = Icons.Sharp.Groups,
-                        trailing = "${filteredCore.size}"
-                    )
-                }
-                items(filteredCore) { member ->
-                    FestCard {
-                        Column(modifier = Modifier.padding(FestSpacing.md)) {
-                            Text(
-                                text = member.name,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = member.responsibility,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = member.department,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-
             if (filteredMembers.isNotEmpty()) {
                 item {
                     FestSectionHeader(
@@ -222,6 +191,37 @@ fun CommitteeScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            if (filteredCore.isNotEmpty()) {
+                item {
+                    FestSectionHeader(
+                        title = "Core Committee",
+                        icon = Icons.Sharp.Groups,
+                        trailing = "${filteredCore.size}"
+                    )
+                }
+                items(filteredCore) { member ->
+                    FestCard {
+                        Column(modifier = Modifier.padding(FestSpacing.md)) {
+                            Text(
+                                text = member.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = member.responsibility,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = member.department,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
