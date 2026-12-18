@@ -105,23 +105,18 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* Hero Banner */}
-      <section className="hero-banner">
-        <img src="/images/img_bhu_hero_banner.jpg" alt={strings.fest_subtitle} />
-        <div className="hero-banner-scrim">
-          <div>
-            <span className="pill pill-saffron-solid">{pillText}</span>
-          </div>
-          <h2 className="hero-banner-title">
-            {fest.brandNameHindi ? `${fest.brandName} • ${fest.brandNameHindi}` : fest.brandName || strings.welcome_title}
-          </h2>
-          <p className="hero-banner-sub">
-            {myContingent
-              ? `${myContingent.universityName} (${myContingent.state})`
-              : fest.fullName
-                ? `${fest.fullName} • ${fest.host}`
-                : strings.welcome_desc}
-          </p>
-        </div>
+      <section className="hero-text">
+        <span className="pill pill-saffron-solid">{pillText}</span>
+        <h2 className="hero-banner-title">
+          {fest.brandNameHindi ? `${fest.brandName} • ${fest.brandNameHindi}` : fest.brandName || strings.welcome_title}
+        </h2>
+        <p className="hero-banner-sub">
+          {myContingent
+            ? `${myContingent.universityName} (${myContingent.state})`
+            : fest.fullName
+              ? `${fest.fullName} • ${fest.host}`
+              : strings.welcome_desc}
+        </p>
       </section>
 
       {/* Official Brochure Card */}

@@ -352,78 +352,51 @@ fun HomeScreen(
             }
         }
 
-        // Welcome Hero Banner
+        // Welcome Hero Banner (Text Only)
         item {
-            Card(
-                shape = FestDimens.CardShape,
-                elevation = FestCardDefaults.elevation(),
-                border = FestCardDefaults.border(),
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = FestSpacing.xs),
+                verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
-                Box(modifier = Modifier.height(216.dp)) {
-                    Image(
-                        painter = painterResource(id = FestArtwork.drawableForSlot(ArtworkSlot.HOME_HERO_BANNER)),
-                        contentDescription = stringResource(R.string.fest_subtitle),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                val fest = officialContent.festival
+                val pillText = "06-10 January 2027"
+                Surface(
+                    color = BhuSaffronDeep,
+                    shape = FestDimens.PillShape
+                ) {
+                    Text(
+                        text = pillText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
                     )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color(0x281E090D),
-                                        Color(0xE0450D15)
-                                    )
-                                )
-                            )
-                    )
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(FestSpacing.md)
-                    ) {
-                        val fest = officialContent.festival
-                        val pillText = "06-10 January 2027"
-                        Surface(
-                            color = BhuSaffronDeep,
-                            shape = FestDimens.PillShape
-                        ) {
-                            Text(
-                                text = pillText,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xxs)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(FestSpacing.xs))
-                        Text(
-                            text = if (fest.brandNameHindi.isNotBlank()) {
-                                "${fest.brandName} • ${fest.brandNameHindi}"
-                            } else {
-                                fest.brandName.ifBlank { stringResource(R.string.welcome_title) }
-                            },
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = Color.White
-                        )
-                        Spacer(modifier = Modifier.height(FestSpacing.xxs))
-                        Text(
-                            text = if (myContingent != null) {
-                                "${myContingent.universityName} (${myContingent.state})"
-                            } else if (fest.fullName.isNotBlank()) {
-                                "${fest.fullName} • ${fest.host}"
-                            } else {
-                                stringResource(R.string.welcome_desc)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFFDF6EA),
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
+                Text(
+                    text = if (fest.brandNameHindi.isNotBlank()) {
+                        "${fest.brandName} • ${fest.brandNameHindi}"
+                    } else {
+                        fest.brandName.ifBlank { stringResource(R.string.welcome_title) }
+                    },
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = if (myContingent != null) {
+                        "${myContingent.universityName} (${myContingent.state})"
+                    } else if (fest.fullName.isNotBlank()) {
+                        "${fest.fullName} • ${fest.host}"
+                    } else {
+                        stringResource(R.string.welcome_desc)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
 
