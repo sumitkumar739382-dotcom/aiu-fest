@@ -319,6 +319,70 @@ fun HelpScreen(
             }
         }
 
+        // BHU Emergency Contact Numbers
+        item {
+            FestCard(
+                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                borderColor = AlertCrimson.copy(alpha = 0.45f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(FestSpacing.md),
+                    verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                ) {
+                    FestSectionHeader(
+                        title = "BHU Emergency Contact Numbers",
+                        icon = Icons.Sharp.Emergency
+                    )
+                    val bhuEmergencyGroups = listOf(
+                        "1. Chief Proctor Office, BHU" to listOf("0542 2369 134", "0542 2369 242", "+91 88872 55334"),
+                        "2. B.H.U. Control Room" to listOf("0542 2369 242"),
+                        "3. S.S.H. Emergency Ward" to listOf("0542 2309 308", "0542 2309 309"),
+                        "4. Ambulance BHU" to listOf("0542 2369 088", "0542 2369 033")
+                    )
+                    bhuEmergencyGroups.forEach { (title, phones) ->
+                        FestCard {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(FestSpacing.sm),
+                                verticalArrangement = Arrangement.spacedBy(FestSpacing.xxs)
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                                androidx.compose.foundation.layout.FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs),
+                                    verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                                ) {
+                                    phones.forEach { phone ->
+                                        Button(
+                                            onClick = { dialPhoneNumber(context, phone, onError = onShowMessage) },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = AlertCrimson,
+                                                contentColor = Color.White
+                                            ),
+                                            shape = FestDimens.PillShape
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Sharp.Call,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(phone, style = MaterialTheme.typography.labelMedium)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Contingent Rules Summary from Brochure
         if (officialContent.contingent.maxStrength > 0) {
             item {

@@ -138,6 +138,51 @@ export const HelpPage: React.FC = () => {
         </StateContainer>
       )}
 
+      {/* BHU Emergency Contact Numbers */}
+      <section className="fest-card fest-card-alert fest-card-pad stack-sm">
+        <SectionHeader
+          title="BHU Emergency Contact Numbers"
+          icon={<Phone size={18} style={{ color: 'var(--alert-crimson)' }} />}
+        />
+        <div className="stack-sm">
+          {[
+            {
+              title: '1. Chief Proctor Office, BHU',
+              phones: ['0542 2369 134', '0542 2369 242', '+91 88872 55334'],
+            },
+            {
+              title: '2. B.H.U. Control Room',
+              phones: ['0542 2369 242'],
+            },
+            {
+              title: '3. S.S.H. Emergency Ward',
+              phones: ['0542 2309 308', '0542 2309 309'],
+            },
+            {
+              title: '4. Ambulance BHU',
+              phones: ['0542 2369 088', '0542 2369 033'],
+            },
+          ].map((group) => (
+            <div key={group.title} className="fest-card fest-card-pad stack-xs">
+              <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{group.title}</div>
+              <div className="chip-row">
+                {group.phones.map((num) => (
+                  <a
+                    key={`${group.title}-${num}`}
+                    href={`tel:${num.replace(/[^0-9+]/g, '')}`}
+                    className="btn btn-danger"
+                    style={{ fontSize: '0.84rem', padding: '6px 12px' }}
+                  >
+                    <Phone size={14} />
+                    {num}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Contingent Rules */}
       {false && officialContent.contingent.maxStrength > 0 && (
         <div className="fest-card fest-card-secondary fest-card-pad stack-sm">
