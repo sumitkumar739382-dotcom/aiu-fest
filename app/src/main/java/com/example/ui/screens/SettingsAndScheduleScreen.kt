@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.sharp.ArrowBack
 import androidx.compose.material.icons.automirrored.sharp.Logout
@@ -442,7 +444,13 @@ fun SettingsAndScheduleScreen(
             shape = FestDimens.CardShape,
             title = { Text(stringResource(R.string.privacy_policy_title)) },
             text = {
-                Text(stringResource(R.string.privacy_policy_body))
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(stringResource(R.string.privacy_policy_body))
+                }
             },
             confirmButton = {
                 TextButton(onClick = { showPrivacyDialog = false }) { Text(stringResource(R.string.ok_button)) }

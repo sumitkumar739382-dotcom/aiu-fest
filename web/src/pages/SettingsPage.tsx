@@ -266,11 +266,13 @@ export const SettingsPage: React.FC = () => {
 
       {showPrivacyModal && (
         <div className="modal-backdrop" onClick={() => setShowPrivacyModal(false)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-panel" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ margin: 0 }}>{strings.privacy_policy_title}</h3>
-            <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', lineHeight: 1.5 }}>
-              {strings.privacy_policy_body}
-            </pre>
+            <div style={{ overflowY: 'auto', flex: '1 1 auto', paddingRight: 4 }}>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', lineHeight: 1.55, fontSize: '0.92rem' }}>
+                {strings.privacy_policy_body}
+              </pre>
+            </div>
             <button type="button" className="btn btn-primary" onClick={() => setShowPrivacyModal(false)}>
               {strings.ok_button}
             </button>
