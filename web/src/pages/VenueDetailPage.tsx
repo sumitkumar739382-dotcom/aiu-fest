@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Compass, Image, Navigation } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatCapacity } from '../i18n/strings';
-import { officialContent } from '../lib/officialContent';
+import { getVenuePhotoUrl, officialContent } from '../lib/officialContent';
 import { LiveStatusBadge, PageTopBar, SectionHeader } from '../components/CommonUI';
 
 export const VenueDetailPage: React.FC = () => {
@@ -43,6 +43,7 @@ export const VenueDetailPage: React.FC = () => {
   }
 
   const howToReach = venue.howToReach || venue.directions?.[0]?.steps?.join(' • ') || '';
+  const photoUrl = getVenuePhotoUrl(venue.id);
 
   return (
     <div className="stack-md">
@@ -65,10 +66,29 @@ export const VenueDetailPage: React.FC = () => {
         </div>
 
         <h1 className="font-display" style={{ margin: 0, fontSize: '1.6rem' }}>{venue.name}</h1>
-        <div className="fest-media-placeholder" aria-label={`${venue.name} photo placeholder`}>
-          <Image size={24} />
-          <span>Venue photo placeholder</span>
-        </div>
+        {photoUrl ? (
+          <div
+            style={{
+              width: '100%',
+              height: 220,
+              borderRadius: 12,
+              overflow: 'hidden',
+              border: '1px solid var(--outline-variant, #e2d5c3)',
+              background: 'var(--surface-variant, #f5ede0)',
+            }}
+          >
+            <img
+              src={photoUrl}
+              alt={venue.name}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+          </div>
+        ) : (
+          <div className="fest-media-placeholder" aria-label={`${venue.name} photo placeholder`}>
+            <Image size={24} />
+            <span>Venue photo placeholder</span>
+          </div>
+        )}
         <p style={{ margin: 0, lineHeight: 1.55 }}>
           {venue.description || `Venue details: ${strings.to_be_announced}`}
         </p>

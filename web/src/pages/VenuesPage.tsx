@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Compass, Flag, Image, MapPin, Navigation, QrCode, Users } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatCapacity } from '../i18n/strings';
-import { officialContent } from '../lib/officialContent';
+import { getVenuePhotoUrl, officialContent } from '../lib/officialContent';
 import { LiveStatusBadge, SectionHeader, StateContainer } from '../components/CommonUI';
 
 export const VenuesPage: React.FC = () => {
@@ -58,16 +58,38 @@ export const VenuesPage: React.FC = () => {
                 trailing={`${venues.length}`}
               />
               <div className="stack-sm">
-                {venues.map((v) => (
+                {venues.map((v) => {
+                  const photoUrl = getVenuePhotoUrl(v.id);
+                  return (
                   <article
                     key={v.id}
                     className="fest-card fest-card-clickable fest-card-pad stack-sm"
                     onClick={() => navigate(`/venues/${v.id}`)}
                   >
-                    <div className="fest-media-placeholder" aria-label={`${v.name} photo placeholder`}>
-                      <Image size={22} />
-                      <span>Venue photo placeholder</span>
-                    </div>
+                    {photoUrl ? (
+                      <div
+                        style={{
+                          width: '100%',
+                          height: 190,
+                          borderRadius: 10,
+                          overflow: 'hidden',
+                          border: '1px solid var(--outline-variant, #e2d5c3)',
+                          background: 'var(--surface-variant, #f5ede0)',
+                        }}
+                      >
+                        <img
+                          src={photoUrl}
+                          alt={v.name}
+                          loading="lazy"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        />
+                      </div>
+                    ) : (
+                      <div className="fest-media-placeholder" aria-label={`${v.name} photo placeholder`}>
+                        <Image size={22} />
+                        <span>Venue photo placeholder</span>
+                      </div>
+                    )}
                     <div className="row-between">
                       <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>{v.name}</h3>
                       {v.liveStatus ? (
@@ -94,7 +116,8 @@ export const VenuesPage: React.FC = () => {
                       </div>
                     )}
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </section>
 

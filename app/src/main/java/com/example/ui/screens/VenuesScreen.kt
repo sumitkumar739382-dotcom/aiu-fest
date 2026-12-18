@@ -6,6 +6,8 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -54,8 +56,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -135,11 +140,12 @@ fun VenuesScreen(
                     modifier = Modifier.testTag("venue_card_${venue.id}")
                 ) {
                     Column(modifier = Modifier.padding(FestSpacing.md)) {
-                        MediaPhotoPlaceholder(
-                            label = "Venue photo placeholder",
+                        VenueMediaPhoto(
+                            venueId = venue.id,
+                            venueName = venue.name,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(140.dp)
+                                .height(160.dp)
                         )
                         Spacer(modifier = Modifier.height(FestSpacing.sm))
                         Row(
@@ -396,11 +402,12 @@ fun VenueDetailScreen(
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                    MediaPhotoPlaceholder(
-                        label = "Venue photo placeholder",
+                    VenueMediaPhoto(
+                        venueId = venue.id,
+                        venueName = venue.name,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(160.dp)
+                            .height(190.dp)
                     )
                     Text(
                         text = venue.description.ifBlank { "Venue details: ${stringResource(R.string.to_be_announced)}" },
@@ -628,6 +635,40 @@ internal fun GoogleMapsEmbedView(query: String, modifier: Modifier = Modifier) {
             .height(220.dp)
             .border(1.dp, MaterialTheme.colorScheme.outline)
     )
+}
+
+@DrawableRes
+private fun venuePhotoRes(venueId: String): Int? = when (venueId) {
+    "swatantrata_bhawan" -> R.drawable.venue_swatantrata_bhawan
+    "pt_onkar_nath_thakur_prekshagrih" -> R.drawable.venue_onkar_nath
+    "faculty_lounge_faculty_of_law" -> R.drawable.venue_faculty_of_law
+    "faculty_of_visual_arts" -> R.drawable.venue_visual_arts
+    "k_n_udupa_auditorium" -> R.drawable.venue_k_n_udupa
+    else -> null
+}
+
+@Composable
+private fun VenueMediaPhoto(
+    venueId: String,
+    venueName: String,
+    modifier: Modifier = Modifier
+) {
+    val photoRes = venuePhotoRes(venueId)
+    if (photoRes != null) {
+        Image(
+            painter = painterResource(id = photoRes),
+            contentDescription = venueName,
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+                .clip(FestDimens.CardShape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FestDimens.CardShape)
+        )
+    } else {
+        MediaPhotoPlaceholder(
+            label = "Venue photo placeholder",
+            modifier = modifier
+        )
+    }
 }
 
 @Composable

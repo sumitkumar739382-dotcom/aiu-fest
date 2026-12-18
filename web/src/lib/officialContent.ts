@@ -184,3 +184,15 @@ export function getBundledSampleBundle(): SampleFestBundle {
 }
 
 export const sampleData: SampleFestBundle = getBundledSampleBundle();
+
+const VENUE_PHOTO_BY_ID: Record<string, string> = {
+  swatantrata_bhawan: '/images/venues/venue_swatantrata_bhawan.jpg',
+  pt_onkar_nath_thakur_prekshagrih: '/images/venues/venue_onkar_nath.jpg',
+  faculty_lounge_faculty_of_law: '/images/venues/venue_faculty_of_law.jpg',
+  faculty_of_visual_arts: '/images/venues/venue_visual_arts.jpg',
+  k_n_udupa_auditorium: '/images/venues/venue_k_n_udupa.webp',
+};
+
+export function getVenuePhotoUrl(venueId: string): string | null {
+  return VENUE_PHOTO_BY_ID[venueId] || null;
+}
