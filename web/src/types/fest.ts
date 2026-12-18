@@ -1,4 +1,4 @@
-import type { Timestamp } from 'firebase/firestore';
+export type Timestamp = { toDate: () => Date } | Date | string | number;
 
 export type StaffRole = 'public' | 'official' | 'organiser' | 'developer' | 'super_admin';
 

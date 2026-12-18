@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword } from 'firebase/auth';
-import { auth } from '../lib/firebase';
+import { supabase } from '../lib/supabase';
 import {
   completeInitialPasswordChange,
   observeAllStaff,
@@ -254,18 +253,18 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ) {
         updatePrefs((p) => ({ ...p, staffLastActiveMillis: 0 }));
         setStaffSession({ kind: 'denied', message: 'Staff session expired after 12 hours of inactivity.' });
-        signOut(auth!).catch(() => undefined);
+        supabase?.auth.signOut().catch(() => undefined);
         return;
       }
 
       setStaffSession({ kind: 'checking' });
-      unsubStaff = observeStaffMember(user.uid, (member) => {
+      unsubStaff = observeStaffMember(user.id, (member) => {
         if (!member) {
           setStaffSession({
             kind: 'denied',
             message: 'This account is not registered as festival staff. Contact the development team.',
           });
-          signOut(auth!).catch(() => undefined);
+          supabase?.auth.signOut().catch(() => undefined);
           return;
         }
         if (member.disabled) {
@@ -273,7 +272,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
             kind: 'denied',
             message: 'Your staff account is currently disabled. Contact the development team.',
           });
-          signOut(auth!).catch(() => undefined);
+          supabase?.auth.signOut().catch(() => undefined);
           return;
         }
 
@@ -284,10 +283,10 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
           lockoutUntilMillis: 0,
           staffLastActiveMillis: Date.now(),
         }));
-        recordStaffLoginTimestamp(user.uid);
+        recordStaffLoginTimestamp(user.id);
         setStaffSession({
           kind: 'authenticated',
-          uid: user.uid,
+          uid: user.id,
           staff: member,
           role,
           requiresPasswordChange: Boolean(member.mustChangePassword),
@@ -308,7 +307,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     return () => {
-      unsubAuth();
+      subscription.unsubscribe();
       unsubStaff?.();
       cleanupPrivileged();
     };
@@ -384,15 +383,13 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (prefs.lockoutUntilMillis > Date.now()) {
         throw new Error('Too many failed attempts. Please wait before retrying.');
       }
-      if (!auth) {
-        throw new Error('Firebase Auth is not configured.');
-      }
+      if (!supabase) { throw new Error('Supabase Auth is not configured.'); }
       const email = UserIdMapper.toAuthEmail(rawUserId);
       if (!password.trim()) {
         throw new Error('Please enter your password.');
       }
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        const { error } = await supabase.auth.signInWithPassword({ email, password }); if (error) throw error;
         updatePrefs((p) => ({
           ...p,
           failedStaffAttempts: 0,
@@ -438,11 +435,11 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : UserIdMapper.fromSyntheticEmail(auth.currentUser.email || '');
 
       await updatePassword(auth.currentUser, newPassword);
-      await completeInitialPasswordChange(auth.currentUser.uid);
+      await completeInitialPasswordChange(auth.currentuser.id);
       setPrefilledStaffUserId(currentUserId || null);
       setStaffLoginBanner({ message: strings.password_updated_relogin, isError: false });
       updatePrefs((p) => ({ ...p, staffLastActiveMillis: 0 }));
-      await signOut(auth);
+      await supabase.auth.signOut();
       setStaffSession({ kind: 'public' });
     },
     [staffSession, strings.password_updated_relogin, updatePrefs],
@@ -451,7 +448,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOutStaff = useCallback(() => {
     updatePrefs((p) => ({ ...p, staffLastActiveMillis: 0 }));
     setStaffSession({ kind: 'public' });
-    if (auth) signOut(auth).catch(() => undefined);
+    if (supabase) supabase.auth.signOut().catch(() => undefined);
   }, [updatePrefs]);
 
   const value: FestContextValue = {
