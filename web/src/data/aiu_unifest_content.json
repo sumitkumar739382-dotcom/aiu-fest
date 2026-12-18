@@ -1193,20 +1193,6 @@
  ],
  "festCommittees": [
   {
-   "name": "BHU Team Selection Committee",
-   "chairperson": null,
-   "coChairperson": null,
-   "members": [
-    "Prof. Ranjan Kumar Singh",
-    "The Dean (Faculty of Performing Arts)",
-    "The Dean (Faculty of Visual Arts)",
-    "The Coordinator/Co-coordinator (Rangshala)",
-    "Prof. Ashutosh Mohan",
-    "Dr. D.K. Rai",
-    "Shri Nityanand Tiwari"
-   ]
-  },
-  {
    "name": "Financial Management & Spot Purchase Committee",
    "chairperson": null,
    "coChairperson": null,
@@ -1337,77 +1323,6 @@
    "coChairperson": null,
    "members": [
     "As recommended by CMO, USHCC"
-   ]
-  },
-  {
-   "name": "Venue 1 (Swatantrata Bhawan) – Inaugural / Valedictory / Drama / Folk Dance / Folk Orchestra",
-   "chairperson": "Prof. Seema Tiwari",
-   "coChairperson": null,
-   "members": [
-    "Prof. Madhu G Tapadia",
-    "Prof. P.K. Sharma",
-    "Dr. Madhumita Bhattacharya",
-    "Dr. Sunil Choudhary",
-    "Dr. Ratna Shankar Mishra",
-    "Dr. Arpita Chatterjee",
-    "Dr. Divya Bharti",
-    "Dr. Swapnil Singh",
-    "Dr. Sachin Tiwari",
-    "Dr. Archana Tiwari"
-   ]
-  },
-  {
-   "name": "Venue 2 (Pt. Onkar Nath Thakur Prekshagrih) – Music / Classical Dance",
-   "chairperson": "Prof. Sangeeta Pandit",
-   "coChairperson": null,
-   "members": [
-    "Prof. K.A. Chanchal",
-    "Prof. M.K. Singh",
-    "Dr. Gyanesh Chandra Pandey",
-    "Dr. Krishanand Singh",
-    "Dr. Sima Mishra",
-    "Dr. Vandana Srivastava",
-    "Dr. Somu Singh",
-    "Dr. Neha Pandey"
-   ]
-  },
-  {
-   "name": "Venue 3 (Faculty of Visual Arts) – Visual Arts Events",
-   "chairperson": "Prof. Jasminder Kaur",
-   "coChairperson": null,
-   "members": [
-    "Prof. Manish Arora",
-    "Prof. Amresh Kumar",
-    "Dr. Anindita Chakraborty",
-    "Dr. Ashish Gupta",
-    "Dr. Suresh Chandra Jangid",
-    "Dr. Rukmini Jaiswal",
-    "Dr. Neha Singh"
-   ]
-  },
-  {
-   "name": "Venue 4 (Seminar Hall, Science Complex) – Literary Events",
-   "chairperson": "Prof. A.D Singh",
-   "coChairperson": null,
-   "members": [
-    "Prof. Sruti Trivedi",
-    "Dr. Sudama Singh Yadav",
-    "Dr. Sudhakar Srivastava",
-    "Dr. Akhtar Ali",
-    "Dr. Shailendra Kr. Singh",
-    "Dr. Yogendra Pandey"
-   ]
-  },
-  {
-   "name": "Open-Air Theatre (OAT) Pandal Committee",
-   "chairperson": "Prof. Anuradha Singh",
-   "coChairperson": null,
-   "members": [
-    "Dr. Ratna Shankar Mishra",
-    "Dr. Ashish Pathak",
-    "Dr. Pawan Pandey",
-    "Dr. Binayak Dubey",
-    "Dr. Harish Kumar"
    ]
   },
   {
