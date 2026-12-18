@@ -161,6 +161,9 @@ class FestViewModel(
         .catch { err -> emit(UiState.Error(extractErrorMessage(err, "Failed to load gallery"))) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Loading)
 
+    val driveGalleryUrl: StateFlow<String> = repository.observeDriveGalleryUrl()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), "")
+
     fun observePerformers(eventId: String): kotlinx.coroutines.flow.Flow<List<Performer>> =
         repository.observeEventPerformers(eventId)
 
@@ -695,6 +698,80 @@ class FestViewModel(
         }.onFailure { err ->
             _snackbarMessages.tryEmit(err.localizedMessage ?: "Seed sync failed")
         }
+    }
+
+    fun saveDriveGalleryUrl(url: String) = requireOrganiserAction {
+        repository.saveDriveGalleryUrl(url).onSuccess {
+            _snackbarMessages.tryEmit("Google Drive URL saved")
+        }.onFailure { err ->
+            _snackbarMessages.tryEmit(err.localizedMessage ?: "Failed to save Drive URL")
+        }
+    }
+
+    fun uploadGalleryImageToDrive(
+        context: Context,
+        uri: Uri,
+        day: Int,
+        caption: String,
+        featured: Boolean
+    ) = requireOrganiserAction {
+        val driveUrl = driveGalleryUrl.value.trim()
+        if (driveUrl.isBlank()) {
+            _snackbarMessages.tryEmit("Google Drive Web App URL is not set. Configure it in Admin -> Gallery.")
+            return@requireOrganiserAction
+        }
+        val fileName = resolveFileName(context, uri)
+        val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+        val bytes = withContext(Dispatchers.IO) {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        }
+        if (bytes == null || bytes.isEmpty()) {
+            _snackbarMessages.tryEmit("Could not read selected image")
+            return@requireOrganiserAction
+        }
+        repository.uploadGalleryImageToDrive(
+            webAppUrl = driveUrl,
+            bytes = bytes,
+            fileName = fileName,
+            mimeType = mimeType,
+            day = day,
+            caption = caption,
+            featured = featured
+        ).onSuccess {
+            _snackbarMessages.tryEmit("Uploaded to Google Drive & added to Gallery")
+        }.onFailure { err ->
+            _snackbarMessages.tryEmit(err.localizedMessage ?: "Google Drive upload failed")
+        }
+    }
+
+    fun syncGalleryFromDrive() = requireOrganiserAction {
+        val driveUrl = driveGalleryUrl.value.trim()
+        if (driveUrl.isBlank()) {
+            _snackbarMessages.tryEmit("Google Drive Web App URL is not set. Configure it in Admin -> Gallery.")
+            return@requireOrganiserAction
+        }
+        repository.syncDriveGalleryImages(driveUrl).onSuccess { added ->
+            _snackbarMessages.tryEmit(
+                if (added > 0) "Synced $added new images from Google Drive"
+                else "Gallery is already up to date with Google Drive"
+            )
+        }.onFailure { err ->
+            _snackbarMessages.tryEmit(err.localizedMessage ?: "Google Drive sync failed")
+        }
+    }
+
+    fun deleteGalleryImage(id: String) = requireOrganiserAction {
+        repository.deleteGalleryImage(id).onSuccess {
+            _snackbarMessages.tryEmit("Gallery image deleted")
+        }.onFailure { err ->
+            _snackbarMessages.tryEmit(err.localizedMessage ?: "Failed to delete gallery image")
+        }
+    }
+
+    suspend fun fetchDriveGalleryImages(): List<GalleryItem> {
+        val driveUrl = driveGalleryUrl.value.trim()
+        if (driveUrl.isBlank()) return emptyList()
+        return runCatching { repository.fetchDriveGalleryImages(driveUrl) }.getOrDefault(emptyList())
     }
 
     // --- Data Import (Organiser & Developer only) ---

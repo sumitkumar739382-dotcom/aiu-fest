@@ -525,10 +525,9 @@ fun HomeScreen(
                         ) { page ->
                             val item = featuredGallery[page]
                             Box(modifier = Modifier.fillMaxSize()) {
-                                Image(
-                                    painter = painterResource(id = galleryDrawableForKey(item.imageKey)),
+                                RemoteOrLocalGalleryImage(
+                                    imageKey = item.imageKey,
                                     contentDescription = item.title,
-                                    contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
                                 Box(

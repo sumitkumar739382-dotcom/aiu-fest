@@ -753,3 +753,116 @@ export const ResetStaffPasswordModal: React.FC<{
     </div>
   );
 };
+
+export const GalleryDriveUploadModal: React.FC<{
+  driveUrl: string;
+  onClose: () => void;
+  onUploaded: (payload: {
+    storagePath: string;
+    imageUrl: string;
+    day: number;
+    caption: string;
+  }) => Promise<void>;
+}> = ({ driveUrl, onClose, onUploaded }) => {
+  const [file, setFile] = useState<File | null>(null);
+  const [day, setDay] = useState<number>(1);
+  const [caption, setCaption] = useState('');
+  const [featured, setFeatured] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!file) return;
+    setError('');
+    setUploading(true);
+    try {
+      const { uploadImageToGoogleDrive } = await import('../lib/googleDriveGallery');
+      const result = await uploadImageToGoogleDrive(driveUrl, file, {
+        day,
+        caption: caption.trim() || file.name.replace(/\.[^.]+$/, ''),
+        featured,
+      });
+      await onUploaded({
+        storagePath: `${result.featured ? 'gdrive:featured:' : 'gdrive:'}${result.fileId}`,
+        imageUrl: result.imageUrl,
+        day: result.day,
+        caption: result.caption,
+      });
+      onClose();
+    } catch (err) {
+      setError((err as Error).message || 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <form className="modal-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
+        <h3 style={{ margin: 0 }}>Upload Image to Google Drive</h3>
+        {!driveUrl.trim() && (
+          <div style={{ color: 'var(--alert-crimson)', fontSize: '0.84rem' }}>
+            Google Drive Web App URL is not set yet. Configure it in Admin → Gallery first.
+          </div>
+        )}
+        <div>
+          <label className="field-label">Select Image *</label>
+          <input
+            type="file"
+            accept="image/*"
+            className="input-field"
+            onChange={(e) => setFile(e.target.files?.[0] || null)}
+            required
+          />
+        </div>
+        <div>
+          <label className="field-label">Festival Day *</label>
+          <select
+            className="input-field"
+            value={day}
+            onChange={(e) => setDay(Number(e.target.value))}
+          >
+            {[1, 2, 3, 4, 5].map((d) => (
+              <option key={d} value={d}>
+                Day {d}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="field-label">Title / Caption</label>
+          <input
+            className="input-field"
+            placeholder="e.g. Folk Dance Performance at Swatantrata Bhawan"
+            value={caption}
+            onChange={(e) => setCaption(e.target.value)}
+          />
+        </div>
+        <label className="row-center" style={{ cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={featured}
+            onChange={(e) => setFeatured(e.target.checked)}
+          />
+          <span>Show in Home Gallery Carousel</span>
+        </label>
+        {error && (
+          <div style={{ color: 'var(--alert-crimson)', fontSize: '0.84rem' }}>{error}</div>
+        )}
+        <div className="row-between">
+          <button type="button" className="btn btn-outline" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={uploading || !file || !driveUrl.trim()}
+          >
+            {uploading ? 'Uploading to Drive…' : 'Upload to Google Drive'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};

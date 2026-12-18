@@ -76,6 +76,7 @@ import com.example.data.model.AppConfig
 import com.example.data.model.AuditLogEntry
 import com.example.data.model.Contingent
 import com.example.data.model.FestEvent
+import com.example.data.model.GalleryItem
 import com.example.data.model.ImportBatchRecord
 import com.example.data.model.Notice
 import com.example.data.model.ParticipantRecord
@@ -136,7 +137,13 @@ fun AdminPanelScreen(
     onSeedCloud: () -> Unit,
     onLogOut: () -> Unit = {},
     onCreateStaffAccount: ((String, String, String, String) -> Unit)? = null,
-    onResetStaffPassword: ((String, String) -> Unit)? = null
+    onResetStaffPassword: ((String, String) -> Unit)? = null,
+    galleryState: UiState<List<GalleryItem>> = UiState.Success(emptyList()),
+    driveGalleryUrl: String = "",
+    onSaveDriveDriveUrl: (String) -> Unit = {},
+    onUploadGalleryToDrive: (Uri, Int, String, Boolean) -> Unit = { _, _, _, _ -> },
+    onSyncGalleryFromDrive: () -> Unit = {},
+    onDeleteGalleryImage: (String) -> Unit = {}
 ) {
     val authSession = staffSession as? StaffSessionState.Authenticated
     if (authSession == null || !RoleGuard.canAccessAdmin(authSession.role, authSession.staff.disabled)) {
@@ -215,6 +222,7 @@ fun AdminPanelScreen(
         add("Notices")
         if (canManageContent) {
             add("Contingents")
+            add("Gallery")
             add("Import Data")
             add("Participants")
         }
@@ -238,6 +246,8 @@ fun AdminPanelScreen(
     var resettingStaff by remember { mutableStateOf<StaffMember?>(null) }
     var deletingStaffConfirm by remember { mutableStateOf<StaffMember?>(null) }
     var showAddStaff by remember { mutableStateOf(false) }
+    var showGalleryUploadDialog by remember { mutableStateOf(false) }
+    var driveUrlInput by remember(driveGalleryUrl) { mutableStateOf(driveGalleryUrl) }
     var showLogoutConfirmDialog by remember { mutableStateOf(false) }
 
     val events = (eventsState as? UiState.Success)?.data.orEmpty()
@@ -545,6 +555,94 @@ fun AdminPanelScreen(
                                     }
                                     IconButton(onClick = { onDeleteContingent(c.id) }) {
                                         Icon(Icons.Sharp.Delete, contentDescription = "Delete contingent")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                "Gallery" -> {
+                    val galleryItems = (galleryState as? UiState.Success)?.data.orEmpty()
+                    LazyColumn(
+                        contentPadding = PaddingValues(FestSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
+                    ) {
+                        item {
+                            FestCard {
+                                Column(
+                                    modifier = Modifier.padding(FestSpacing.md),
+                                    verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                                ) {
+                                    Text(
+                                        text = "Google Drive Gallery Integration",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "Paste your Google Apps Script Web App URL to upload and sync images directly with your Google Drive folder.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    OutlinedTextField(
+                                        value = driveUrlInput,
+                                        onValueChange = { driveUrlInput = it },
+                                        label = { Text("Google Drive Web App URL") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                                        OutlinedButton(onClick = { onSaveDriveDriveUrl(driveUrlInput) }) {
+                                            Text("Save URL")
+                                        }
+                                        Button(onClick = { showGalleryUploadDialog = true }) {
+                                            Text("Upload to Drive")
+                                        }
+                                    }
+                                    OutlinedButton(
+                                        enabled = driveGalleryUrl.isNotBlank(),
+                                        onClick = onSyncGalleryFromDrive,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Sync Images from Google Drive")
+                                    }
+                                }
+                            }
+                        }
+                        items(galleryItems, key = { it.id }) { g ->
+                            FestCard {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(FestSpacing.md),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        modifier = Modifier.weight(1f),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RemoteOrLocalGalleryImage(
+                                            imageKey = g.imageKey,
+                                            contentDescription = g.title,
+                                            modifier = Modifier.size(56.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(FestSpacing.sm))
+                                        Column {
+                                            Text(
+                                                text = g.title.ifBlank { "Untitled" },
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                text = "Day ${g.day}" + if (g.featured) " • Featured" else "",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    IconButton(onClick = { onDeleteGalleryImage(g.id) }) {
+                                        Icon(Icons.Sharp.Delete, contentDescription = "Delete gallery image")
                                     }
                                 }
                             }
@@ -908,6 +1006,17 @@ fun AdminPanelScreen(
                 ) {
                     Text("Delete")
                 }
+            }
+        )
+    }
+
+    if (showGalleryUploadDialog) {
+        DriveGalleryUploadDialog(
+            driveUrlConfigured = driveGalleryUrl.isNotBlank(),
+            onDismiss = { showGalleryUploadDialog = false },
+            onUpload = { uri, day, caption, featured ->
+                onUploadGalleryToDrive(uri, day, caption, featured)
+                showGalleryUploadDialog = false
             }
         )
     }

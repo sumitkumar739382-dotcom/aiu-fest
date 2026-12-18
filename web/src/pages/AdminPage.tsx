@@ -1,18 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, CloudUpload, Edit2, KeyRound, LogOut, Plus, Search, Trash2 } from 'lucide-react';
+import { Clock, CloudUpload, Edit2, KeyRound, LogOut, Plus, RefreshCw, Search, Trash2, Upload } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { APP_VERSION_CODE } from '../i18n/strings';
 import {
   createStaffAccount,
   deleteContingent,
   deleteEvent,
+  deleteGalleryImage,
   deleteNotice,
   deletePerformer,
   deleteStaffMember,
+  insertGalleryImage,
   postNotice,
   reorderPerformers,
   resetStaffPassword,
+  saveDriveGalleryUrl,
   seedSampleDataToCloud,
   updateAppConfig,
   upsertContingent,
@@ -26,6 +29,7 @@ import { formatFirestoreDate, LiveStatusBadge, PageTopBar } from '../components/
 import {
   ContingentEditorModal,
   EventEditorModal,
+  GalleryDriveUploadModal,
   NoticeComposerModal,
   PerformerScheduleManagerModal,
   ResetStaffPasswordModal,
@@ -43,6 +47,8 @@ export const AdminPage: React.FC = () => {
     venuesState,
     noticesState,
     contingentsState,
+    galleryState,
+    driveGalleryUrl,
     participantsList,
     staffList,
     auditLogs,
@@ -69,7 +75,7 @@ export const AdminPage: React.FC = () => {
     const t: string[] = [];
     if (canManageContent) t.push('Events', 'Venues');
     t.push('Notices');
-    if (canManageContent) t.push('Contingents', 'Import Data', 'Participants');
+    if (canManageContent) t.push('Contingents', 'Gallery', 'Import Data', 'Participants');
     if (isDeveloper) t.push('Dev & Staff', 'Audit Log');
     return t;
   }, [canManageContent, isDeveloper]);
@@ -92,6 +98,11 @@ export const AdminPage: React.FC = () => {
   const [resettingStaff, setResettingStaff] = useState<StaffMember | null>(null);
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showGalleryUploadModal, setShowGalleryUploadModal] = useState(false);
+  const [driveUrlInput, setDriveUrlInput] = useState(driveGalleryUrl);
+  useEffect(() => {
+    setDriveUrlInput(driveGalleryUrl);
+  }, [driveGalleryUrl]);
 
   const [participantQuery, setParticipantQuery] = useState('');
   const [maintenanceChecked, setMaintenanceChecked] = useState(appConfig.maintenanceMode);
@@ -319,6 +330,99 @@ export const AdminPage: React.FC = () => {
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {activeTab === 'Gallery' && (
+        <div className="stack-md">
+          <div className="fest-card fest-card-pad stack-sm">
+            <h3 style={{ margin: 0 }}>Google Drive Gallery Integration</h3>
+            <div className="muted-text" style={{ fontSize: '0.84rem' }}>
+              Paste your Google Apps Script Web App URL (from scripts/google_drive_gallery_script.gs) to upload and sync images directly from your Google Drive folder.
+            </div>
+            <div className="row-center" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <input
+                className="input-field"
+                style={{ flex: 1, minWidth: 220 }}
+                placeholder="https://script.google.com/macros/s/.../exec"
+                value={driveUrlInput}
+                onChange={(e) => setDriveUrlInput(e.target.value)}
+              />
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => runAction(() => saveDriveGalleryUrl(driveUrlInput), 'Google Drive URL saved')}
+              >
+                Save URL
+              </button>
+            </div>
+            <div className="row-center" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setShowGalleryUploadModal(true)}
+              >
+                <Upload size={16} />
+                Upload to Google Drive
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={!driveGalleryUrl.trim()}
+                onClick={() =>
+                  runAction(async () => {
+                    const { fetchImagesFromGoogleDrive } = await import('../lib/googleDriveGallery');
+                    const imgs = await fetchImagesFromGoogleDrive(driveGalleryUrl);
+                    const existing = new Set(galleryState.data.map((g) => g.imageKey));
+                    let added = 0;
+                    for (const im of imgs) {
+                      if (!existing.has(im.imageUrl)) {
+                        await insertGalleryImage({
+                          storagePath: `${im.featured ? 'gdrive:featured:' : 'gdrive:'}${im.fileId}`,
+                          imageUrl: im.imageUrl,
+                          day: im.day,
+                          caption: im.caption || im.name,
+                        });
+                        added += 1;
+                      }
+                    }
+                    showMessage(added > 0 ? `Synced ${added} new images from Google Drive` : 'Gallery is already up to date with Google Drive');
+                  }, 'Google Drive sync complete')
+                }
+              >
+                <RefreshCw size={16} />
+                Sync from Google Drive
+              </button>
+            </div>
+          </div>
+
+          <h3 style={{ margin: 0 }}>Gallery Images ({galleryState.data.length})</h3>
+          <div className="stack-sm">
+            {galleryState.data.map((g) => (
+              <div key={g.id} className="fest-card fest-card-pad row-between">
+                <div className="row-center" style={{ gap: 12 }}>
+                  <img
+                    src={g.imageKey.startsWith('http') || g.imageKey.startsWith('/') ? g.imageKey : '/images/img_bhu_hero_banner.jpg'}
+                    alt={g.title}
+                    style={{ width: 56, height: 42, objectFit: 'cover', borderRadius: 8 }}
+                  />
+                  <div>
+                    <div style={{ fontWeight: 700 }}>{g.title || 'Untitled'}</div>
+                    <div className="muted-text" style={{ fontSize: '0.8rem' }}>
+                      Day {g.day} {g.featured ? '• Featured in Carousel' : ''}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => runAction(() => deleteGalleryImage(g.id), 'Gallery image deleted')}
+                >
+                  <Trash2 size={17} />
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -586,6 +690,16 @@ export const AdminPage: React.FC = () => {
               `Password reset for ${resettingStaff.userId}`,
             );
             setResettingStaff(null);
+          }}
+        />
+      )}
+
+      {showGalleryUploadModal && (
+        <GalleryDriveUploadModal
+          driveUrl={driveGalleryUrl}
+          onClose={() => setShowGalleryUploadModal(false)}
+          onUploaded={async (payload) => {
+            await runAction(() => insertGalleryImage(payload), 'Uploaded to Google Drive & added to Gallery');
           }}
         />
       )}

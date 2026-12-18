@@ -202,6 +202,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
     val staffLoginBanner by viewModel.staffLoginBanner.collectAsStateWithLifecycle()
     val prefilledStaffUserId by viewModel.prefilledStaffUserId.collectAsStateWithLifecycle()
     val officialContent by viewModel.officialContent.collectAsStateWithLifecycle()
+    val driveGalleryUrl by viewModel.driveGalleryUrl.collectAsStateWithLifecycle()
 
     val baseContext = LocalContext.current
     val existingRegistryOwner = LocalActivityResultRegistryOwner.current
@@ -663,9 +664,18 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                 }
 
                                 composable(FestRoutes.GALLERY) {
+                                    val canUpload = (staffSession as? com.example.ui.viewmodel.StaffSessionState.Authenticated)?.let {
+                                        com.example.data.model.RoleGuard.canManageFestivalContent(it.role, it.staff.disabled)
+                                    } == true
                                     GalleryScreen(
                                         galleryState = galleryState,
-                                        onBack = { navController.popBackStack() }
+                                        onBack = { navController.popBackStack() },
+                                        canUpload = canUpload,
+                                        driveGalleryUrl = driveGalleryUrl,
+                                        onFetchDriveImages = viewModel::fetchDriveGalleryImages,
+                                        onUploadToDrive = { uri, day, caption, featured ->
+                                            viewModel.uploadGalleryImageToDrive(baseContext, uri, day, caption, featured)
+                                        }
                                     )
                                 }
 
@@ -770,7 +780,15 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                                 }
                                                 launchSingleTop = true
                                             }
-                                        }
+                                        },
+                                        galleryState = galleryState,
+                                        driveGalleryUrl = driveGalleryUrl,
+                                        onSaveDriveDriveUrl = viewModel::saveDriveGalleryUrl,
+                                        onUploadGalleryToDrive = { uri, day, caption, featured ->
+                                            viewModel.uploadGalleryImageToDrive(baseContext, uri, day, caption, featured)
+                                        },
+                                        onSyncGalleryFromDrive = viewModel::syncGalleryFromDrive,
+                                        onDeleteGalleryImage = viewModel::deleteGalleryImage
                                     )
                                 }
                             }

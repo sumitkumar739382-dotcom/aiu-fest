@@ -1,9 +1,12 @@
-import React, { useMemo, useState } from 'react';
-import { Images, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Images, Upload, X } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatDay } from '../i18n/strings';
+import { insertGalleryImage } from '../lib/festRepository';
+import { fetchImagesFromGoogleDrive } from '../lib/googleDriveGallery';
 import { PageTopBar, StateContainer } from '../components/CommonUI';
-import type { GalleryItem } from '../types/fest';
+import { RoleGuard, type GalleryItem } from '../types/fest';
+import { GalleryDriveUploadModal } from './AdminDialogs';
 
 export function resolveGalleryImage(imageKey: string): string {
   if (/^https?:\/\//i.test(imageKey) || imageKey.startsWith('/')) {
@@ -23,29 +26,82 @@ export function resolveGalleryImage(imageKey: string): string {
 }
 
 export const GalleryPage: React.FC = () => {
-  const { prefs, strings, galleryState } = useFest();
+  const { prefs, strings, galleryState, driveGalleryUrl, staffSession, showMessage } = useFest();
   const [selectedDay, setSelectedDay] = useState<number>(0);
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
+  const [driveItems, setDriveItems] = useState<GalleryItem[]>([]);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+
+  const canUpload =
+    staffSession.kind === 'authenticated' &&
+    RoleGuard.canManageFestivalContent(staffSession.role, staffSession.staff.disabled);
+
+  useEffect(() => {
+    if (!driveGalleryUrl.trim()) {
+      setDriveItems([]);
+      return;
+    }
+    let cancelled = false;
+    fetchImagesFromGoogleDrive(driveGalleryUrl)
+      .then((imgs) => {
+        if (cancelled) return;
+        setDriveItems(
+          imgs.map((im, idx) => ({
+            id: `gdrive_${im.fileId}`,
+            title: im.caption || im.name,
+            caption: im.caption || im.name,
+            day: im.day || 1,
+            imageKey: im.imageUrl,
+            featured: Boolean(im.featured),
+            order: 1000 + idx,
+          })),
+        );
+      })
+      .catch(() => {
+        // Keep Supabase / bundled gallery items if Drive fetch fails
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [driveGalleryUrl]);
+
+  const combinedGallery = useMemo(() => {
+    const existingUrls = new Set(galleryState.data.map((g) => g.imageKey));
+    const extraDrive = driveItems.filter((d) => !existingUrls.has(d.imageKey));
+    return [...galleryState.data, ...extraDrive];
+  }, [galleryState.data, driveItems]);
 
   const days = useMemo(() => {
     const set = new Set<number>([1, 2, 3, 4, 5]);
-    galleryState.data.forEach((g) => {
+    combinedGallery.forEach((g) => {
       if (g.day > 0) set.add(g.day);
     });
     return Array.from(set).sort((a, b) => a - b);
-  }, [galleryState.data]);
+  }, [combinedGallery]);
 
   const filtered = useMemo(() => {
     const list =
       selectedDay === 0
-        ? galleryState.data
-        : galleryState.data.filter((g) => g.day === selectedDay);
+        ? combinedGallery
+        : combinedGallery.filter((g) => g.day === selectedDay);
     return [...list].sort((a, b) => a.day - b.day || a.order - b.order);
-  }, [galleryState.data, selectedDay]);
+  }, [combinedGallery, selectedDay]);
 
   return (
     <div className="stack-md">
-      <PageTopBar title={strings.gallery_title} />
+      <div className="row-between" style={{ flexWrap: 'wrap', gap: 10 }}>
+        <PageTopBar title={strings.gallery_title} />
+        {canUpload && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setShowUploadModal(true)}
+          >
+            <Upload size={16} />
+            Upload to Google Drive
+          </button>
+        )}
+      </div>
 
       <div className="chips-row">
         <button
@@ -137,6 +193,17 @@ export const GalleryPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {showUploadModal && (
+        <GalleryDriveUploadModal
+          driveUrl={driveGalleryUrl}
+          onClose={() => setShowUploadModal(false)}
+          onUploaded={async (payload) => {
+            await insertGalleryImage(payload);
+            showMessage('Uploaded to Google Drive & added to Gallery');
+          }}
+        />
       )}
     </div>
   );

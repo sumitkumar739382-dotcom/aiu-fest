@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import android.content.Context
+import android.util.Base64
 import com.example.BuildConfig
 import com.example.data.model.AppConfig
 import com.example.data.model.AuditLogEntry
@@ -25,8 +26,12 @@ import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.firestore.PersistentCacheSettings
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
@@ -704,6 +709,168 @@ class FestRepository(
             snap.toObjects(GalleryItem::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                 .sortedWith(compareBy<GalleryItem> { it.day }.thenBy { it.order })
         }
+    }
+
+    fun observeDriveGalleryUrl(): Flow<String> {
+        if (!SupabaseRestClient.isConfigured) return flow { emit("") }
+        var lastKnown = ""
+        return observeSupabasePolling {
+            val row = SupabaseRestClient.fetchSingleOrThrow(
+                table = "app_config",
+                filterColumn = "key",
+                filterValue = "gallery_drive",
+                useAnonOnly = true
+            )
+            val valueMap = row?.get("value") as? Map<*, *>
+            val url = valueMap?.get("webAppUrl")?.toString().orEmpty().trim()
+            lastKnown = url
+            url
+        }.catch { err ->
+            if (err is CancellationException) throw err
+            emit(lastKnown)
+        }
+    }
+
+    suspend fun saveDriveGalleryUrl(webAppUrl: String): Result<Unit> = runCatching {
+        val cleanUrl = webAppUrl.trim()
+        val body = JSONObject().apply {
+            put("key", "gallery_drive")
+            put("value", JSONObject().put("webAppUrl", cleanUrl))
+        }
+        SupabaseRestClient.upsertRow("app_config", body, onConflict = "key")
+        writeAuditLog("UPDATE_DRIVE_GALLERY_URL", "app_config/gallery_drive", if (cleanUrl.isNotEmpty()) "Configured Drive URL" else "Cleared Drive URL")
+    }
+
+    suspend fun fetchDriveGalleryImages(webAppUrl: String): List<GalleryItem> = withContext(Dispatchers.IO) {
+        val url = webAppUrl.trim()
+        if (url.isBlank()) return@withContext emptyList()
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            instanceFollowRedirects = true
+            connectTimeout = 15000
+            readTimeout = 20000
+        }
+        try {
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IllegalStateException("Drive fetch failed ($code)")
+            val root = JSONObject(body)
+            if (!root.optBoolean("ok", false)) {
+                throw IllegalStateException(root.optString("error", "Failed to list Google Drive images"))
+            }
+            val arr = root.optJSONArray("images") ?: return@withContext emptyList()
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    val fileId = obj.optString("fileId")
+                    val imageUrl = obj.optString("imageUrl")
+                    if (imageUrl.isBlank()) continue
+                    val caption = obj.optString("caption", obj.optString("name"))
+                    add(
+                        GalleryItem(
+                            id = "gdrive_$fileId",
+                            title = caption,
+                            caption = caption,
+                            day = obj.optInt("day", 1).coerceIn(1, 5),
+                            imageKey = imageUrl,
+                            featured = obj.optBoolean("featured", false),
+                            order = 1000 + i
+                        )
+                    )
+                }
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    suspend fun uploadGalleryImageToDrive(
+        webAppUrl: String,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String,
+        day: Int,
+        caption: String,
+        featured: Boolean
+    ): Result<Unit> = runCatching {
+        val url = webAppUrl.trim()
+        require(url.isNotBlank()) { "Google Drive Web App URL is not configured. Set it in Admin -> Gallery." }
+        val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+        val payload = JSONObject().apply {
+            put("fileName", fileName)
+            put("mimeType", mimeType)
+            put("base64", base64)
+            put("day", day.coerceIn(1, 5))
+            put("caption", caption.trim())
+            put("featured", featured)
+        }
+        val responseJson = withContext(Dispatchers.IO) {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                instanceFollowRedirects = true
+                doOutput = true
+                setRequestProperty("Content-Type", "text/plain;charset=utf-8")
+                connectTimeout = 20000
+                readTimeout = 45000
+            }
+            try {
+                conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("Google Drive upload failed ($code)")
+                JSONObject(body)
+            } finally {
+                conn.disconnect()
+            }
+        }
+        if (!responseJson.optBoolean("ok", false)) {
+            throw IllegalStateException(responseJson.optString("error", "Google Drive upload failed"))
+        }
+        val fileId = responseJson.optString("fileId")
+        val imageUrl = responseJson.optString("imageUrl")
+        require(fileId.isNotBlank() && imageUrl.isNotBlank()) { "Invalid response from Google Drive script" }
+        val finalCaption = responseJson.optString("caption", caption.trim())
+        val finalDay = responseJson.optInt("day", day).coerceIn(1, 5)
+        val isFeatured = responseJson.optBoolean("featured", featured)
+        val insertBody = JSONObject().apply {
+            put("storage_path", "${if (isFeatured) "gdrive:featured:" else "gdrive:"}$fileId")
+            put("image_url", imageUrl)
+            put("day", finalDay)
+            if (finalCaption.isNotBlank()) put("caption", finalCaption)
+            put("position", 0)
+        }
+        SupabaseRestClient.insertRow("gallery_images", insertBody)
+        writeAuditLog("ADD_GALLERY_IMAGE", "gallery_images", finalCaption.ifBlank { imageUrl })
+    }
+
+    suspend fun syncDriveGalleryImages(webAppUrl: String): Result<Int> = runCatching {
+        val driveImages = fetchDriveGalleryImages(webAppUrl)
+        val existingRows = SupabaseRestClient.fetchTableOrThrow(table = "gallery_images", useAnonOnly = true)
+        val existingUrls = existingRows.mapNotNull { it["image_url"]?.toString() }.toSet()
+        var added = 0
+        for (item in driveImages) {
+            if (item.imageKey !in existingUrls) {
+                val fileId = item.id.removePrefix("gdrive:")
+                val insertBody = JSONObject().apply {
+                    put("storage_path", "${if (item.featured) "gdrive:featured:" else "gdrive:"}$fileId")
+                    put("image_url", item.imageKey)
+                    put("day", item.day.coerceIn(1, 5))
+                    if (item.caption.isNotBlank()) put("caption", item.caption)
+                    put("position", item.order)
+                }
+                SupabaseRestClient.insertRow("gallery_images", insertBody)
+                added += 1
+            }
+        }
+        writeAuditLog("SYNC_DRIVE_GALLERY", "gallery_images", "Synced $added new images from Google Drive")
+        added
+    }
+
+    suspend fun deleteGalleryImage(id: String): Result<Unit> = runCatching {
+        SupabaseRestClient.deleteRows("gallery_images", "id", id)
+        writeAuditLog("DELETE_GALLERY_IMAGE", "gallery_images/$id")
     }
 
     private companion object {

@@ -183,13 +183,14 @@ object SupabaseMappers {
 
     fun mapGalleryItem(row: Map<String, Any?>): GalleryItem {
         val caption = row["caption"]?.toString().orEmpty()
+        val storagePath = row["storage_path"]?.toString().orEmpty()
         return GalleryItem(
             id = row["id"]?.toString().orEmpty(),
             title = caption,
             caption = caption,
             day = (row["day"] as? Number)?.toInt() ?: 1,
             imageKey = row["image_url"]?.toString().orEmpty(),
-            featured = false,
+            featured = (row["featured"] as? Boolean) == true || storagePath.startsWith("gdrive:featured:"),
             order = (row["position"] as? Number)?.toInt() ?: 0
         )
     }

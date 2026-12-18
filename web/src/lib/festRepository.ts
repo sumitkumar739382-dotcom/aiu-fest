@@ -208,11 +208,73 @@ export function observeGallery(onData: (items: GalleryItem[]) => void, onError: 
       day: Number(r.day || 1),
       imageKey: String(r.image_url || ''),
       order: Number(r.position || 0),
-      featured: false,
+      featured: Boolean(r.featured) || String(r.storage_path || '').startsWith('gdrive:featured:'),
     }),
     onData,
     onError,
   );
+}
+
+export function observeDriveGalleryUrl(onData: (url: string) => void): Unsubscribe {
+  const envDefault = String(import.meta.env.VITE_GDRIVE_UPLOAD_URL || '').trim();
+  if (!supabase) {
+    onData(envDefault);
+    return () => {};
+  }
+  let active = true;
+  const fetchCfg = async () => {
+    const { data } = await supabase!.from('app_config').select('*').eq('key', 'gallery_drive').maybeSingle();
+    if (!active) return;
+    const val = (data?.value as Record<string, any>) || {};
+    onData(String(val.webAppUrl || envDefault || '').trim());
+  };
+  void fetchCfg();
+  const channel = supabase
+    .channel('realtime:app_config:gallery_drive')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'app_config' }, () => {
+      void fetchCfg();
+    })
+    .subscribe();
+  return () => {
+    active = false;
+    void supabase?.removeChannel(channel);
+  };
+}
+
+export async function saveDriveGalleryUrl(webAppUrl: string): Promise<void> {
+  if (!supabase) throw new Error('Cloud database unavailable.');
+  const cleanUrl = webAppUrl.trim();
+  const { error } = await supabase
+    .from('app_config')
+    .upsert({ key: 'gallery_drive', value: { webAppUrl: cleanUrl } }, { onConflict: 'key' });
+  if (error) throw new Error(error.message);
+  await writeAuditLog('UPDATE_DRIVE_GALLERY_URL', 'app_config/gallery_drive', cleanUrl ? 'Configured Drive URL' : 'Cleared Drive URL');
+}
+
+export async function insertGalleryImage(item: {
+  storagePath: string;
+  imageUrl: string;
+  day: number;
+  caption: string;
+  position?: number;
+}): Promise<void> {
+  if (!supabase) throw new Error('Cloud database unavailable.');
+  const { error } = await supabase.from('gallery_images').insert({
+    storage_path: item.storagePath,
+    image_url: item.imageUrl,
+    day: Math.min(5, Math.max(1, item.day)),
+    caption: item.caption.trim() || null,
+    position: item.position ?? 0,
+  });
+  if (error) throw new Error(error.message);
+  await writeAuditLog('ADD_GALLERY_IMAGE', 'gallery_images', item.caption || item.imageUrl);
+}
+
+export async function deleteGalleryImage(id: string): Promise<void> {
+  if (!supabase) throw new Error('Cloud database unavailable.');
+  const { error } = await supabase.from('gallery_images').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+  await writeAuditLog('DELETE_GALLERY_IMAGE', `gallery_images/${id}`);
 }
 
 export function observeAppConfig(onData: (cfg: AppConfig) => void): Unsubscribe {

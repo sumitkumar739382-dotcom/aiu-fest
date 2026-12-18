@@ -6,6 +6,7 @@ import {
   observeAppConfig,
   observeAuditLogs,
   observeContingents,
+  observeDriveGalleryUrl,
   observeEmergencyContacts,
   observeEvents,
   observeGallery,
@@ -92,6 +93,7 @@ interface FestContextValue {
   emergencyContactsState: UiCollectionState<EmergencyContact>;
   highlightsState: UiCollectionState<Highlight>;
   galleryState: UiCollectionState<GalleryItem>;
+  driveGalleryUrl: string;
   appConfig: AppConfig;
   unreadNoticesCount: number;
   staffSession: StaffSessionState;
@@ -131,6 +133,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const [highlightsState, setHighlightsState] = useState<UiCollectionState<Highlight>>({ status: 'loading', data: [] });
   const [galleryState, setGalleryState] = useState<UiCollectionState<GalleryItem>>({ status: 'loading', data: [] });
+  const [driveGalleryUrl, setDriveGalleryUrl] = useState<string>('');
   const [appConfig, setAppConfig] = useState<AppConfig>({
     id: 'maintenance',
     maintenanceMode: false,
@@ -209,6 +212,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
         (error) => setGalleryState({ status: 'error', data: [], error }),
       ),
       observeAppConfig(setAppConfig),
+      observeDriveGalleryUrl(setDriveGalleryUrl),
     ];
     return () => unsubs.forEach((u) => u());
   }, []);
@@ -460,6 +464,7 @@ export const FestProvider: React.FC<{ children: React.ReactNode }> = ({ children
     emergencyContactsState,
     highlightsState,
     galleryState,
+    driveGalleryUrl,
     appConfig,
     unreadNoticesCount,
     staffSession,
