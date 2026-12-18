@@ -104,16 +104,6 @@ export const EventsPage: React.FC = () => {
               </p>
             )}
 
-            <div className="fest-card fest-card-pad stack-sm">
-              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                Tentative Schedule Highlights (06-01-2027 to 10-01-2027)
-              </div>
-              <div className="muted-text" style={{ fontSize: '0.84rem', lineHeight: 1.55 }}>
-                • <strong>06-01-2027 (Day 1):</strong> Manager&apos;s Meet (09:30 AM, Senate Hall, Swatantrata Bhawan) • Cultural Procession (01:00 PM, Main Gate of Institute of Environment &amp; Sustainable Development) • Opening Ceremony (04:00 PM, Swatantrata Bhawan) • Folk Orchestra (06:00 PM, Swatantrata Bhawan)
-                <br />• <strong>10-01-2027 (Day 5):</strong> Valedictory Ceremony (10:00 AM, Swatantrata Bhawan)
-              </div>
-            </div>
-
             {filtered.length === 0 ? (
               <div className="fest-card fest-card-muted fest-card-pad" style={{ textAlign: 'center', padding: 28 }}>
                 <p className="muted-text" style={{ margin: 0 }}>{strings.empty_results}</p>

@@ -221,25 +221,6 @@ fun EventsScreen(
                     contentPadding = PaddingValues(FestSpacing.md),
                     verticalArrangement = Arrangement.spacedBy(FestSpacing.sm)
                 ) {
-                    item {
-                        FestCard {
-                            Column(
-                                modifier = Modifier.padding(FestSpacing.md),
-                                verticalArrangement = Arrangement.spacedBy(FestSpacing.xxs)
-                            ) {
-                                Text(
-                                    text = "Tentative Schedule Highlights (06-01-2027 to 10-01-2027)",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "06-01-2027 (Day 1): Manager's Meet (09:30 AM, Senate Hall) • Cultural Procession (01:00 PM, Main Gate of Institute of Environment & Sustainable Development) • Opening Ceremony (04:00 PM) • Folk Orchestra (06:00 PM)\n10-01-2027 (Day 5): Valedictory Ceremony (10:00 AM, Swatantrata Bhawan)",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
                     items(filtered, key = { it.id }) { event ->
                         val venueName = venueMap[event.venueId]?.name
                             ?: event.venueId.ifBlank { stringResource(R.string.venue_missing_placeholder) }
