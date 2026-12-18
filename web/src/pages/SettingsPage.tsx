@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { useFest, type ThemeMode } from '../context/FestContext';
+import { useFest } from '../context/FestContext';
 import { APP_VERSION_CODE, APP_VERSION_NAME, formatAboutBody, formatDay } from '../i18n/strings';
 import { downloadEventIcs, PageTopBar, SectionHeader } from '../components/CommonUI';
 
@@ -25,7 +25,6 @@ export const SettingsPage: React.FC = () => {
     contingentsState,
     staffSession,
     setLanguage,
-    setThemeMode,
     setMyContingent,
     toggleSavedEvent,
     signOutStaff,

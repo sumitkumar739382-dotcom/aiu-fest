@@ -130,7 +130,7 @@ export const EventsPage: React.FC = () => {
                           <button
                             type="button"
                             className="icon-btn"
-                            aria-label={isSaved ? strings.saved_tag : strings.not_saved_tag}
+                            aria-label={isSaved ? strings.saved_in_schedule : strings.save_to_schedule}
                             title={isSaved ? strings.saved_in_schedule : strings.save_to_schedule}
                             onClick={(e) => {
                               e.stopPropagation();
