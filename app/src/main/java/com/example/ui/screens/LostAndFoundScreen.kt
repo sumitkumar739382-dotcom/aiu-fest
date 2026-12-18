@@ -72,6 +72,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun LostAndFoundScreen(
     driveGalleryUrl: String,
+    isAdmin: Boolean = false,
     onFetchItems: suspend () -> List<LostAndFoundItem>,
     onUploadItem: (
         uri: Uri,
@@ -108,9 +109,10 @@ fun LostAndFoundScreen(
         reload()
     }
 
-    val filtered = remember(items, filterStatus) {
-        if (filterStatus == "All") items
-        else items.filter { it.status.equals(filterStatus, ignoreCase = true) }
+    val filtered = remember(items, filterStatus, isAdmin) {
+        val visible = if (isAdmin) items else items.filter { !it.status.equals("Found", ignoreCase = true) }
+        if (!isAdmin || filterStatus == "All") visible
+        else visible.filter { it.status.equals(filterStatus, ignoreCase = true) }
     }
 
     Scaffold(
@@ -142,14 +144,16 @@ fun LostAndFoundScreen(
             contentPadding = PaddingValues(FestSpacing.md),
             verticalArrangement = Arrangement.spacedBy(FestSpacing.md)
         ) {
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                    items(listOf("All", "Lost", "Found")) { tab ->
-                        FilterChip(
-                            selected = filterStatus == tab,
-                            onClick = { filterStatus = tab },
-                            label = { Text(tab) }
-                        )
+            if (isAdmin) {
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                        items(listOf("All", "Lost", "Found")) { tab ->
+                            FilterChip(
+                                selected = filterStatus == tab,
+                                onClick = { filterStatus = tab },
+                                label = { Text(tab) }
+                            )
+                        }
                     }
                 }
             }
@@ -349,7 +353,11 @@ fun LostAndFoundScreen(
             onDismiss = { showUploadDialog = false },
             onUpload = { uri, status, description, contactName, contactPhone ->
                 onUploadItem(uri, status, description, contactName, contactPhone) { created ->
-                    items = listOf(created) + items
+                    if (isAdmin || !created.status.equals("Found", ignoreCase = true)) {
+                        items = listOf(created) + items
+                    } else {
+                        onShowMessage("Found item reported! Only festival admins can view found items.")
+                    }
                 }
                 showUploadDialog = false
             }

@@ -683,8 +683,12 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                 }
 
                                 composable(FestRoutes.LOST_AND_FOUND) {
+                                    val isAdmin = (staffSession as? com.example.ui.viewmodel.StaffSessionState.Authenticated)?.let {
+                                        com.example.data.model.RoleGuard.canAccessAdmin(it.role, it.staff.disabled)
+                                    } == true
                                     LostAndFoundScreen(
                                         driveGalleryUrl = driveGalleryUrl,
+                                        isAdmin = isAdmin,
                                         onFetchItems = viewModel::fetchLostAndFoundItems,
                                         onUploadItem = { uri, status, description, contactName, contactPhone, onDone ->
                                             viewModel.uploadLostAndFoundToDrive(

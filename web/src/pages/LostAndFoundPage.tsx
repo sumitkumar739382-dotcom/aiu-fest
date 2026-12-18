@@ -7,9 +7,13 @@ import {
   type DriveListImage,
 } from '../lib/googleDriveGallery';
 import { PageTopBar } from '../components/CommonUI';
+import { RoleGuard } from '../types/fest';
 
 export const LostAndFoundPage: React.FC = () => {
-  const { driveGalleryUrl, showMessage } = useFest();
+  const { driveGalleryUrl, staffSession, showMessage } = useFest();
+  const isAdmin =
+    staffSession.kind === 'authenticated' &&
+    RoleGuard.canAccessAdmin(staffSession.role, staffSession.staff.disabled);
   const [items, setItems] = useState<DriveListImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -48,9 +52,12 @@ export const LostAndFoundPage: React.FC = () => {
   }, [loadItems]);
 
   const filtered = useMemo(() => {
-    if (filterStatus === 'All') return items;
-    return items.filter((it) => (it.status || 'Lost').toLowerCase() === filterStatus.toLowerCase());
-  }, [items, filterStatus]);
+    const visible = isAdmin
+      ? items
+      : items.filter((it) => (it.status || 'Lost').toLowerCase() !== 'found');
+    if (!isAdmin || filterStatus === 'All') return visible;
+    return visible.filter((it) => (it.status || 'Lost').toLowerCase() === filterStatus.toLowerCase());
+  }, [items, filterStatus, isAdmin]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,13 +82,19 @@ export const LostAndFoundPage: React.FC = () => {
         contactName,
         contactPhone,
       });
-      setItems((prev) => [created, ...prev]);
+      if (isAdmin || (created.status || 'Lost').toLowerCase() !== 'found') {
+        setItems((prev) => [created, ...prev]);
+      }
       setShowUpload(false);
       setFile(null);
       setDescription('');
       setContactName('');
       setContactPhone('');
-      showMessage('Uploaded to Lost & Found');
+      showMessage(
+        !isAdmin && status === 'Found'
+          ? 'Found item reported! Only festival admins can view found items for verification.'
+          : 'Uploaded to Lost & Found',
+      );
     } catch (err) {
       setFormError((err as Error).message || 'Upload failed');
     } finally {
@@ -105,18 +118,20 @@ export const LostAndFoundPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="chips-row">
-        {(['All', 'Lost', 'Found'] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className={`filter-chip ${filterStatus === tab ? 'active' : ''}`}
-            onClick={() => setFilterStatus(tab)}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
+      {isAdmin && (
+        <div className="chips-row">
+          {(['All', 'Lost', 'Found'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              className={`filter-chip ${filterStatus === tab ? 'active' : ''}`}
+              onClick={() => setFilterStatus(tab)}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <div className="fest-card fest-card-pad empty-state">Loading Lost &amp; Found items…</div>
