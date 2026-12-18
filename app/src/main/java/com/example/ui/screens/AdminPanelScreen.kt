@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -247,7 +248,7 @@ fun AdminPanelScreen(
     var deletingStaffConfirm by remember { mutableStateOf<StaffMember?>(null) }
     var showAddStaff by remember { mutableStateOf(false) }
     var showGalleryUploadDialog by remember { mutableStateOf(false) }
-    var driveUrlInput by remember(driveGalleryUrl) { mutableStateOf(driveGalleryUrl) }
+    var driveUrlInput by remember { mutableStateOf("") }
     var showLogoutConfirmDialog by remember { mutableStateOf(false) }
 
     val events = (eventsState as? UiState.Success)?.data.orEmpty()
@@ -581,21 +582,32 @@ fun AdminPanelScreen(
                                     )
                                     if (isDeveloper) {
                                         Text(
-                                            text = "Paste your Google Apps Script Web App URL to upload and sync images directly with your Google Drive folder.",
+                                            text = if (driveGalleryUrl.isNotBlank()) {
+                                                "Google Drive is connected. Enter a new Web App URL only if you want to replace it."
+                                            } else {
+                                                "Google Drive is not configured yet. Paste your Apps Script Web App URL to connect."
+                                            },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         OutlinedTextField(
                                             value = driveUrlInput,
                                             onValueChange = { driveUrlInput = it },
-                                            label = { Text("Google Drive Web App URL") },
+                                            label = { Text("New Google Drive Web App URL") },
+                                            visualTransformation = PasswordVisualTransformation(),
                                             singleLine = true,
                                             modifier = Modifier.fillMaxWidth()
                                         )
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                                         if (isDeveloper) {
-                                            OutlinedButton(onClick = { onSaveDriveDriveUrl(driveUrlInput) }) {
+                                            OutlinedButton(
+                                                enabled = driveUrlInput.isNotBlank(),
+                                                onClick = {
+                                                    onSaveDriveDriveUrl(driveUrlInput)
+                                                    driveUrlInput = ""
+                                                }
+                                            ) {
                                                 Text("Save URL")
                                             }
                                         }

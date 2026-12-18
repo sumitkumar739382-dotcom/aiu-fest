@@ -99,10 +99,7 @@ export const AdminPage: React.FC = () => {
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showGalleryUploadModal, setShowGalleryUploadModal] = useState(false);
-  const [driveUrlInput, setDriveUrlInput] = useState(driveGalleryUrl);
-  useEffect(() => {
-    setDriveUrlInput(driveGalleryUrl);
-  }, [driveGalleryUrl]);
+  const [driveUrlInput, setDriveUrlInput] = useState('');
 
   const [participantQuery, setParticipantQuery] = useState('');
   const [maintenanceChecked, setMaintenanceChecked] = useState(appConfig.maintenanceMode);
@@ -340,20 +337,30 @@ export const AdminPage: React.FC = () => {
             {isDeveloper && (
               <>
                 <div className="muted-text" style={{ fontSize: '0.84rem' }}>
-                  Paste your Google Apps Script Web App URL (from scripts/google_drive_gallery_script.gs) to upload and sync images directly from your Google Drive folder.
+                  {driveGalleryUrl.trim()
+                    ? 'Google Drive is connected. Enter a new Web App URL only if you want to replace it.'
+                    : 'Google Drive is not configured yet. Paste your Apps Script Web App URL to connect.'}
                 </div>
                 <div className="row-center" style={{ gap: 8, flexWrap: 'wrap' }}>
                   <input
+                    type="password"
+                    autoComplete="off"
                     className="input-field"
                     style={{ flex: 1, minWidth: 220 }}
-                    placeholder="https://script.google.com/macros/s/.../exec"
+                    placeholder="Paste new Google Drive Web App URL to update"
                     value={driveUrlInput}
                     onChange={(e) => setDriveUrlInput(e.target.value)}
                   />
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    onClick={() => runAction(() => saveDriveGalleryUrl(driveUrlInput), 'Google Drive URL saved')}
+                    disabled={!driveUrlInput.trim()}
+                    onClick={() =>
+                      runAction(async () => {
+                        await saveDriveGalleryUrl(driveUrlInput);
+                        setDriveUrlInput('');
+                      }, 'Google Drive URL updated')
+                    }
                   >
                     Save URL
                   </button>
