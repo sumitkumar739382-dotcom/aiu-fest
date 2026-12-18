@@ -189,15 +189,17 @@ fun VenuesScreen(
                                 }
                             }
                         }
+                        if (venue.description.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(FestSpacing.xs))
+                            Text(
+                                text = venue.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                         Spacer(modifier = Modifier.height(FestSpacing.xs))
-                        Text(
-                            text = venue.description.ifBlank { "Location & capacity details: ${stringResource(R.string.to_be_announced)}" },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.height(FestSpacing.xxs))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Sharp.Person,

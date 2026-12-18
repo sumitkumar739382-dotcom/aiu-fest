@@ -101,9 +101,11 @@ export const VenuesPage: React.FC = () => {
                         </span>
                       ) : null}
                     </div>
-                    <p className="muted-text" style={{ margin: 0, fontSize: '0.88rem' }}>
-                      {v.description || `Location & capacity details: ${strings.to_be_announced}`}
-                    </p>
+                    {v.description && (
+                      <p className="muted-text" style={{ margin: 0, fontSize: '0.88rem' }}>
+                        {v.description}
+                      </p>
+                    )}
                     <div className="row-center muted-text" style={{ fontSize: '0.84rem' }}>
                       <User size={14} style={{ color: 'var(--primary)', flexShrink: 0 }} />
                       <span>
