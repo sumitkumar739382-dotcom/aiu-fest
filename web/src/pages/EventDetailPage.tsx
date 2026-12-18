@@ -10,7 +10,6 @@ import {
   ListChecks,
   MapPin,
   Navigation,
-  Phone,
   User,
 } from 'lucide-react';
 import { useFest } from '../context/FestContext';
@@ -273,24 +272,15 @@ export const EventDetailPage: React.FC = () => {
         </pre>
       </div>
 
-      {/* Coordinator Contact */}
-      <div className="fest-card fest-card-pad row-between">
-        <div>
-          <div className="row-center" style={{ color: 'var(--primary)', fontSize: '0.8rem', fontWeight: 700 }}>
-            <User size={15} />
-            <span>{strings.coordinator_heading}</span>
-          </div>
-          <div style={{ fontWeight: 700, marginTop: 2 }}>{event.coordinatorName || strings.to_be_announced}</div>
-          {event.coordinatorPhone && (
-            <div className="muted-text" style={{ fontSize: '0.85rem' }}>{event.coordinatorPhone}</div>
-          )}
+      {/* Venue Coordinator (Name Only) */}
+      <div className="fest-card fest-card-pad">
+        <div className="row-center" style={{ color: 'var(--primary)', fontSize: '0.8rem', fontWeight: 700 }}>
+          <User size={15} />
+          <span>{strings.coordinator_heading}</span>
         </div>
-        {event.coordinatorPhone && (
-          <a href={`tel:${event.coordinatorPhone.replace(/[^0-9+]/g, '')}`} className="btn btn-primary">
-            <Phone size={15} />
-            {strings.call_now}
-          </a>
-        )}
+        <div style={{ fontWeight: 700, marginTop: 2 }}>
+          {venue?.coordinatorName || event.coordinatorName || strings.unavailable}
+        </div>
       </div>
 
       {/* Save to Schedule & Export ICS */}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Compass, Flag, Image, MapPin, Navigation, QrCode, Users } from 'lucide-react';
+import { Compass, Flag, Image, MapPin, Navigation, QrCode, User, Users } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatCapacity } from '../i18n/strings';
 import { getVenuePhotoUrl, officialContent } from '../lib/officialContent';
@@ -104,6 +104,13 @@ export const VenuesPage: React.FC = () => {
                     <p className="muted-text" style={{ margin: 0, fontSize: '0.88rem' }}>
                       {v.description || `Location & capacity details: ${strings.to_be_announced}`}
                     </p>
+                    <div className="row-center muted-text" style={{ fontSize: '0.84rem' }}>
+                      <User size={14} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+                      <span>
+                        <strong style={{ color: 'var(--text)' }}>{strings.coordinator_heading}:</strong>{' '}
+                        {v.coordinatorName || strings.unavailable}
+                      </span>
+                    </div>
                     {(v.capacity > 0 || v.facilities.length > 0) && (
                       <div className="row-center muted-text" style={{ fontSize: '0.82rem', flexWrap: 'wrap' }}>
                         {v.capacity > 0 && (

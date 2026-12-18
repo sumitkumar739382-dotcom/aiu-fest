@@ -11,6 +11,7 @@ create table if not exists public.venues (
   capacity int,
   facilities text[] not null default '{}',
   live_status text not null default 'Open' check (live_status in ('Open', 'In Progress', 'Crowded', 'Closed')),
+  coordinator_name text,
   maps_url text,
   how_to_reach text,
   directions jsonb not null default '[]'::jsonb,
@@ -726,11 +727,11 @@ grant execute on function public.delete_staff_account(uuid) to authenticated;
 
 -- Generated from official_fest_data.json
 
-insert into public.venues (id, name, description, live_status, maps_url, how_to_reach) values ('swatantrata_bhawan', 'Swatantrata Bhawan', null, 'Open', 'https://maps.app.goo.gl/JBTq7K3Bby4drHuF7', null) on conflict (id) do update set name = excluded.name, maps_url = excluded.maps_url;
-insert into public.venues (id, name, description, live_status, maps_url, how_to_reach) values ('pt_onkar_nath_thakur_prekshagrih', 'Pt. Onkar Nath Thakur Prekshagrih', null, 'Open', 'https://maps.app.goo.gl/LQ7FUaxK7xqzuaVE7', null) on conflict (id) do update set name = excluded.name, maps_url = excluded.maps_url;
-insert into public.venues (id, name, description, live_status, maps_url, how_to_reach) values ('faculty_lounge_faculty_of_law', 'Faculty Lounge, Faculty of Law', null, 'Open', 'https://maps.app.goo.gl/oyfynVaCKB89rKfJ8', null) on conflict (id) do update set name = excluded.name, maps_url = excluded.maps_url;
-insert into public.venues (id, name, description, live_status, maps_url, how_to_reach) values ('faculty_of_visual_arts', 'Faculty of Visual Arts', null, 'Open', 'https://maps.app.goo.gl/JTPGZovuwxSJW9Ad7', null) on conflict (id) do update set name = excluded.name, maps_url = excluded.maps_url;
-insert into public.venues (id, name, description, live_status, maps_url, how_to_reach) values ('k_n_udupa_auditorium', 'K N Udupa Auditorium', null, 'Open', 'https://maps.app.goo.gl/MXY7k2Uk7DqcmHtp6', null) on conflict (id) do update set name = excluded.name, maps_url = excluded.maps_url;
+insert into public.venues (id, name, description, live_status, coordinator_name, maps_url, how_to_reach) values ('swatantrata_bhawan', 'Swatantrata Bhawan', null, 'Open', 'Prof. Seema Tiwari', 'https://maps.app.goo.gl/JBTq7K3Bby4drHuF7', null) on conflict (id) do update set name = excluded.name, coordinator_name = excluded.coordinator_name, maps_url = excluded.maps_url;
+insert into public.venues (id, name, description, live_status, coordinator_name, maps_url, how_to_reach) values ('pt_onkar_nath_thakur_prekshagrih', 'Pt. Onkar Nath Thakur Prekshagrih', null, 'Open', 'Prof. Sangeeta Pandit', 'https://maps.app.goo.gl/LQ7FUaxK7xqzuaVE7', null) on conflict (id) do update set name = excluded.name, coordinator_name = excluded.coordinator_name, maps_url = excluded.maps_url;
+insert into public.venues (id, name, description, live_status, coordinator_name, maps_url, how_to_reach) values ('faculty_lounge_faculty_of_law', 'Faculty Lounge, Faculty of Law', null, 'Open', 'Prof. A.D Singh', 'https://maps.app.goo.gl/oyfynVaCKB89rKfJ8', null) on conflict (id) do update set name = excluded.name, coordinator_name = excluded.coordinator_name, maps_url = excluded.maps_url;
+insert into public.venues (id, name, description, live_status, coordinator_name, maps_url, how_to_reach) values ('faculty_of_visual_arts', 'Faculty of Visual Arts', null, 'Open', 'Prof. Jasminder Kaur', 'https://maps.app.goo.gl/JTPGZovuwxSJW9Ad7', null) on conflict (id) do update set name = excluded.name, coordinator_name = excluded.coordinator_name, maps_url = excluded.maps_url;
+insert into public.venues (id, name, description, live_status, coordinator_name, maps_url, how_to_reach) values ('k_n_udupa_auditorium', 'K N Udupa Auditorium', null, 'Open', null, 'https://maps.app.goo.gl/MXY7k2Uk7DqcmHtp6', null) on conflict (id) do update set name = excluded.name, coordinator_name = excluded.coordinator_name, maps_url = excluded.maps_url;
 
 insert into public.events (id, title, hindi_name, category, description, rules, judging_criteria, max_participants, max_accompanists, max_total, min_minutes, max_minutes, setup_minutes, entries_per_university) values ('music-classical-vocal', 'Classical Vocal Solo (Hindustani/Karnatak)', null, 'Music', null, '• Either Hindustani or Carnatic style
 • Accompaniment must be live; recorded music not permitted.

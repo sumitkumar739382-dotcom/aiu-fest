@@ -88,6 +88,8 @@ export function getBundledSampleBundle(): SampleFestBundle {
       mapX: v.mapX ?? 0.5,
       mapY: v.mapY ?? 0.5,
       howToReach: v.howToReach || '',
+      mapsUrl: v.mapsUrl,
+      coordinatorName: v.coordinatorName || '',
       directions: v.directions || [],
       qrOnBrochure: v.qrOnBrochure,
       hasCoordinates: v.hasCoordinates ?? (v.lat !== undefined && v.lng !== undefined),

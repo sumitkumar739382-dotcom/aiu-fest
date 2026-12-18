@@ -164,6 +164,7 @@ export interface Venue {
   mapY: number;
   howToReach: string;
   mapsUrl?: string;
+  coordinatorName?: string;
   directions: VenueDirection[];
   createdAt?: Timestamp | Date | null;
   updatedAt?: Timestamp | Date | null;

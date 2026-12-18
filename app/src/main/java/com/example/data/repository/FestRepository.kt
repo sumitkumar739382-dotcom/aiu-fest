@@ -133,6 +133,7 @@ class FestRepository(
                                 mapX = obj.optDouble("mapX", 0.5).coerceIn(0.0, 1.0),
                                 mapY = obj.optDouble("mapY", 0.5).coerceIn(0.0, 1.0),
                                 howToReach = obj.optString("howToReach", ""),
+                                coordinatorName = obj.optString("coordinatorName", ""),
                                 directions = directions,
                                 qrOnBrochure = obj.optBoolean("qrOnBrochure", false),
                                 hasCoordinates = hasCoords
@@ -506,6 +507,7 @@ class FestRepository(
                     mapX = match.mapX,
                     mapY = match.mapY,
                     howToReach = match.howToReach.ifBlank { base.howToReach },
+                    coordinatorName = match.coordinatorName.ifBlank { base.coordinatorName },
                     directions = match.directions.ifEmpty { base.directions },
                     hasCoordinates = base.hasCoordinates || hasCustomCoords,
                     createdAt = match.createdAt ?: base.createdAt,
@@ -1506,6 +1508,7 @@ class FestRepository(
                 put("capacity", if (venue.capacity > 0) venue.capacity else JSONObject.NULL)
                 put("facilities", JSONArray(venue.facilities))
                 put("live_status", venue.liveStatus)
+                put("coordinator_name", venue.coordinatorName.trim().ifBlank { null } ?: JSONObject.NULL)
                 put("maps_url", venue.mapsUrl.trim().ifBlank { null } ?: JSONObject.NULL)
                 put("how_to_reach", venue.howToReach.trim().ifBlank { null } ?: JSONObject.NULL)
                 put("directions", dirsJson)

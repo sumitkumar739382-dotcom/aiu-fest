@@ -20,6 +20,7 @@ export function mapVenueRow(row: Record<string, any>): Venue {
     mapY: typeof row.map_y === 'number' ? row.map_y : (bundled?.mapY ?? 0),
     howToReach: String(row.how_to_reach || bundled?.howToReach || ''),
     mapsUrl: row.maps_url ? String(row.maps_url) : bundled?.mapsUrl,
+    coordinatorName: String(row.coordinator_name || bundled?.coordinatorName || ''),
     directions: Array.isArray(row.directions) && row.directions.length > 0 ? row.directions : (bundled?.directions ?? []),
   };
 }
@@ -47,7 +48,7 @@ export function mapEventRow(row: Record<string, any>): FestEvent {
     setupMinutes: Number(row.setup_minutes ?? bundled?.setupMinutes ?? 0),
     entriesPerUniversity: Number(row.entries_per_university ?? bundled?.entriesPerUniversity ?? 1),
     coordinatorName: String(row.venue_coordinator_name || bundled?.coordinatorName || ''),
-    coordinatorPhone: String(row.venue_coordinator_phone || bundled?.coordinatorPhone || ''),
+    coordinatorPhone: '',
   };
 }
 

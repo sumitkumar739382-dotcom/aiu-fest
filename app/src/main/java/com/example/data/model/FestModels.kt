@@ -245,6 +245,7 @@ data class Venue(
     val mapY: Double = 0.5,
     val howToReach: String = "",
     val mapsUrl: String = "",
+    val coordinatorName: String = "",
     val directions: List<VenueDirection> = emptyList(),
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null,

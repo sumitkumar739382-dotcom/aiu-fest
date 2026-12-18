@@ -83,6 +83,7 @@ object SupabaseMappers {
             mapY = mapYVal,
             howToReach = row["how_to_reach"]?.toString()?.takeIf { it.isNotBlank() } ?: bundled?.howToReach.orEmpty(),
             mapsUrl = row["maps_url"]?.toString()?.takeIf { it.isNotBlank() } ?: bundled?.mapsUrl.orEmpty(),
+            coordinatorName = row["coordinator_name"]?.toString()?.takeIf { it.isNotBlank() } ?: bundled?.coordinatorName.orEmpty(),
             directions = rawDirs.ifEmpty { bundled?.directions ?: emptyList() },
             createdAt = parseIsoTimestamp(row["created_at"]) ?: bundled?.createdAt,
             updatedAt = parseIsoTimestamp(row["updated_at"]) ?: bundled?.updatedAt,
@@ -117,7 +118,7 @@ object SupabaseMappers {
             setupMinutes = (row["setup_minutes"] as? Number)?.toInt() ?: bundled?.setupMinutes,
             entriesPerUniversity = (row["entries_per_university"] as? Number)?.toInt() ?: bundled?.entriesPerUniversity ?: 1,
             coordinatorName = row["venue_coordinator_name"]?.toString()?.takeIf { it.isNotBlank() } ?: bundled?.coordinatorName.orEmpty(),
-            coordinatorPhone = row["venue_coordinator_phone"]?.toString()?.takeIf { it.isNotBlank() } ?: bundled?.coordinatorPhone.orEmpty(),
+            coordinatorPhone = "",
             createdAt = parseIsoTimestamp(row["created_at"]) ?: bundled?.createdAt,
             updatedAt = parseIsoTimestamp(row["updated_at"]) ?: bundled?.updatedAt
         )

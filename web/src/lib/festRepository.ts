@@ -485,6 +485,7 @@ export async function upsertVenue(venue: Venue) {
     capacity: venue.capacity || null,
     facilities: venue.facilities,
     live_status: venue.liveStatus,
+    coordinator_name: venue.coordinatorName?.trim() || null,
     maps_url: venue.mapsUrl || null,
     how_to_reach: venue.howToReach || null,
     directions: venue.directions,

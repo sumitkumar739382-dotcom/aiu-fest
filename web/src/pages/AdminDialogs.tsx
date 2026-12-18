@@ -317,6 +317,7 @@ export const VenueEditorModal: React.FC<{
   const [description, setDescription] = useState(initial?.description || '');
   const [capacity, setCapacity] = useState(String(initial?.capacity || 500));
   const [liveStatus, setLiveStatus] = useState(initial?.liveStatus || 'Open');
+  const [coordinatorName, setCoordinatorName] = useState(initial?.coordinatorName || '');
   const [lat, setLat] = useState(String(initial?.lat || 25.2677));
   const [lng, setLng] = useState(String(initial?.lng || 82.9913));
   const [howToReach, setHowToReach] = useState(initial?.howToReach || '');
@@ -350,6 +351,7 @@ export const VenueEditorModal: React.FC<{
         description: description.trim() || 'Kashi Yuva Mahotsav Campus Venue at BHU',
         capacity: Math.max(10, Number.parseInt(capacity, 10) || 200),
         liveStatus,
+        coordinatorName: coordinatorName.trim(),
         lat: Number.parseFloat(lat) || 25.2677,
         lng: Number.parseFloat(lng) || 82.9913,
         howToReach: howToReach.trim(),
@@ -373,6 +375,10 @@ export const VenueEditorModal: React.FC<{
         <div>
           <label className="field-label">Description</label>
           <textarea className="textarea-field" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+        <div>
+          <label className="field-label">Venue Coordinator Name</label>
+          <input className="input-field" value={coordinatorName} onChange={(e) => setCoordinatorName(e.target.value)} />
         </div>
         <div className="grid-2">
           <div>

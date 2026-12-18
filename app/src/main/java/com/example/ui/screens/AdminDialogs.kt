@@ -359,6 +359,7 @@ fun VenueEditorDialog(
         mutableStateOf(initial?.capacity?.takeIf { it > 0 }?.toString().orEmpty())
     }
     var liveStatus by remember { mutableStateOf(initial?.liveStatus ?: "Open") }
+    var coordinatorName by remember { mutableStateOf(initial?.coordinatorName.orEmpty()) }
     var latText by remember { mutableStateOf((initial?.lat ?: 25.2677).toString()) }
     var lngText by remember { mutableStateOf((initial?.lng ?: 82.9913).toString()) }
     var howToReach by remember { mutableStateOf(initial?.howToReach.orEmpty()) }
@@ -402,6 +403,14 @@ fun VenueEditorDialog(
                     label = { Text("Description") },
                     placeholder = { Text("Optional venue description") },
                     minLines = 2,
+                    shape = FestDimens.CardShape,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = coordinatorName,
+                    onValueChange = { coordinatorName = it },
+                    label = { Text("Venue Coordinator Name") },
+                    placeholder = { Text("Optional coordinator name") },
                     shape = FestDimens.CardShape,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -476,6 +485,7 @@ fun VenueEditorDialog(
                             description = description.trim(),
                             capacity = capacityInt ?: 0,
                             liveStatus = liveStatus,
+                            coordinatorName = coordinatorName.trim(),
                             lat = latVal ?: 25.2677,
                             lng = lngVal ?: 82.9913,
                             howToReach = howToReach.trim(),

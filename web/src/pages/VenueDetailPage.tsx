@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Compass, Image, Navigation } from 'lucide-react';
+import { Compass, Image, Navigation, User } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatCapacity } from '../i18n/strings';
 import { getVenuePhotoUrl, officialContent } from '../lib/officialContent';
@@ -92,6 +92,15 @@ export const VenueDetailPage: React.FC = () => {
         <p style={{ margin: 0, lineHeight: 1.55 }}>
           {venue.description || `Venue details: ${strings.to_be_announced}`}
         </p>
+        <div className="fest-card fest-card-pad row-center" style={{ fontSize: '0.94rem' }}>
+          <User size={16} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+          <div>
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--primary)' }}>
+              {strings.coordinator_heading}
+            </div>
+            <div style={{ fontWeight: 700 }}>{venue.coordinatorName || strings.unavailable}</div>
+          </div>
+        </div>
       </div>
 
       {venue.facilities.length > 0 && (

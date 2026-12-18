@@ -32,7 +32,6 @@ import androidx.compose.material.icons.automirrored.sharp.KeyboardArrowRight
 import androidx.compose.material.icons.sharp.AccessTime
 import androidx.compose.material.icons.sharp.BookmarkAdded
 import androidx.compose.material.icons.sharp.BookmarkBorder
-import androidx.compose.material.icons.sharp.Call
 import androidx.compose.material.icons.sharp.Directions
 import androidx.compose.material.icons.sharp.Gavel
 import androidx.compose.material.icons.sharp.Info
@@ -86,7 +85,6 @@ import com.example.ui.components.FestCard
 import com.example.ui.components.FestSectionHeader
 import com.example.ui.components.LiveStatusBadge
 import com.example.ui.components.StateContainer
-import com.example.ui.components.dialPhoneNumber
 import com.example.ui.components.openGoogleMapsDirections
 import com.example.ui.theme.BhuSaffron
 import com.example.ui.theme.BhuSaffronDeep
@@ -461,8 +459,9 @@ fun EventDetailScreen(
             ?: stringResource(R.string.to_be_announced)
         val resolvedJudging = event.judgingCriteria.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.to_be_announced)
-        val resolvedCoordName = event.coordinatorName.takeIf { it.isNotBlank() }
-            ?: stringResource(R.string.to_be_announced)
+        val resolvedCoordName = venue?.coordinatorName?.takeIf { it.isNotBlank() }
+            ?: event.coordinatorName.takeIf { it.isNotBlank() }
+            ?: stringResource(R.string.unavailable)
         val resolvedHowToReach = venue?.howToReach?.takeIf { it.isNotBlank() }
             ?: venue?.directions?.firstOrNull()?.steps?.joinToString(" • ")?.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.venue_missing_placeholder)
@@ -737,59 +736,34 @@ fun EventDetailScreen(
                 }
             }
 
-            // (f) Coordinator contact, tap to call
+            // (f) Venue Coordinator (name only)
             item {
                 FestCard {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(FestSpacing.md),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(FestSpacing.xxs)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Sharp.Person,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(FestSpacing.xxs))
-                                Text(
-                                    text = stringResource(R.string.coordinator_heading),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(FestSpacing.xxs))
-                            Text(
-                                text = resolvedCoordName,
-                                style = MaterialTheme.typography.titleMedium
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Sharp.Person,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
                             )
-                            if (event.coordinatorPhone.isNotBlank()) {
-                                Text(
-                                    text = event.coordinatorPhone,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            Spacer(modifier = Modifier.width(FestSpacing.xxs))
+                            Text(
+                                text = stringResource(R.string.coordinator_heading),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
-                        Spacer(modifier = Modifier.width(FestSpacing.sm))
-                        Button(
-                            onClick = {
-                                dialPhoneNumber(context, event.coordinatorPhone, onError = onShowMessage)
-                            },
-                            enabled = event.coordinatorPhone.isNotBlank(),
-                            shape = FestDimens.CardShape,
-                            modifier = Modifier
-                                .heightIn(min = FestDimens.MinTouchTarget)
-                                .testTag("call_coordinator_button")
-                        ) {
-                            Icon(Icons.Sharp.Call, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(FestSpacing.xs))
-                            Text(stringResource(R.string.call_now))
-                        }
+                        Text(
+                            text = resolvedCoordName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }

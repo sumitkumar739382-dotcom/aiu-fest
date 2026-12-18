@@ -11,6 +11,7 @@ create table if not exists public.venues (
   capacity int,
   facilities text[] not null default '{}',
   live_status text not null default 'Open' check (live_status in ('Open', 'In Progress', 'Crowded', 'Closed')),
+  coordinator_name text,
   maps_url text,
   how_to_reach text,
   directions jsonb not null default '[]'::jsonb,

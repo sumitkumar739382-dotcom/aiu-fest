@@ -35,6 +35,7 @@ import androidx.compose.material.icons.sharp.Flag
 import androidx.compose.material.icons.sharp.Groups
 import androidx.compose.material.icons.sharp.LocationOn
 import androidx.compose.material.icons.sharp.Map
+import androidx.compose.material.icons.sharp.Person
 import androidx.compose.material.icons.sharp.PhotoLibrary
 import androidx.compose.material.icons.sharp.QrCode2
 import androidx.compose.material3.AssistChip
@@ -196,6 +197,22 @@ fun VenuesScreen(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(modifier = Modifier.height(FestSpacing.xxs))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Sharp.Person,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "${stringResource(R.string.coordinator_heading)}: ${venue.coordinatorName.ifBlank { stringResource(R.string.unavailable) }}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                         if (venue.capacity > 0 || venue.facilities.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(FestSpacing.sm))
                             Row(
@@ -413,6 +430,34 @@ fun VenueDetailScreen(
                         text = venue.description.ifBlank { "Venue details: ${stringResource(R.string.to_be_announced)}" },
                         style = MaterialTheme.typography.bodyLarge
                     )
+                    FestCard {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(FestSpacing.md),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Sharp.Person,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(FestSpacing.xs))
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.coordinator_heading),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = venue.coordinatorName.ifBlank { stringResource(R.string.unavailable) },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
