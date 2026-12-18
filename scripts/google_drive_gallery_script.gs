@@ -16,6 +16,7 @@
 
 const FOLDER_ID = ''; // Optional: paste your Google Drive folder ID here
 const DEFAULT_FOLDER_NAME = 'Kashi_Yuva_Mahotsav_Gallery';
+const ADMIN_READ_KEY = ''; // Optional: set a secret key to hide Found items unless ?adminKey=... matches
 
 function getGalleryFolder_() {
   if (FOLDER_ID && FOLDER_ID.trim()) {
@@ -39,6 +40,10 @@ function doGet(e) {
     const requestedCategory = (e && e.parameter && e.parameter.category)
       ? String(e.parameter.category).trim().toLowerCase()
       : '';
+    const providedAdminKey = (e && e.parameter && e.parameter.adminKey)
+      ? String(e.parameter.adminKey).trim()
+      : '';
+    const allowFoundItems = !ADMIN_READ_KEY || (providedAdminKey === ADMIN_READ_KEY);
     const folder = getGalleryFolder_();
     const files = folder.getFiles();
     const images = [];
@@ -56,6 +61,9 @@ function doGet(e) {
 
       const category = String(meta.category || 'gallery').toLowerCase();
       if (requestedCategory && category !== requestedCategory) continue;
+      if (category === 'lost_and_found' && String(meta.status || 'Lost').toLowerCase() === 'found' && !allowFoundItems) {
+        continue;
+      }
 
       const id = file.getId();
       images.push({

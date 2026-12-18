@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { FestProvider } from './context/FestContext';
 import { MainLayout } from './components/CommonUI';
@@ -9,15 +9,18 @@ import { VenuesPage } from './pages/VenuesPage';
 import { VenueDetailPage } from './pages/VenueDetailPage';
 import { NoticesPage } from './pages/NoticesPage';
 import { NoticeDetailPage } from './pages/NoticeDetailPage';
-import { HelpPage } from './pages/HelpPage';
-import { GalleryPage } from './pages/GalleryPage';
-import { LostAndFoundPage } from './pages/LostAndFoundPage';
-import { AboutFestivalPage, CommitteePage, RulesInfoPage } from './pages/FestivalInfoPages';
-import { AccommodationPage } from './pages/AccommodationPage';
-import { MessagesPage } from './pages/MessagesPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { StaffAuthPage } from './pages/StaffAuthPage';
-import { AdminPage } from './pages/AdminPage';
+
+const HelpPage = lazy(() => import('./pages/HelpPage').then((m) => ({ default: m.HelpPage })));
+const GalleryPage = lazy(() => import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage })));
+const LostAndFoundPage = lazy(() => import('./pages/LostAndFoundPage').then((m) => ({ default: m.LostAndFoundPage })));
+const AboutFestivalPage = lazy(() => import('./pages/FestivalInfoPages').then((m) => ({ default: m.AboutFestivalPage })));
+const CommitteePage = lazy(() => import('./pages/FestivalInfoPages').then((m) => ({ default: m.CommitteePage })));
+const RulesInfoPage = lazy(() => import('./pages/FestivalInfoPages').then((m) => ({ default: m.RulesInfoPage })));
+const AccommodationPage = lazy(() => import('./pages/AccommodationPage').then((m) => ({ default: m.AccommodationPage })));
+const MessagesPage = lazy(() => import('./pages/MessagesPage').then((m) => ({ default: m.MessagesPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const StaffAuthPage = lazy(() => import('./pages/StaffAuthPage').then((m) => ({ default: m.StaffAuthPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const App: React.FC = () => {
   const [showSplash, setShowSplash] = useState(true);
@@ -43,27 +46,29 @@ export const App: React.FC = () => {
     <BrowserRouter>
       <FestProvider>
         <MainLayout>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/events" element={<EventsPage />} />
-            <Route path="/events/:eventId" element={<EventDetailPage />} />
-            <Route path="/venues" element={<VenuesPage />} />
-            <Route path="/venues/:venueId" element={<VenueDetailPage />} />
-            <Route path="/notices" element={<NoticesPage />} />
-            <Route path="/notices/:noticeId" element={<NoticeDetailPage />} />
-            <Route path="/help" element={<HelpPage />} />
-            <Route path="/gallery" element={<GalleryPage />} />
-            <Route path="/lost-and-found" element={<LostAndFoundPage />} />
-            <Route path="/committee" element={<CommitteePage />} />
-            <Route path="/accommodation" element={<AccommodationPage />} />
-            <Route path="/rules-info" element={<RulesInfoPage />} />
-            <Route path="/about" element={<AboutFestivalPage />} />
-            <Route path="/messages" element={<MessagesPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/staff-login" element={<StaffAuthPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense fallback={<div className="fest-card fest-card-pad empty-state">Loading…</div>}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/events" element={<EventsPage />} />
+              <Route path="/events/:eventId" element={<EventDetailPage />} />
+              <Route path="/venues" element={<VenuesPage />} />
+              <Route path="/venues/:venueId" element={<VenueDetailPage />} />
+              <Route path="/notices" element={<NoticesPage />} />
+              <Route path="/notices/:noticeId" element={<NoticeDetailPage />} />
+              <Route path="/help" element={<HelpPage />} />
+              <Route path="/gallery" element={<GalleryPage />} />
+              <Route path="/lost-and-found" element={<LostAndFoundPage />} />
+              <Route path="/committee" element={<CommitteePage />} />
+              <Route path="/accommodation" element={<AccommodationPage />} />
+              <Route path="/rules-info" element={<RulesInfoPage />} />
+              <Route path="/about" element={<AboutFestivalPage />} />
+              <Route path="/messages" element={<MessagesPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/staff-login" element={<StaffAuthPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </MainLayout>
       </FestProvider>
     </BrowserRouter>

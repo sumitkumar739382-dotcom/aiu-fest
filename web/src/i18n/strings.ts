@@ -144,7 +144,7 @@ const EN = {
   privacy_policy_title: 'Privacy Policy',
   report_problem_title: 'Report a problem',
   privacy_policy_body:
-    'Public Visitors & Participants:\nNo login, account, or personal tracking data is collected. Your saved schedule, language, and theme preferences stay locally in your browser.\n\nStaff & Registrations:\nAuthorised staff sign in via User ID and password. Registration records imported by organisers are stored privately in Firebase Firestore and never shared publicly.',
+    'Public Visitors & Participants:\nNo login, account, or personal tracking data is collected. Your saved schedule, language, and theme preferences stay locally in your browser.\n\nStaff & Registrations:\nAuthorised staff sign in via User ID and password. Registration records imported by organisers are stored privately in Supabase and never shared publicly.',
 
   committee_title: 'Organising Committee',
   registration_title: 'Registration & Fees',
@@ -310,7 +310,7 @@ const HI: typeof EN = {
   privacy_policy_title: 'गोपनीयता नीति',
   report_problem_title: 'समस्या की रिपोर्ट करें',
   privacy_policy_body:
-    'सार्वजनिक आगंतुक व प्रतिभागी:\nकोई लॉगिन, खाता या व्यक्तिगत ट्रैकिंग डेटा एकत्र नहीं किया जाता है। आपकी सहेजी गई समय-सारणी, भाषा और थीम सेटिंग केवल आपके ब्राउज़र पर रहती हैं।\n\nस्टाफ़ व पंजीकरण:\nअधिकृत स्टाफ़ यूज़र आईडी और पासवर्ड से लॉगिन करते हैं। आयोजकों द्वारा आयातित पंजीकरण विवरण निजी रूप से Firebase में सुरक्षित रहते हैं।',
+    'सार्वजनिक आगंतुक व प्रतिभागी:\nकोई लॉगिन, खाता या व्यक्तिगत ट्रैकिंग डेटा एकत्र नहीं किया जाता है। आपकी सहेजी गई समय-सारणी, भाषा और थीम सेटिंग केवल आपके ब्राउज़र पर रहती हैं।\n\nस्टाफ़ व पंजीकरण:\nअधिकृत स्टाफ़ यूज़र आईडी और पासवर्ड से लॉगिन करते हैं। आयोजकों द्वारा आयातित पंजीकरण विवरण निजी रूप से Supabase में सुरक्षित रहते हैं।',
 
   committee_title: 'आयोजन समिति',
   registration_title: 'पंजीकरण व शुल्क',

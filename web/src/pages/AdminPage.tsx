@@ -337,25 +337,29 @@ export const AdminPage: React.FC = () => {
         <div className="stack-md">
           <div className="fest-card fest-card-pad stack-sm">
             <h3 style={{ margin: 0 }}>Google Drive Gallery Integration</h3>
-            <div className="muted-text" style={{ fontSize: '0.84rem' }}>
-              Paste your Google Apps Script Web App URL (from scripts/google_drive_gallery_script.gs) to upload and sync images directly from your Google Drive folder.
-            </div>
-            <div className="row-center" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <input
-                className="input-field"
-                style={{ flex: 1, minWidth: 220 }}
-                placeholder="https://script.google.com/macros/s/.../exec"
-                value={driveUrlInput}
-                onChange={(e) => setDriveUrlInput(e.target.value)}
-              />
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => runAction(() => saveDriveGalleryUrl(driveUrlInput), 'Google Drive URL saved')}
-              >
-                Save URL
-              </button>
-            </div>
+            {isDeveloper && (
+              <>
+                <div className="muted-text" style={{ fontSize: '0.84rem' }}>
+                  Paste your Google Apps Script Web App URL (from scripts/google_drive_gallery_script.gs) to upload and sync images directly from your Google Drive folder.
+                </div>
+                <div className="row-center" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <input
+                    className="input-field"
+                    style={{ flex: 1, minWidth: 220 }}
+                    placeholder="https://script.google.com/macros/s/.../exec"
+                    value={driveUrlInput}
+                    onChange={(e) => setDriveUrlInput(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => runAction(() => saveDriveGalleryUrl(driveUrlInput), 'Google Drive URL saved')}
+                  >
+                    Save URL
+                  </button>
+                </div>
+              </>
+            )}
             <div className="row-center" style={{ gap: 8, flexWrap: 'wrap' }}>
               <button
                 type="button"

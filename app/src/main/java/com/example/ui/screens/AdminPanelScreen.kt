@@ -579,21 +579,25 @@ fun AdminPanelScreen(
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Text(
-                                        text = "Paste your Google Apps Script Web App URL to upload and sync images directly with your Google Drive folder.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    OutlinedTextField(
-                                        value = driveUrlInput,
-                                        onValueChange = { driveUrlInput = it },
-                                        label = { Text("Google Drive Web App URL") },
-                                        singleLine = true,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
+                                    if (isDeveloper) {
+                                        Text(
+                                            text = "Paste your Google Apps Script Web App URL to upload and sync images directly with your Google Drive folder.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        OutlinedTextField(
+                                            value = driveUrlInput,
+                                            onValueChange = { driveUrlInput = it },
+                                            label = { Text("Google Drive Web App URL") },
+                                            singleLine = true,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
                                     Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                                        OutlinedButton(onClick = { onSaveDriveDriveUrl(driveUrlInput) }) {
-                                            Text("Save URL")
+                                        if (isDeveloper) {
+                                            OutlinedButton(onClick = { onSaveDriveDriveUrl(driveUrlInput) }) {
+                                                Text("Save URL")
+                                            }
                                         }
                                         Button(onClick = { showGalleryUploadDialog = true }) {
                                             Text("Upload to Drive")
