@@ -105,7 +105,6 @@ import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.MessagesScreen
 import com.example.ui.screens.NoticeDetailScreen
 import com.example.ui.screens.NoticesScreen
-import com.example.ui.screens.RegistrationScreen
 import com.example.ui.screens.RulesAndLogisticsScreen
 import com.example.ui.screens.SettingsAndScheduleScreen
 import com.example.ui.screens.StaffAuthScreen
@@ -129,7 +128,6 @@ object FestRoutes {
     const val HELP = "help"
     const val SETTINGS = "settings"
     const val COMMITTEE = "committee"
-    const val REGISTRATION = "registration"
     const val RULES_INFO = "rules_info"
     const val ABOUT = "about"
     const val MESSAGES = "messages"
@@ -473,7 +471,6 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onNavigateToAdmin = { navController.navigate(FestRoutes.ADMIN) },
                                         onOpenEvent = { eventId -> navController.navigate(FestRoutes.eventDetail(eventId)) },
                                         officialContent = officialContent,
-                                        onNavigateToRegistration = { navController.navigate(FestRoutes.REGISTRATION) },
                                         onNavigateToCommittee = { navController.navigate(FestRoutes.COMMITTEE) },
                                         onNavigateToRulesInfo = { navController.navigate(FestRoutes.RULES_INFO) },
                                         onNavigateToAbout = { navController.navigate(FestRoutes.ABOUT) },
@@ -584,7 +581,6 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onOpenStaffLogin = { navController.navigate(FestRoutes.STAFF_LOGIN) },
                                         onOpenAdmin = { navController.navigate(FestRoutes.ADMIN) },
                                         officialContent = officialContent,
-                                        onOpenRegistration = { navController.navigate(FestRoutes.REGISTRATION) },
                                         onOpenCommittee = { navController.navigate(FestRoutes.COMMITTEE) },
                                         onOpenRulesInfo = { navController.navigate(FestRoutes.RULES_INFO) },
                                         onOpenAbout = { navController.navigate(FestRoutes.ABOUT) },
