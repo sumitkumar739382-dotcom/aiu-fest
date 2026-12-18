@@ -15,6 +15,7 @@ export const OFFICIAL_MESSAGES: OfficialMessage[] = [
     designation: 'Vice Chancellor',
     organization: 'Banaras Hindu University, Varanasi - 221005, U.P., India',
     contactLines: ['T: +91(542) 2368938', 'E: vc@bhu.ac.in', 'W: www.bhu.ac.in'],
+    photo: '/images/dignitaries/ajit_kumar_chaturvedi.jpg',
     paragraphs: [
       "It gives me immense pleasure that Banaras Hindu University is hosting the 'Kashi Yuva Mahotsav' 40th Inter University North-Central Zone Youth Festival (UNIFEST) 2026-27, under the aegis of the Association of Indian Universities (AIU), New Delhi, from 6th to 10th January, 2027.",
       "Youth are the architects of a nation's future, and their creativity, energy, and vision are essential for building a progressive, inclusive, and vibrant society. Cultural festivals such as UNIFEST provide a unique platform for young minds to explore their creative potential, celebrate India's rich cultural diversity, and develop values of leadership, mutual respect, and collective responsibility.",
@@ -60,6 +61,7 @@ export const OFFICIAL_MESSAGES: OfficialMessage[] = [
     designation: 'Registrar',
     organization: 'Banaras Hindu University, Varanasi - 221005, U.P., India',
     contactLines: ['T: 0542-2368558', 'E: registrar@bhu.ac.in', 'W: www.bhu.ac.in'],
+    photo: '/images/dignitaries/rajan_srivastava.jpg',
     paragraphs: [
       "It is a matter of immense pride and pleasure that Banaras Hindu University (A Central University), Varanasi, Uttar Pradesh, is hosting the 'Kashi Yuva Mahotsav' 40th Inter-University North-Central Zone Youth Festival (UNIFEST) 2026-27 of the Association of Indian Universities (AIU), New Delhi, from 6th to 10th January, 2027.",
       "'Kashi Yuva Mahotsav' is much more than a cultural celebration; it is a vibrant confluence of talent, creativity, intellect, and youthful aspirations. Through its 28 diverse events encompassing Music, Dance, Theatre, Fine Arts, and Literary activities, the festival provides an enriching platform for students from various universities to showcase their talents, exchange ideas, develop leadership qualities, and build lasting bonds of friendship and mutual understanding.",
@@ -107,6 +109,7 @@ export const OFFICIAL_MESSAGES: OfficialMessage[] = [
     designation: 'Dean of Students & Organizing Secretary',
     organization: 'Banaras Hindu University, Varanasi',
     contactLines: ['T: 9453040923', 'E: dean_students@bhu.ac.in', 'W: www.bhu.ac.in'],
+    photo: '/images/dignitaries/ranjan_kumar_singh.jpg',
     paragraphs: [
       "Invitation from the Dean of Students & Organising Secretary, 'Kashi Yuva Mahotsav' - the AIU's 40th Inter-university North Central Zone Youth Festival 2026-27 (UNIFEST)",
       "I am happy to invite universities from across the North-Central Zone to participate in 'Kashi Yuva Mahotsav' - AIU's 40th Inter-university North Central Zone Youth Festival 2026-27 (UNIFEST), being hosted by Banaras Hindu University, Varanasi, under the aegis of the Association of Indian Universities (AIU), New Delhi, from 6th to 10th January, 2027.",

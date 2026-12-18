@@ -174,9 +174,12 @@ fun MessagesScreen(onBack: () -> Unit) {
 }
 
 private fun dignitaryPhotoRes(id: String): Int? = when (id) {
+    "vc-bhu" -> R.drawable.dignitary_ajit_kumar_chaturvedi
     "president-aiu" -> R.drawable.dignitary_vinay_kumar_pathak
     "sg-aiu" -> R.drawable.dignitary_pankaj_mittal
+    "registrar-bhu" -> R.drawable.dignitary_rajan_srivastava
     "js-aiu" -> R.drawable.dignitary_alok_kumar_mishra
     "head-it-aiu" -> R.drawable.dignitary_shivam_dixit
+    "dos-bhu" -> R.drawable.dignitary_ranjan_kumar_singh
     else -> null
 }
