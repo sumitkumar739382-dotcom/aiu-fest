@@ -81,6 +81,16 @@ export async function writeAuditLog(action: string, targetPath: string, details?
   });
 }
 
+function startTimeToMinutes(time: string): number {
+  const m = time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const hRaw = Number(m[1]);
+  const min = Number(m[2]);
+  const amPm = m[3].toUpperCase();
+  const h24 = amPm === 'AM' && hRaw === 12 ? 0 : amPm === 'PM' && hRaw !== 12 ? hRaw + 12 : hRaw;
+  return h24 * 60 + min;
+}
+
 export function observeEvents(onData: (events: FestEvent[]) => void, onError: (msg: string) => void): Unsubscribe {
   const indexMap = new Map(sampleData.events.map((e, i) => [e.id, i]));
   const sortEvents = (items: FestEvent[]) =>
@@ -88,7 +98,9 @@ export function observeEvents(onData: (events: FestEvent[]) => void, onError: (m
       const da = a.day > 0 ? a.day : 999;
       const db = b.day > 0 ? b.day : 999;
       if (da !== db) return da - db;
-      if (a.startTime !== b.startTime) return a.startTime.localeCompare(b.startTime);
+      const ta = startTimeToMinutes(a.startTime);
+      const tb = startTimeToMinutes(b.startTime);
+      if (ta !== tb) return ta - tb;
       return (indexMap.get(a.id) ?? 999) - (indexMap.get(b.id) ?? 999);
     });
   return subscribeTable('events', 'id', mapEventRow, (items) => onData(sortEvents(items)), onError, sampleData.events);
@@ -148,7 +160,7 @@ export function observeVenues(onData: (venues: Venue[]) => void, onError: (msg: 
 }
 
 export function observeNotices(onData: (notices: Notice[]) => void, onError: (msg: string) => void): Unsubscribe {
-  return subscribeTable('notices', 'created_at', mapNoticeRow, onData, onError);
+  return subscribeTable('notices', 'created_at', mapNoticeRow, onData, onError, sampleData.notices);
 }
 
 export function observeContingents(onData: (items: Contingent[]) => void, onError: (msg: string) => void): Unsubscribe {

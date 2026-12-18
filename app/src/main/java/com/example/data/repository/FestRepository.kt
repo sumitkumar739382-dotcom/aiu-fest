@@ -401,7 +401,7 @@ class FestRepository(
         }
 
         return (mergedOfficial + extraModernEvents)
-            .sortedWith(compareBy<FestEvent> { it.day }.thenBy { it.startTime })
+            .sortedWith(compareBy<FestEvent> { it.day }.thenBy { startTimeToMinutes(it.startTime) })
     }
 
     private fun reconcileVenues(remote: List<Venue>): List<Venue> {
@@ -463,7 +463,7 @@ class FestRepository(
         observePublicCollection("events", bundledSample.events) { snap ->
             val remote = snap.toObjects(FestEvent::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
             reconcileEvents(remote)
-                .sortedWith(compareBy<FestEvent> { it.day }.thenBy { it.startTime })
+                .sortedWith(compareBy<FestEvent> { it.day }.thenBy { startTimeToMinutes(it.startTime) })
         }
 
     fun observeEventPerformers(eventId: String): Flow<List<Performer>> {
@@ -1135,5 +1135,31 @@ class FestRepository(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+    private fun startTimeToMinutes(time: String): Int {
+        val m = Regex("""^(\d{1,2}):(\d{2})\s*(AM|PM)$""", RegexOption.IGNORE_CASE).find(time.trim())
+            ?: return Int.MAX_VALUE
+        val hRaw = m.groupValues[1].toIntOrNull() ?: return Int.MAX_VALUE
+        val min = m.groupValues[2].toIntOrNull() ?: return Int.MAX_VALUE
+        val amPm = m.groupValues[3].uppercase()
+        val h24 = when {
+            amPm == "AM" && hRaw == 12 -> 0
+            amPm == "PM" && hRaw != 12 -> hRaw + 12
+            else -> hRaw
+        }
+        return h24 * 60 + min
+    }
+    private fun startTimeToMinutes(time: String): Int {
+        val m = Regex("""^(\d{1,2}):(\d{2})\s*(AM|PM)$""", RegexOption.IGNORE_CASE).find(time.trim())
+            ?: return Int.MAX_VALUE
+        val hRaw = m.groupValues[1].toIntOrNull() ?: return Int.MAX_VALUE
+        val min = m.groupValues[2].toIntOrNull() ?: return Int.MAX_VALUE
+        val amPm = m.groupValues[3].uppercase()
+        val h24 = when {
+            amPm == "AM" && hRaw == 12 -> 0
+            amPm == "PM" && hRaw != 12 -> hRaw + 12
+            else -> hRaw
+        }
+        return h24 * 60 + min
     }
 }
