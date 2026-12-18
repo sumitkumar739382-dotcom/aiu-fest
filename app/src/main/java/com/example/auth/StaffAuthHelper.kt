@@ -2,13 +2,9 @@ package com.example.auth
 
 import android.util.Log
 import com.example.data.model.UserIdMapper
-import com.google.firebase.Firebase
-import com.google.firebase.FirebaseNetworkException
-import com.google.firebase.auth.FirebaseAuthException
-import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
-import com.google.firebase.auth.FirebaseAuthInvalidUserException
-import com.google.firebase.auth.auth
-import kotlinx.coroutines.tasks.await
+import com.example.data.repository.SupabaseHttpException
+import com.example.data.repository.SupabaseRestClient
+import kotlinx.coroutines.CancellationException
 
 object StaffAuthHelper {
     private const val TAG = "StaffAuth"
@@ -19,7 +15,7 @@ object StaffAuthHelper {
         password: String
     ): Result<String> {
         val email = try {
-            UserIdMapper.toAuthEmail(rawUserId)
+            UserIdMapper.toAuthEmail(rawUserId).lowercase()
         } catch (e: IllegalArgumentException) {
             return Result.failure(e)
         }
@@ -28,35 +24,30 @@ object StaffAuthHelper {
             return Result.failure(IllegalArgumentException("Please enter your password."))
         }
 
-        return try {
-            val result = Firebase.auth.signInWithEmailAndPassword(email, password).await()
-            val uid = result.user?.uid
-                ?: return Result.failure(IllegalStateException("Authentication succeeded without a user session."))
-            Result.success(uid)
-        } catch (e: FirebaseAuthInvalidUserException) {
-            val msg = if (e.errorCode == "ERROR_USER_DISABLED") {
+        val result = SupabaseRestClient.signInWithPassword(email, password)
+        if (result.isSuccess) return result
+
+        val err = result.exceptionOrNull()
+        if (err is CancellationException) throw err
+
+        val httpErr = err as? SupabaseHttpException
+        val code = httpErr?.errorCode.orEmpty().lowercase()
+        val msgLower = err?.message.orEmpty().lowercase()
+
+        val friendly = when {
+            code == "user_banned" || msgLower.contains("banned") || msgLower.contains("disabled") ->
                 "Your staff account is disabled. Contact the development team."
-            } else {
-                "No staff account found for that User ID. Check your spelling or contact the dev team."
-            }
-            Result.failure(IllegalStateException(msg, e))
-        } catch (e: FirebaseAuthInvalidCredentialsException) {
-            Result.failure(IllegalStateException("Incorrect User ID or password.", e))
-        } catch (e: FirebaseNetworkException) {
-            Result.failure(IllegalStateException("No network connection. Connect to the internet and try again.", e))
-        } catch (e: FirebaseAuthException) {
-            val msg = when (e.errorCode) {
-                "ERROR_USER_DISABLED" -> "Your staff account is disabled. Contact the development team."
-                "ERROR_TOO_MANY_REQUESTS" -> "Too many login attempts. Please wait a few minutes and try again."
-                "ERROR_INVALID_CREDENTIAL", "ERROR_WRONG_PASSWORD" -> "Incorrect User ID or password."
-                else -> "Sign in failed. Please verify your User ID and password."
-            }
-            Log.w(TAG, "Auth failure code=${e.errorCode}")
-            Result.failure(IllegalStateException(msg, e))
-        } catch (e: Exception) {
-            Log.w(TAG, "Sign in error: ${e.javaClass.simpleName}")
-            Result.failure(IllegalStateException(e.localizedMessage ?: "Sign in failed. Please try again.", e))
+            httpErr?.statusCode == 429 || code == "over_request_rate_limit" ->
+                "Too many login attempts. Please wait a few minutes and try again."
+            code == "invalid_credentials" || msgLower.contains("invalid login credentials") ->
+                "Incorrect User ID or password."
+            httpErr != null && httpErr.statusCode in 400..401 ->
+                "Incorrect User ID or password."
+            else ->
+                err?.localizedMessage ?: "Sign in failed. Please try again."
         }
+        Log.w(TAG, "Auth failure code=$code status=${httpErr?.statusCode}")
+        return Result.failure(IllegalStateException(friendly, err))
     }
 
     suspend fun updateCurrentUserPassword(newPassword: String): Result<Unit> {
@@ -65,58 +56,53 @@ object StaffAuthHelper {
                 IllegalArgumentException("New password must be at least $MIN_PASSWORD_LENGTH characters.")
             )
         }
-        val user = runCatching { Firebase.auth.currentUser }.getOrNull()
-            ?: return Result.failure(IllegalStateException("No active staff session. Please sign in again."))
-        return try {
-            user.updatePassword(newPassword).await()
-            Result.success(Unit)
-        } catch (e: FirebaseNetworkException) {
-            Result.failure(IllegalStateException("No network connection while updating password.", e))
-        } catch (e: Exception) {
-            Log.w(TAG, "Password update failed: ${e.javaClass.simpleName}")
-            Result.failure(
+        if (SupabaseRestClient.currentSession == null) {
+            return Result.failure(IllegalStateException("No active staff session. Please sign in again."))
+        }
+        val res = SupabaseRestClient.updatePassword(newPassword)
+        if (res.isFailure) {
+            val err = res.exceptionOrNull()
+            if (err is CancellationException) throw err
+            Log.w(TAG, "Password update failed: ${err?.javaClass?.simpleName}")
+            return Result.failure(
                 IllegalStateException(
-                    e.localizedMessage ?: "Could not update password. Sign out, sign back in, and try again.",
-                    e
+                    err?.localizedMessage
+                        ?: "Could not update password. Sign out, sign back in, and try again.",
+                    err
                 )
             )
         }
+        return Result.success(Unit)
     }
 
     suspend fun forceRefreshCurrentUserToken(): Result<Unit> {
-        val user = runCatching { Firebase.auth.currentUser }.getOrNull()
-            ?: return Result.success(Unit)
-        return runCatching {
-            user.getIdToken(true).await()
-            Unit
-        }.onFailure { err ->
-            if (err is kotlinx.coroutines.CancellationException) throw err
+        if (SupabaseRestClient.currentSession == null) return Result.success(Unit)
+        return SupabaseRestClient.refreshSession().onFailure { err ->
+            if (err is CancellationException) throw err
         }
     }
 
     fun isTokenInvalidationError(error: Throwable): Boolean {
-        val authEx = generateSequence(error) { it.cause }
-            .filterIsInstance<FirebaseAuthException>()
+        val httpEx = generateSequence(error) { it.cause }
+            .filterIsInstance<SupabaseHttpException>()
             .firstOrNull()
-        val code = authEx?.errorCode.orEmpty().uppercase()
         val msg = generateSequence(error) { it.cause }
             .mapNotNull { it.message }
             .joinToString(" ")
             .lowercase()
-        return code in setOf(
-            "ERROR_INVALID_CREDENTIAL",
-            "ERROR_USER_TOKEN_EXPIRED",
-            "ERROR_INVALID_USER_TOKEN",
-            "ERROR_USER_DISABLED"
-        ) ||
-            msg.contains("invalid-credential") ||
-            msg.contains("user-token-expired") ||
-            msg.contains("user-disabled") ||
+        return (httpEx != null && (httpEx.statusCode == 401 || httpEx.statusCode == 403)) ||
+            msg.contains("invalid_grant") ||
+            msg.contains("invalid_refresh_token") ||
+            msg.contains("refresh_token_not_found") ||
             msg.contains("token_expired") ||
-            msg.contains("invalid_refresh_token")
+            msg.contains("jwt expired") ||
+            msg.contains("user-disabled") ||
+            msg.contains("user_banned") ||
+            msg.contains("invalid-credential") ||
+            msg.contains("user-token-expired")
     }
 
     fun signOut() {
-        runCatching { Firebase.auth.signOut() }
+        runCatching { SupabaseRestClient.signOut() }
     }
 }

@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.data.model.Contingent
 import com.example.data.model.FestEvent
@@ -51,6 +52,7 @@ import com.example.data.model.Notice
 import com.example.data.model.Performer
 import com.example.data.model.StaffMember
 import com.example.data.model.Venue
+import com.example.data.repository.SupabaseRestClient
 import com.example.ui.components.BhuCampusMapWithPin
 import com.example.ui.components.FestCard
 import com.example.ui.theme.FestDimens
@@ -589,20 +591,24 @@ fun ContingentEditorDialog(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StaffEditorDialog(
     initial: StaffMember?,
     currentUid: String,
     activeDeveloperCount: Int,
     onDismiss: () -> Unit,
-    onSave: (StaffMember) -> Unit
+    onSave: (StaffMember) -> Unit,
+    onCreateStaff: ((userId: String, displayName: String, password: String, role: String) -> Unit)? = null
 ) {
     var uid by remember { mutableStateOf(initial?.id.orEmpty()) }
     var userId by remember { mutableStateOf(initial?.userId.orEmpty()) }
     var displayName by remember { mutableStateOf(initial?.displayName.orEmpty()) }
+    var password by remember { mutableStateOf("") }
     var role by remember { mutableStateOf(initial?.role ?: "organiser") }
     var disabled by remember { mutableStateOf(initial?.disabled ?: false) }
 
+    val usePasswordCreate = initial == null && onCreateStaff != null && SupabaseRestClient.isConfigured
     val isSelf = initial != null && initial.id == currentUid
     val isOnlyActiveDeveloper = initial != null &&
         com.example.data.model.StaffRole.fromWire(initial.role).isSuperAdmin() &&
@@ -615,30 +621,47 @@ fun StaffEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = FestDimens.CardShape,
-        title = { Text(if (initial == null) "Register Staff Profile" else "Edit Staff Role & Status") },
+        title = {
+            Text(
+                if (usePasswordCreate) "Create Staff Account"
+                else if (initial == null) "Register Staff Profile"
+                else "Edit Staff Role & Status"
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
             ) {
                 OutlinedTextField(
-                    value = uid,
-                    onValueChange = { uid = it },
-                    label = { Text("Firebase Auth UID") },
-                    enabled = initial == null,
-                    shape = FestDimens.CardShape
-                )
-                OutlinedTextField(
                     value = userId,
                     onValueChange = { userId = it.lowercase() },
                     label = { Text("Staff User ID (before @)") },
                     supportingText = { Text("${userId.trim().lowercase().substringBefore("@")}@aiuBHU.internal") },
+                    enabled = initial == null || !SupabaseRestClient.isConfigured,
                     shape = FestDimens.CardShape
                 )
                 OutlinedTextField(value = displayName, onValueChange = { displayName = it }, label = { Text("Display Name") }, shape = FestDimens.CardShape)
+                if (usePasswordCreate) {
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("Initial Password (min 8 chars)") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        shape = FestDimens.CardShape
+                    )
+                } else if (initial == null) {
+                    OutlinedTextField(
+                        value = uid,
+                        onValueChange = { uid = it },
+                        label = { Text("Auth UID") },
+                        shape = FestDimens.CardShape
+                    )
+                }
 
-                Text("Role (enforced in Firestore)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+                Text("Role (enforced in backend)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
                     listOf("official", "organiser", "super_admin", "developer").forEach { r ->
                         FilterChip(
                             selected = role == r,
@@ -653,13 +676,15 @@ fun StaffEditorDialog(
                         )
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = disabled,
-                        enabled = !isSelf && !isOnlyActiveDeveloper,
-                        onCheckedChange = { disabled = it }
-                    )
-                    Text("Account Disabled")
+                if (!usePasswordCreate) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = disabled,
+                            enabled = !isSelf && !isOnlyActiveDeveloper,
+                            onCheckedChange = { disabled = it }
+                        )
+                        Text("Account Disabled")
+                    }
                 }
                 if (isSelf) {
                     Text(
@@ -675,7 +700,8 @@ fun StaffEditorDialog(
                     )
                 }
                 Text(
-                    text = "Need a password reset? Ask the dev team to run the reset script.",
+                    text = if (usePasswordCreate) "Staff members can change their password anytime after login."
+                    else "Need a password reset? Ask the dev team to run the reset script.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -685,21 +711,25 @@ fun StaffEditorDialog(
             TextButton(
                 enabled = userId.trim().length >= 2 &&
                     displayName.trim().length >= 2 &&
-                    (initial != null || uid.trim().isNotBlank()) &&
+                    (initial != null || if (usePasswordCreate) password.length >= 8 else uid.trim().isNotBlank()) &&
                     !wouldRemoveLastDeveloper &&
                     !wouldSelfDemoteOrDisable,
                 onClick = {
                     val normalizedId = userId.trim().lowercase().substringBefore("@")
-                    onSave(
-                        (initial ?: StaffMember()).copy(
-                            id = initial?.id ?: uid.trim(),
-                            userId = normalizedId,
-                            displayName = displayName.trim(),
-                            email = "$normalizedId@aiuBHU.internal",
-                            role = role,
-                            disabled = disabled
+                    if (usePasswordCreate) {
+                        onCreateStaff?.invoke(normalizedId, displayName.trim(), password, role)
+                    } else {
+                        onSave(
+                            (initial ?: StaffMember()).copy(
+                                id = initial?.id ?: uid.trim(),
+                                userId = normalizedId,
+                                displayName = displayName.trim(),
+                                email = "$normalizedId@aiuBHU.internal",
+                                role = role,
+                                disabled = disabled
+                            )
                         )
-                    )
+                    }
                 }
             ) { Text("Save") }
         },

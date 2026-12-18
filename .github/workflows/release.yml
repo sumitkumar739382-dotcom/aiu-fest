@@ -86,6 +86,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           VERSION_NAME: ${{ inputs.version_name }}
           VERSION_CODE: ${{ inputs.version_code }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: gradle :app:assembleRelease :app:bundleRelease --no-daemon --no-build-cache --no-configuration-cache
       - name: Verify Firebase config is inside the APK
         run: |

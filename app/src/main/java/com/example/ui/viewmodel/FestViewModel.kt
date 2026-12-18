@@ -35,6 +35,7 @@ import com.example.data.model.Venue
 import com.example.data.repository.FestImportRepository
 import com.example.data.repository.FestRepository
 import com.example.data.repository.OfficialContentRepository
+import com.example.data.repository.SupabaseRestClient
 import com.example.notifications.EventReminderScheduler
 import com.example.notifications.FcmTopicManager
 import com.google.firebase.Firebase
@@ -215,10 +216,18 @@ class FestViewModel(
     }
 
     init {
-        runCatching {
-            authOrNull?.addAuthStateListener(authStateListener)
-        }.onFailure { err ->
-            Log.w(TAG, "Auth state listener registration skipped", err)
+        if (SupabaseRestClient.isConfigured) {
+            viewModelScope.launch {
+                SupabaseRestClient.sessionFlow.collect { session ->
+                    handleUidChanged(session?.uid)
+                }
+            }
+        } else {
+            runCatching {
+                authOrNull?.addAuthStateListener(authStateListener)
+            }.onFailure { err ->
+                Log.w(TAG, "Auth state listener registration skipped", err)
+            }
         }
         viewModelScope.launch {
             prefsRepo.preferences
@@ -240,6 +249,10 @@ class FestViewModel(
     }
 
     private fun handleAuthStateChanged(user: FirebaseUser?) {
+        handleUidChanged(user?.uid)
+    }
+
+    private fun handleUidChanged(uid: String?) {
         staffObserveJob?.cancel()
         adminStreamsJob?.cancel()
         tokenRefreshJob?.cancel()
@@ -248,7 +261,7 @@ class FestViewModel(
         _participantsList.value = emptyList()
         _importBatches.value = emptyList()
 
-        if (user == null) {
+        if (uid.isNullOrBlank()) {
             recordedLoginForUid = null
             if (_staffSession.value !is StaffSessionState.Denied) {
                 _staffSession.value = StaffSessionState.PublicVisitor
@@ -269,7 +282,7 @@ class FestViewModel(
                 return@launch
             }
 
-            repository.observeCurrentStaffMember(user.uid).collect { member ->
+            repository.observeCurrentStaffMember(uid).collect { member ->
                 if (member == null) {
                     prefsRepo.recordFailedStaffAttempt()
                     _staffSession.value = StaffSessionState.Denied(
@@ -285,13 +298,13 @@ class FestViewModel(
                 } else {
                     prefsRepo.resetFailedAttempts()
                     prefsRepo.recordStaffActivity()
-                    if (recordedLoginForUid != user.uid) {
-                        recordedLoginForUid = user.uid
-                        repository.recordStaffLoginTimestamp(user.uid)
+                    if (recordedLoginForUid != uid) {
+                        recordedLoginForUid = uid
+                        repository.recordStaffLoginTimestamp(uid)
                     }
                     val role = StaffRole.fromWire(member.role)
                     _staffSession.value = StaffSessionState.Authenticated(
-                        uid = user.uid,
+                        uid = uid,
                         staff = member,
                         role = role
                     )
@@ -378,7 +391,7 @@ class FestViewModel(
     private fun startPrivilegedStreams(role: StaffRole) {
         adminStreamsJob?.cancel()
         adminStreamsJob = viewModelScope.launch {
-            if (role == StaffRole.ORGANISER || role == StaffRole.DEVELOPER) {
+            if (role == StaffRole.ORGANISER || role.isSuperAdmin()) {
                 launch {
                     importRepository.observeParticipants()
                         .catch { err -> Log.w(TAG, "Participants stream error: ${err.javaClass.simpleName}") }
@@ -390,7 +403,7 @@ class FestViewModel(
                         .collect { _importBatches.value = it }
                 }
             }
-            if (role == StaffRole.DEVELOPER) {
+            if (role.isSuperAdmin()) {
                 launch {
                     repository.observeAllStaff()
                         .catch { err -> Log.w(TAG, "Staff list error: ${err.javaClass.simpleName}") }
@@ -627,6 +640,19 @@ class FestViewModel(
     fun deleteContingent(contingentId: String) = requireOrganiserAction {
         repository.deleteContingent(contingentId).onSuccess {
             _snackbarMessages.tryEmit("Contingent removed")
+        }
+    }
+
+    fun createStaffAccount(
+        userId: String,
+        displayName: String,
+        password: String,
+        role: String
+    ) = requireDeveloperAction {
+        repository.createStaffAccount(userId, displayName, password, role).onSuccess {
+            _snackbarMessages.tryEmit("Staff account created: $userId")
+        }.onFailure { err ->
+            _snackbarMessages.tryEmit(err.localizedMessage ?: "Failed to create staff account")
         }
     }
 

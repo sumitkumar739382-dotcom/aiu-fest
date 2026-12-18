@@ -26,6 +26,10 @@ import java.util.UUID
 class FestImportRepository(private val base: FestRepository) {
 
     fun observeParticipants(): Flow<List<ParticipantRecord>> = flow {
+        if (SupabaseRestClient.isConfigured) {
+            emit(emptyList())
+            return@flow
+        }
         base.requireUserId()
         emitAll(
             base.requireDb().collection("participants")
@@ -46,6 +50,30 @@ class FestImportRepository(private val base: FestRepository) {
     }
 
     fun observeImportBatches(): Flow<List<ImportBatchRecord>> = flow {
+        if (SupabaseRestClient.isConfigured) {
+            base.requireUserId()
+            val rows = runCatching {
+                SupabaseRestClient.fetchTableOrThrow(
+                    table = "imports",
+                    orderBy = "created_at",
+                    ascending = false,
+                    useAnonOnly = false
+                )
+            }.getOrDefault(emptyList())
+            emit(
+                rows.map { row ->
+                    ImportBatchRecord(
+                        id = row["id"]?.toString().orEmpty(),
+                        importType = row["import_type"]?.toString().orEmpty().ifBlank { "universities" },
+                        fileName = row["file_name"]?.toString().orEmpty(),
+                        createdCount = (row["created_count"] as? Number)?.toInt() ?: 0,
+                        createdBy = row["created_by"]?.toString().orEmpty(),
+                        createdAt = SupabaseMappers.parseIsoTimestamp(row["created_at"])
+                    )
+                }
+            )
+            return@flow
+        }
         base.requireUserId()
         emitAll(
             base.requireDb().collection("imports")

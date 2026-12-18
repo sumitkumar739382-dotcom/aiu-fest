@@ -134,7 +134,8 @@ fun AdminPanelScreen(
     onDeleteStaffMember: (String) -> Unit,
     onUpdateAppConfig: (Boolean, String, Int) -> Unit,
     onSeedCloud: () -> Unit,
-    onLogOut: () -> Unit = {}
+    onLogOut: () -> Unit = {},
+    onCreateStaffAccount: ((String, String, String, String) -> Unit)? = null
 ) {
     val authSession = staffSession as? StaffSessionState.Authenticated
     if (authSession == null || !RoleGuard.canAccessAdmin(authSession.role, authSession.staff.disabled)) {
@@ -855,6 +856,13 @@ fun AdminPanelScreen(
                 onSaveStaffMember(s)
                 showAddStaff = false
                 editingStaff = null
+            },
+            onCreateStaff = onCreateStaffAccount?.let { creator ->
+                { userId, displayName, password, role ->
+                    creator(userId, displayName, password, role)
+                    showAddStaff = false
+                    editingStaff = null
+                }
             }
         )
     }

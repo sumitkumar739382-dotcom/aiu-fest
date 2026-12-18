@@ -720,6 +720,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onDeleteStaffMember = viewModel::deleteStaffMember,
                                         onUpdateAppConfig = viewModel::updateAppConfig,
                                         onSeedCloud = viewModel::seedSampleDataToCloud,
+                                        onCreateStaffAccount = viewModel::createStaffAccount,
                                         onLogOut = {
                                             viewModel.onStaffSignedOut()
                                             navController.navigate(FestRoutes.HOME) {
