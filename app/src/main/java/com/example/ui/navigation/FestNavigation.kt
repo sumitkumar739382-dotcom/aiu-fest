@@ -437,7 +437,13 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Image(
-                                painter = painterResource(id = R.drawable.official_header),
+                                painter = painterResource(
+                                    id = if (currentRoute == FestRoutes.HOME) {
+                                        R.drawable.official_header_home
+                                    } else {
+                                        R.drawable.official_header
+                                    }
+                                ),
                                 contentDescription = stringResource(R.string.app_name),
                                 modifier = Modifier.fillMaxWidth(),
                                 contentScale = ContentScale.FillWidth
