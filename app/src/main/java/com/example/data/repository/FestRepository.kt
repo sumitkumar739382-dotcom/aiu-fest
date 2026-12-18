@@ -797,12 +797,27 @@ class FestRepository(
     ): Result<Unit> = runCatching {
         val url = webAppUrl.trim()
         require(url.isNotBlank()) { "Google Drive Web App URL is not configured. Set it in Admin -> Gallery." }
+        val safeDay = day.coerceIn(1, 5)
+        val ext = fileName.substringAfterLast('.', "").lowercase().takeIf { it.length in 2..5 }
+            ?: when {
+                mimeType.contains("png", ignoreCase = true) -> "png"
+                mimeType.contains("webp", ignoreCase = true) -> "webp"
+                else -> "jpg"
+            }
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+        }.format(java.util.Date())
+        val slug = caption.trim().lowercase()
+            .replace(Regex("[^a-z0-9]+"), "_")
+            .trim('_')
+            .take(40)
+        val dayWiseFileName = if (slug.isNotEmpty()) "Day_${safeDay}_${stamp}_${slug}.$ext" else "Day_${safeDay}_${stamp}.$ext"
         val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
         val payload = JSONObject().apply {
-            put("fileName", fileName)
+            put("fileName", dayWiseFileName)
             put("mimeType", mimeType)
             put("base64", base64)
-            put("day", day.coerceIn(1, 5))
+            put("day", safeDay)
             put("caption", caption.trim())
             put("featured", featured)
         }

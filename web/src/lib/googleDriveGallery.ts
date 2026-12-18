@@ -30,6 +30,28 @@ function readFileAsBase64(file: File): Promise<string> {
   });
 }
 
+export function formatDayWiseFileName(originalName: string, mimeType: string, day: number, caption: string): string {
+  const safeDay = Math.min(5, Math.max(1, day || 1));
+  const extMatch = originalName.match(/\.([a-zA-Z0-9]{2,5})$/);
+  const ext = extMatch
+    ? extMatch[1].toLowerCase()
+    : mimeType.includes('png')
+      ? 'png'
+      : mimeType.includes('webp')
+        ? 'webp'
+        : 'jpg';
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const slug = caption
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
+  return slug ? `Day_${safeDay}_${stamp}_${slug}.${ext}` : `Day_${safeDay}_${stamp}.${ext}`;
+}
+
 export async function uploadImageToGoogleDrive(
   webAppUrl: string,
   file: File,
@@ -40,12 +62,14 @@ export async function uploadImageToGoogleDrive(
     throw new Error('Google Drive Web App URL is not configured. Set it in Admin -> Gallery.');
   }
   const base64 = await readFileAsBase64(file);
+  const mimeType = file.type || 'image/jpeg';
+  const dayWiseName = formatDayWiseFileName(file.name, mimeType, opts.day, opts.caption);
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
-      fileName: file.name,
-      mimeType: file.type || 'image/jpeg',
+      fileName: dayWiseName,
+      mimeType,
       base64,
       day: opts.day,
       caption: opts.caption,

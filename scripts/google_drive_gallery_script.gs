@@ -80,11 +80,25 @@ function doPost(e) {
     }
 
     const folder = getGalleryFolder_();
-    const fileName = payload.fileName || ('gallery_' + Date.now() + '.jpg');
-    const mimeType = payload.mimeType || 'image/jpeg';
     const day = Math.min(5, Math.max(1, Number(payload.day) || 1));
     const caption = String(payload.caption || '').trim();
     const featured = Boolean(payload.featured);
+    const mimeType = payload.mimeType || 'image/jpeg';
+
+    const rawName = String(payload.fileName || '');
+    const extMatch = rawName.match(/\.([a-zA-Z0-9]{2,5})$/);
+    const ext = extMatch
+      ? extMatch[1].toLowerCase()
+      : (mimeType.indexOf('png') >= 0 ? 'png' : (mimeType.indexOf('webp') >= 0 ? 'webp' : 'jpg'));
+    const stamp = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd_HHmmss');
+    const slug = caption
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 40);
+    const fileName = slug
+      ? ('Day_' + day + '_' + stamp + '_' + slug + '.' + ext)
+      : ('Day_' + day + '_' + stamp + '.' + ext);
 
     const bytes = Utilities.base64Decode(payload.base64);
     const blob = Utilities.newBlob(bytes, mimeType, fileName);
