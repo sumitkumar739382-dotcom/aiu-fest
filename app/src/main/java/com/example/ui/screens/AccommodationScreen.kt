@@ -119,16 +119,10 @@ private val HOSTELS = listOf(
         mapsUrl = "https://www.google.com/maps/search/?api=1&query=New+PG+Girls+Hostel+BHU"
     ),
     HostelInfo(
-        id = "new_intl_girls",
-        name = "New International Girls Hostel",
-        imageRes = R.drawable.hostel_new_intl_girls,
-        mapsUrl = "https://www.google.com/maps/search/?api=1&query=New+International+Girls+Hostel+BHU"
-    ),
-    HostelInfo(
-        id = "new_phd_girls",
-        name = "New Ph.D. Girls Hostel",
+        id = "nursing",
+        name = "Nursing Hostel",
         imageRes = null,
-        mapsUrl = "https://www.google.com/maps/search/?api=1&query=New+PhD+Girls+Hostel+BHU"
+        mapsUrl = "https://maps.app.goo.gl/3aXgJNcGLgA3Gq9M8"
     )
 )
 
@@ -171,7 +165,7 @@ fun AccommodationScreen(onBack: () -> Unit) {
                             trailing = "${HOSTELS.size}"
                         )
                         Text(
-                            text = "The following list compiles the 12 BHU hostels identified for the festival. Tap \"Open Google Maps\" to view the corresponding map search.",
+                            text = "The following list compiles the 11 BHU hostels identified for the festival. Tap \"Open Google Maps\" to view the corresponding map location.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )

@@ -71,15 +71,9 @@ const HOSTELS: HostelItem[] = [
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=New+PG+Girls+Hostel+BHU',
   },
   {
-    id: 'new_intl_girls',
-    name: 'New International Girls Hostel',
-    imageUrl: '/images/hostels/hostel_new_intl_girls.jpg',
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=New+International+Girls+Hostel+BHU',
-  },
-  {
-    id: 'new_phd_girls',
-    name: 'New Ph.D. Girls Hostel',
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=New+PhD+Girls+Hostel+BHU',
+    id: 'nursing',
+    name: 'Nursing Hostel',
+    mapsUrl: 'https://maps.app.goo.gl/3aXgJNcGLgA3Gq9M8',
   },
 ];
 
@@ -95,7 +89,7 @@ export const AccommodationPage: React.FC = () => {
 
       <div className="fest-card fest-card-secondary fest-card-pad stack-xs" style={{ fontSize: '0.88rem' }}>
         <div>
-          The following list compiles the 12 BHU hostels identified for the festival. Select <strong>Open Google Maps</strong> to view the corresponding map search.
+          The following list compiles the 11 BHU hostels identified for the festival. Select <strong>Open Google Maps</strong> to view the corresponding map location.
         </div>
         <div className="muted-text" style={{ fontSize: '0.82rem' }}>
           Note: The map links open Google Maps search results for each hostel name; they are not guaranteed to be individually verified map pins.
