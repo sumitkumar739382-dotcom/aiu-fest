@@ -162,7 +162,7 @@ class FestViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Loading)
 
     val driveGalleryUrl: StateFlow<String> = repository.observeDriveGalleryUrl()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), "")
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FestRepository.DEFAULT_DRIVE_GALLERY_URL)
 
     fun observePerformers(eventId: String): kotlinx.coroutines.flow.Flow<List<Performer>> =
         repository.observeEventPerformers(eventId)

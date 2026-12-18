@@ -216,7 +216,10 @@ export function observeGallery(onData: (items: GalleryItem[]) => void, onError: 
 }
 
 export function observeDriveGalleryUrl(onData: (url: string) => void): Unsubscribe {
-  const envDefault = String(import.meta.env.VITE_GDRIVE_UPLOAD_URL || '').trim();
+  const envDefault = String(
+    import.meta.env.VITE_GDRIVE_UPLOAD_URL ||
+      'https://script.google.com/macros/s/AKfycbw2NBJ1N4zywDC5E0DJuKJ31zG7Ty8ThakEPRoZULH7CHVfWwCxNWUOXzs82lfTb4WS/exec',
+  ).trim();
   if (!supabase) {
     onData(envDefault);
     return () => {};

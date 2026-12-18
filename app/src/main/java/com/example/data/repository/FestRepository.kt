@@ -712,8 +712,9 @@ class FestRepository(
     }
 
     fun observeDriveGalleryUrl(): Flow<String> {
-        if (!SupabaseRestClient.isConfigured) return flow { emit("") }
-        var lastKnown = ""
+        val defaultUrl = DEFAULT_DRIVE_GALLERY_URL
+        if (!SupabaseRestClient.isConfigured) return flow { emit(defaultUrl) }
+        var lastKnown = defaultUrl
         return observeSupabasePolling {
             val row = SupabaseRestClient.fetchSingleOrThrow(
                 table = "app_config",
@@ -722,7 +723,7 @@ class FestRepository(
                 useAnonOnly = true
             )
             val valueMap = row?.get("value") as? Map<*, *>
-            val url = valueMap?.get("webAppUrl")?.toString().orEmpty().trim()
+            val url = valueMap?.get("webAppUrl")?.toString().orEmpty().trim().ifBlank { defaultUrl }
             lastKnown = url
             url
         }.catch { err ->
@@ -873,9 +874,11 @@ class FestRepository(
         writeAuditLog("DELETE_GALLERY_IMAGE", "gallery_images/$id")
     }
 
-    private companion object {
-        val LEGACY_SPANDAN_EVENT_ID_REGEX = Regex("^ev_[a-z_]+$")
-        val LEGACY_SPANDAN_VENUE_IDS = setOf(
+    companion object {
+        const val DEFAULT_DRIVE_GALLERY_URL =
+            "https://script.google.com/macros/s/AKfycbw2NBJ1N4zywDC5E0DJuKJ31zG7Ty8ThakEPRoZULH7CHVfWwCxNWUOXzs82lfTb4WS/exec"
+        private val LEGACY_SPANDAN_EVENT_ID_REGEX = Regex("^ev_[a-z_]+$")
+        private val LEGACY_SPANDAN_VENUE_IDS = setOf(
             "amphitheatre",
             "amphitheatre_ground",
             "malaviya_bhawan",
