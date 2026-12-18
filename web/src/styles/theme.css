@@ -1460,3 +1460,7 @@ p.prose-block {
     align-self: flex-start;
   }
 }
+
+html, body {
+  overflow-x: clip;
+}
