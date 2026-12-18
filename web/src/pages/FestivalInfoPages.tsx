@@ -44,8 +44,6 @@ export const CommitteePage: React.FC = () => {
     { roleTitle: 'Organising Secretary', member: comm.organisingSecretary },
     { roleTitle: 'Cultural Co-ordinator', member: comm.culturalCoordinator },
     { roleTitle: 'Joint Secretary', member: comm.jointSecretary },
-    { roleTitle: 'Student Counsellor', member: { name: 'Shri Nityanand Tiwari', role: 'Dean of Students Office' } },
-    { roleTitle: 'Office Bearer', member: { name: 'Dr. Sanjeev Kumar Ranjan', role: 'Dean of Students Office' } },
   ].filter((x) => x.member.name);
 
   const filteredCore = useMemo(

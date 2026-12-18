@@ -1182,14 +1182,16 @@
   }
  ],
  "committee": {
-  "keyOfficeBearers": [
+  "coreCommittee": [
    {
     "name": "Shri Nityanand Tiwari",
-    "role": "Student Counsellor, Dean of Students Office"
+    "department": "Dean of Students Office",
+    "responsibility": "Student Counsellor, Dean of Students Office"
    },
    {
     "name": "Dr. Sanjeev Kumar Ranjan",
-    "role": "Dean of Students Office"
+    "department": "Dean of Students Office",
+    "responsibility": "Dean of Students Office"
    }
   ]
  }
