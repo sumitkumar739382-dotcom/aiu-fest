@@ -40,7 +40,8 @@ function subscribeTable<T>(
     const { data, error } = await supabase!.from(table).select('*').order(orderBy, { ascending: true });
     if (!active) return;
     if (error) {
-      onError?.(translateSupabaseError(error));
+      console.error('[Supabase]', table, error);
+      onError?.(`${translateSupabaseError(error)} (${error.message || error.code || 'unknown'})`);
       return;
     }
     onData((data || []).map(mapper));
@@ -93,7 +94,8 @@ export function observePerformers(
       .order('position', { ascending: true });
     if (!active) return;
     if (error) {
-      onError?.(translateSupabaseError(error));
+      console.error('[Supabase]', table, error);
+      onError?.(`${translateSupabaseError(error)} (${error.message || error.code || 'unknown'})`);
       return;
     }
     onData(
