@@ -53,7 +53,6 @@ import com.example.data.model.Performer
 import com.example.data.model.StaffMember
 import com.example.data.model.Venue
 import com.example.data.repository.SupabaseRestClient
-import com.example.ui.components.BhuCampusMapWithPin
 import com.example.ui.components.FestCard
 import com.example.ui.theme.FestDimens
 import com.example.ui.theme.FestSpacing

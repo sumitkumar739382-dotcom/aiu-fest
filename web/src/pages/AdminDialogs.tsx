@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Edit2, Plus, Trash2 } from 'lucide-react';
 import { observePerformers } from '../lib/festRepository';
-import { BhuCampusMap } from '../components/CommonUI';
 import { getRoleDisplayName, isSuperAdminRole, type Contingent, type FestEvent, type Notice, type Performer, type StaffMember, type Venue } from '../types/fest';
 
 export const EventEditorModal: React.FC<{
@@ -321,25 +320,9 @@ export const VenueEditorModal: React.FC<{
   const [lat, setLat] = useState(String(initial?.lat || 25.2677));
   const [lng, setLng] = useState(String(initial?.lng || 82.9913));
   const [howToReach, setHowToReach] = useState(initial?.howToReach || '');
-  const [mapX, setMapX] = useState(initial?.mapX ?? 0.5);
-  const [mapY, setMapY] = useState(initial?.mapY ?? 0.5);
+  const [mapX] = useState(initial?.mapX ?? 0.5);
+  const [mapY] = useState(initial?.mapY ?? 0.5);
   const [saving, setSaving] = useState(false);
-
-  const previewVenue: Venue = {
-    id: initial?.id || 'preview',
-    description: initial?.description || '',
-    capacity: initial?.capacity || 0,
-    facilities: initial?.facilities || [],
-    liveStatus: initial?.liveStatus || 'Open',
-    lat: initial?.lat || 25.2677,
-    lng: initial?.lng || 82.9913,
-    howToReach: initial?.howToReach || '',
-    directions: initial?.directions || [],
-    name: name || 'Venue Pin',
-    mapX,
-    mapY,
-    hasCoordinates: true,
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -407,18 +390,6 @@ export const VenueEditorModal: React.FC<{
         <div>
           <label className="field-label">How to reach</label>
           <textarea className="textarea-field" rows={2} value={howToReach} onChange={(e) => setHowToReach(e.target.value)} />
-        </div>
-        <div>
-          <label className="field-label">
-            Click on map to place pin ({mapX.toFixed(2)}, {mapY.toFixed(2)})
-          </label>
-          <BhuCampusMap
-            focusedVenue={previewVenue}
-            onMapTap={(x, y) => {
-              setMapX(x);
-              setMapY(y);
-            }}
-          />
         </div>
         <div className="row-between">
           <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
