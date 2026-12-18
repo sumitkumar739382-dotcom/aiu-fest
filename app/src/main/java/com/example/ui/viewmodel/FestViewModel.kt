@@ -664,6 +664,14 @@ class FestViewModel(
         }
     }
 
+    fun resetStaffPassword(staffId: String, newPassword: String) = requireDeveloperAction {
+        repository.resetStaffPassword(staffId, newPassword).onSuccess {
+            _snackbarMessages.tryEmit("Staff password reset successfully")
+        }.onFailure { err ->
+            _snackbarMessages.tryEmit(err.localizedMessage ?: "Failed to reset password")
+        }
+    }
+
     fun deleteStaffMember(staffId: String) = requireDeveloperAction {
         repository.deleteStaffMember(staffId).onSuccess {
             _snackbarMessages.tryEmit("Staff account removed")

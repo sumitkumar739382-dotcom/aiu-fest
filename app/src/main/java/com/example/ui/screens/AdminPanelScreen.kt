@@ -135,7 +135,8 @@ fun AdminPanelScreen(
     onUpdateAppConfig: (Boolean, String, Int) -> Unit,
     onSeedCloud: () -> Unit,
     onLogOut: () -> Unit = {},
-    onCreateStaffAccount: ((String, String, String, String) -> Unit)? = null
+    onCreateStaffAccount: ((String, String, String, String) -> Unit)? = null,
+    onResetStaffPassword: ((String, String) -> Unit)? = null
 ) {
     val authSession = staffSession as? StaffSessionState.Authenticated
     if (authSession == null || !RoleGuard.canAccessAdmin(authSession.role, authSession.staff.disabled)) {
@@ -234,6 +235,8 @@ fun AdminPanelScreen(
     var showNoticeDialog by remember { mutableStateOf(false) }
     var showAddContingent by remember { mutableStateOf(false) }
     var editingStaff by remember { mutableStateOf<StaffMember?>(null) }
+    var resettingStaff by remember { mutableStateOf<StaffMember?>(null) }
+    var deletingStaffConfirm by remember { mutableStateOf<StaffMember?>(null) }
     var showAddStaff by remember { mutableStateOf(false) }
     var showLogoutConfirmDialog by remember { mutableStateOf(false) }
 
@@ -705,7 +708,7 @@ fun AdminPanelScreen(
                                 borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
                             ) {
                                 Text(
-                                    text = "Password Reset Policy: ${stringResource(R.string.ask_dev_reset_hint)} (admin/reset_password.js). Passwords cannot be viewed or reset from the app.",
+                                    text = "Super Admins can create fellow admin accounts, update roles/status, reset another admin's password, or delete non-self accounts below.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.padding(FestSpacing.sm)
@@ -744,8 +747,13 @@ fun AdminPanelScreen(
                                         IconButton(onClick = { editingStaff = member }) {
                                             Icon(Icons.Sharp.Edit, contentDescription = "Edit staff")
                                         }
+                                        if (!isSelf && onResetStaffPassword != null) {
+                                            IconButton(onClick = { resettingStaff = member }) {
+                                                Icon(Icons.Sharp.LockReset, contentDescription = "Reset password")
+                                            }
+                                        }
                                         if (!isSelf && !isLastActiveDev) {
-                                            IconButton(onClick = { onDeleteStaffMember(member.id) }) {
+                                            IconButton(onClick = { deletingStaffConfirm = member }) {
                                                 Icon(Icons.Sharp.Delete, contentDescription = "Delete staff")
                                             }
                                         }
@@ -862,6 +870,43 @@ fun AdminPanelScreen(
                     creator(userId, displayName, password, role)
                     showAddStaff = false
                     editingStaff = null
+                }
+            }
+        )
+    }
+
+    resettingStaff?.let { targetStaff ->
+        ResetStaffPasswordDialog(
+            target = targetStaff,
+            onDismiss = { resettingStaff = null },
+            onReset = { staffId, newPassword ->
+                onResetStaffPassword?.invoke(staffId, newPassword)
+                resettingStaff = null
+            }
+        )
+    }
+
+    deletingStaffConfirm?.let { targetStaff ->
+        AlertDialog(
+            onDismissRequest = { deletingStaffConfirm = null },
+            shape = FestDimens.CardShape,
+            title = { Text("Delete Staff Account?") },
+            text = {
+                Text("Remove ${targetStaff.displayName} (${targetStaff.userId})? This permanently revokes their login.")
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingStaffConfirm = null }) {
+                    Text(stringResource(R.string.cancel_button))
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDeleteStaffMember(targetStaff.id)
+                        deletingStaffConfirm = null
+                    }
+                ) {
+                    Text("Delete")
                 }
             }
         )

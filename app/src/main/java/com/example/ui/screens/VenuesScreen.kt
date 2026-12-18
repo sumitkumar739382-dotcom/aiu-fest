@@ -3,6 +3,7 @@ package com.example.ui.screens
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -554,6 +555,34 @@ fun VenueDetailScreen(
     }
 }
 
+internal fun isAllowedMapsEmbedUri(uri: Uri?): Boolean {
+    if (uri == null || uri.scheme?.lowercase() != "https") return false
+    val host = uri.host?.lowercase().orEmpty()
+    val path = uri.path.orEmpty()
+    return when {
+        host == "maps.google.com" -> true
+        host == "google.com" || host == "www.google.com" -> path == "/maps" || path.startsWith("/maps/")
+        else -> false
+    }
+}
+
+private fun handleMapsWebViewNavigation(view: WebView?, uri: Uri?): Boolean {
+    if (uri == null) return true
+    if (isAllowedMapsEmbedUri(uri)) {
+        return false
+    }
+    val scheme = uri.scheme?.lowercase()
+    if (scheme == "https" || scheme == "geo") {
+        runCatching {
+            val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            view?.context?.startActivity(intent)
+        }
+    }
+    return true
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 internal fun GoogleMapsEmbedView(query: String, modifier: Modifier = Modifier) {
@@ -562,13 +591,36 @@ internal fun GoogleMapsEmbedView(query: String, modifier: Modifier = Modifier) {
         factory = { ctx ->
             WebView(ctx).apply {
                 settings.javaScriptEnabled = true
-                webViewClient = WebViewClient()
-                loadUrl(embedUrl)
+                settings.domStorageEnabled = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
+                webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: WebResourceRequest?
+                    ): Boolean = handleMapsWebViewNavigation(view, request?.url)
+
+                    @Deprecated("Deprecated in Java")
+                    @Suppress("DEPRECATION")
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        url: String?
+                    ): Boolean = handleMapsWebViewNavigation(view, url?.let(Uri::parse))
+                }
+                val parsed = Uri.parse(embedUrl)
+                if (isAllowedMapsEmbedUri(parsed)) {
+                    tag = embedUrl
+                    loadUrl(embedUrl)
+                }
             }
         },
         update = { webView ->
-            if (webView.url != embedUrl) {
-                webView.loadUrl(embedUrl)
+            if (webView.tag != embedUrl) {
+                val parsed = Uri.parse(embedUrl)
+                if (isAllowedMapsEmbedUri(parsed)) {
+                    webView.tag = embedUrl
+                    webView.loadUrl(embedUrl)
+                }
             }
         },
         modifier = modifier

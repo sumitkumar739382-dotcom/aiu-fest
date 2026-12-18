@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, CloudUpload, Edit2, LogOut, Plus, Search, Trash2 } from 'lucide-react';
+import { Clock, CloudUpload, Edit2, KeyRound, LogOut, Plus, Search, Trash2 } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { APP_VERSION_CODE } from '../i18n/strings';
 import {
@@ -12,6 +12,7 @@ import {
   deleteStaffMember,
   postNotice,
   reorderPerformers,
+  resetStaffPassword,
   seedSampleDataToCloud,
   updateAppConfig,
   upsertContingent,
@@ -27,6 +28,7 @@ import {
   EventEditorModal,
   NoticeComposerModal,
   PerformerScheduleManagerModal,
+  ResetStaffPasswordModal,
   StaffEditorModal,
   VenueEditorModal,
 } from './AdminDialogs';
@@ -87,6 +89,7 @@ export const AdminPage: React.FC = () => {
   const [showNoticeModal, setShowNoticeModal] = useState(false);
   const [showContingentModal, setShowContingentModal] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
+  const [resettingStaff, setResettingStaff] = useState<StaffMember | null>(null);
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
@@ -410,7 +413,7 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <div className="fest-card fest-card-secondary fest-card-pad" style={{ fontSize: '0.86rem' }}>
-            Password Reset Policy: {strings.ask_dev_reset_hint} (admin/reset_password.js). Passwords cannot be viewed or reset from the app.
+            Super Admins can create fellow admin accounts, update roles/status, reset another admin's password, or delete non-self staff accounts below.
           </div>
 
           <h3 style={{ margin: 0 }}>Staff Accounts ({staffList.length})</h3>
@@ -428,14 +431,37 @@ export const AdminPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="row-center">
-                    <button type="button" className="icon-btn" onClick={() => setEditingStaff(m)}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      title="Edit role & status"
+                      aria-label="Edit role & status"
+                      onClick={() => setEditingStaff(m)}
+                    >
                       <Edit2 size={17} />
                     </button>
+                    {!isSelf && (
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        title="Reset password"
+                        aria-label="Reset password"
+                        onClick={() => setResettingStaff(m)}
+                      >
+                        <KeyRound size={17} />
+                      </button>
+                    )}
                     {!isSelf && !isLastActiveDev && (
                       <button
                         type="button"
                         className="icon-btn"
-                        onClick={() => runAction(() => deleteStaffMember(m.id), 'Staff record deleted')}
+                        title="Delete staff account"
+                        aria-label="Delete staff account"
+                        onClick={() => {
+                          if (window.confirm(`Delete staff account "${m.displayName}" (${m.userId})? This removes their login permanently.`)) {
+                            runAction(() => deleteStaffMember(m.id), 'Staff account deleted');
+                          }
+                        }}
                       >
                         <Trash2 size={17} />
                       </button>
@@ -546,6 +572,20 @@ export const AdminPage: React.FC = () => {
             );
             setShowAddStaff(false);
             setEditingStaff(null);
+          }}
+        />
+      )}
+
+      {resettingStaff && (
+        <ResetStaffPasswordModal
+          target={resettingStaff}
+          onClose={() => setResettingStaff(null)}
+          onReset={async (staffId, newPassword) => {
+            await runAction(
+              () => resetStaffPassword(staffId, newPassword),
+              `Password reset for ${resettingStaff.userId}`,
+            );
+            setResettingStaff(null);
           }}
         />
       )}

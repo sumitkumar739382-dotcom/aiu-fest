@@ -721,6 +721,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onUpdateAppConfig = viewModel::updateAppConfig,
                                         onSeedCloud = viewModel::seedSampleDataToCloud,
                                         onCreateStaffAccount = viewModel::createStaffAccount,
+                                        onResetStaffPassword = viewModel::resetStaffPassword,
                                         onLogOut = {
                                             viewModel.onStaffSignedOut()
                                             navController.navigate(FestRoutes.HOME) {

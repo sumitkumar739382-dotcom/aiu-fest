@@ -736,3 +736,79 @@ fun StaffEditorDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
+
+@Composable
+fun ResetStaffPasswordDialog(
+    target: StaffMember,
+    onDismiss: () -> Unit,
+    onReset: (staffId: String, newPassword: String) -> Unit
+) {
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+
+    val tooShort = newPassword.isNotEmpty() && newPassword.length < 8
+    val mismatch = confirmPassword.isNotEmpty() && newPassword != confirmPassword
+    val canSubmit = newPassword.length >= 8 && newPassword == confirmPassword
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = FestDimens.CardShape,
+        title = { Text("Reset Admin Password") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+            ) {
+                Text(
+                    text = "Account: ${target.displayName} (${target.userId})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = { Text("New Temporary Password (min 8 chars)") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    isError = tooShort,
+                    singleLine = true,
+                    shape = FestDimens.CardShape
+                )
+                if (tooShort) {
+                    Text(
+                        text = "Password must be at least 8 characters.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                OutlinedTextField(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it },
+                    label = { Text("Confirm Password") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    isError = mismatch,
+                    singleLine = true,
+                    shape = FestDimens.CardShape
+                )
+                if (mismatch) {
+                    Text(
+                        text = "Passwords do not match.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                Text(
+                    text = "Active sessions for this account will be signed out and they will be asked to choose a new password on next sign-in.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = canSubmit,
+                onClick = { onReset(target.id, newPassword) }
+            ) { Text("Reset Password") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}

@@ -492,10 +492,21 @@ export async function upsertStaffMember(staff: StaffMember) {
   if (error) throw new Error(translateSupabaseError(error));
 }
 
+export async function resetStaffPassword(staffId: string, newPassword: string) {
+  if (!supabase) throw new Error('Supabase is not configured');
+  const { error } = await supabase.rpc('reset_staff_password', {
+    p_staff_id: staffId,
+    p_new_password: newPassword,
+  });
+  if (error) throw new Error(error.message || translateSupabaseError(error));
+}
+
 export async function deleteStaffMember(staffId: string) {
   if (!supabase) throw new Error('Supabase is not configured');
-  const { error } = await supabase.from('staff').delete().eq('id', staffId);
-  if (error) throw new Error(translateSupabaseError(error));
+  const { error } = await supabase.rpc('delete_staff_account', {
+    p_staff_id: staffId,
+  });
+  if (error) throw new Error(error.message || translateSupabaseError(error));
 }
 
 export async function updateAppConfig(maintenanceMode: boolean, bannerMessage: string, minSupportedVersionCode: number) {

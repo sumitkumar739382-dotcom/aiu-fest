@@ -1689,6 +1689,33 @@ class FestRepository(
         }
     }
 
+    suspend fun resetStaffPassword(staffId: String, newPassword: String): Result<Unit> {
+        val actorUid = requireUserId()
+        if (staffId == actorUid) {
+            return Result.failure(IllegalStateException("Use Change Password to update your own password."))
+        }
+        if (newPassword.length < 8) {
+            return Result.failure(IllegalArgumentException("Password must be at least 8 characters."))
+        }
+        if (!SupabaseRestClient.isConfigured) {
+            return Result.failure(IllegalStateException("Staff password reset requires Supabase backend."))
+        }
+        val body = JSONObject().apply {
+            put("p_staff_id", staffId)
+            put("p_new_password", newPassword)
+        }
+        return try {
+            SupabaseRestClient.callRpc("reset_staff_password", body)
+            writeAuditLog("RESET_STAFF_PASSWORD", "staff/$staffId")
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val msg = (e as? SupabaseHttpException)?.message ?: SupabaseMappers.translateError(e)
+            Result.failure(Exception(msg, e))
+        }
+    }
+
     suspend fun deleteStaffMember(staffId: String): Result<Unit> {
         val actorUid = requireUserId()
         if (staffId == actorUid) {
@@ -1710,13 +1737,17 @@ class FestRepository(
                 if (wasActiveSuper && remainingActiveSupers == 0) {
                     return Result.failure(IllegalStateException("Cannot delete the last active Super Admin."))
                 }
-                SupabaseRestClient.deleteRows("staff", "id", staffId)
-                writeAuditLog("DELETE_STAFF", "staff/$staffId")
+                SupabaseRestClient.callRpc(
+                    "delete_staff_account",
+                    JSONObject().put("p_staff_id", staffId)
+                )
+                writeAuditLog("DELETE_STAFF", "staff/$staffId", target?.userId)
                 Result.success(Unit)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Result.failure(Exception(SupabaseMappers.translateError(e), e))
+                val msg = (e as? SupabaseHttpException)?.message ?: SupabaseMappers.translateError(e)
+                Result.failure(Exception(msg, e))
             }
         }
         val docRef = requireDb().collection("staff").document(staffId)

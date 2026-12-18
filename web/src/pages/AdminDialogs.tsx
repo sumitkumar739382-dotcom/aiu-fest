@@ -605,13 +605,13 @@ export const StaffEditorModal: React.FC<{
         </div>
         {!initial && (
           <div>
-            <label className="field-label">Password (min 6 characters) *</label>
+            <label className="field-label">Password (min 8 characters) *</label>
             <input
               type="password"
               className="input-field"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              minLength={6}
+              minLength={8}
               required
             />
           </div>
@@ -621,7 +621,7 @@ export const StaffEditorModal: React.FC<{
           <input className="input-field" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
         </div>
         <div>
-          <label className="field-label">Role (enforced in Firestore)</label>
+          <label className="field-label">Role (enforced in Supabase)</label>
           <div className="chip-row">
             {(['official', 'organiser', 'super_admin', 'developer'] as const).map((r) => (
               <button
@@ -664,12 +664,89 @@ export const StaffEditorModal: React.FC<{
               saving ||
               userId.trim().length < 2 ||
               displayName.trim().length < 2 ||
-              (!initial && !uid.trim()) ||
+              (!initial && (onCreate ? password.length < 8 : !uid.trim())) ||
               invalidSelf ||
               invalidLastDev
             }
           >
             {saving ? 'Saving…' : 'Save'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export const ResetStaffPasswordModal: React.FC<{
+  target: StaffMember;
+  onClose: () => void;
+  onReset: (staffId: string, newPassword: string) => Promise<void>;
+}> = ({ target, onClose, onReset }) => {
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const tooShort = newPassword.length > 0 && newPassword.length < 8;
+  const mismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
+  const canSubmit = !saving && newPassword.length >= 8 && newPassword === confirmPassword;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setSaving(true);
+    try {
+      await onReset(target.id, newPassword);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <form className="modal-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
+        <h3 style={{ margin: 0 }}>Reset Admin Password</h3>
+        <div className="muted-text" style={{ fontSize: '0.86rem' }}>
+          Account: <strong>{target.displayName}</strong> ({target.userId})
+        </div>
+        <div>
+          <label className="field-label">New Temporary Password (min 8 characters) *</label>
+          <input
+            type="password"
+            className="input-field"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            minLength={8}
+            required
+          />
+          {tooShort && (
+            <div style={{ color: 'var(--alert-crimson)', fontSize: '0.78rem', marginTop: 3 }}>
+              Password must be at least 8 characters.
+            </div>
+          )}
+        </div>
+        <div>
+          <label className="field-label">Confirm Password *</label>
+          <input
+            type="password"
+            className="input-field"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            minLength={8}
+            required
+          />
+          {mismatch && (
+            <div style={{ color: 'var(--alert-crimson)', fontSize: '0.78rem', marginTop: 3 }}>
+              Passwords do not match.
+            </div>
+          )}
+        </div>
+        <div className="muted-text" style={{ fontSize: '0.8rem' }}>
+          Existing sessions for this user will be signed out and they will be prompted to set a new password on next login.
+        </div>
+        <div className="row-between">
+          <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
+            {saving ? 'Resetting…' : 'Reset Password'}
           </button>
         </div>
       </form>
