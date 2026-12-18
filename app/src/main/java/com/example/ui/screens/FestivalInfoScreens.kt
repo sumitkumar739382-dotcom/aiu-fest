@@ -77,7 +77,15 @@ fun CommitteeScreen(
             "Patron" to comm.patron,
             "Organising Secretary" to comm.organisingSecretary,
             "Cultural Co-ordinator" to comm.culturalCoordinator,
-            "Joint Secretary" to comm.jointSecretary
+            "Joint Secretary" to comm.jointSecretary,
+            "Student Counsellor" to com.example.data.model.CommitteeOfficer(
+                name = "Shri Nityanand Tiwari",
+                role = "Dean of Students Office"
+            ),
+            "Office Bearer" to com.example.data.model.CommitteeOfficer(
+                name = "Dr. Sanjeev Kumar Ranjan",
+                role = "Dean of Students Office"
+            )
         ).filter { it.second.name.isNotBlank() }
     }
 
