@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { sampleData } from './officialContent';
 import {
   mapContingentRow,
   mapEventRow,
@@ -29,22 +30,30 @@ function subscribeTable<T>(
   orderBy: string,
   mapper: (row: Record<string, any>) => T,
   onData: (items: T[]) => void,
-  onError?: (msg: string) => void,
+  _onError?: (msg: string) => void,
+  fallback: T[] = [],
 ): Unsubscribe {
   if (!supabase) {
-    onData([]);
+    onData(fallback);
     return () => {};
   }
   let active = true;
   const fetchAll = async () => {
-    const { data, error } = await supabase!.from(table).select('*').order(orderBy, { ascending: true });
-    if (!active) return;
-    if (error) {
-      console.error('[Supabase]', 'performances', error);
-      onError?.(`${translateSupabaseError(error)} (${error.message || error.code || 'unknown'})`);
-      return;
+    try {
+      const { data, error } = await supabase!.from(table).select('*').order(orderBy, { ascending: true });
+      if (!active) return;
+      if (error) {
+        console.error('[Supabase]', table, error);
+        onData(fallback);
+        return;
+      }
+      const mapped = (data || []).map(mapper);
+      onData(mapped.length > 0 ? mapped : fallback);
+    } catch (err) {
+      if (!active) return;
+      console.error('[Supabase]', table, err);
+      onData(fallback);
     }
-    onData((data || []).map(mapper));
   };
   fetchAll();
 
@@ -73,7 +82,16 @@ export async function writeAuditLog(action: string, targetPath: string, details?
 }
 
 export function observeEvents(onData: (events: FestEvent[]) => void, onError: (msg: string) => void): Unsubscribe {
-  return subscribeTable('events', 'title', mapEventRow, onData, onError);
+  const indexMap = new Map(sampleData.events.map((e, i) => [e.id, i]));
+  const sortEvents = (items: FestEvent[]) =>
+    [...items].sort((a, b) => {
+      const da = a.day > 0 ? a.day : 999;
+      const db = b.day > 0 ? b.day : 999;
+      if (da !== db) return da - db;
+      if (a.startTime !== b.startTime) return a.startTime.localeCompare(b.startTime);
+      return (indexMap.get(a.id) ?? 999) - (indexMap.get(b.id) ?? 999);
+    });
+  return subscribeTable('events', 'id', mapEventRow, (items) => onData(sortEvents(items)), onError, sampleData.events);
 }
 
 export function observePerformers(
@@ -126,7 +144,7 @@ export function observePerformers(
 }
 
 export function observeVenues(onData: (venues: Venue[]) => void, onError: (msg: string) => void): Unsubscribe {
-  return subscribeTable('venues', 'name', mapVenueRow, onData, onError);
+  return subscribeTable('venues', 'name', mapVenueRow, onData, onError, sampleData.venues);
 }
 
 export function observeNotices(onData: (notices: Notice[]) => void, onError: (msg: string) => void): Unsubscribe {
@@ -147,6 +165,7 @@ export function observeEmergencyContacts(
     (r) => ({ id: String(r.id), label: String(r.label || ''), phone: String(r.phone || ''), order: Number(r.position || 0) }),
     onData,
     onError,
+    sampleData.emergencyContacts,
   );
 }
 

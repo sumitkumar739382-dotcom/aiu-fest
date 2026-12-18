@@ -2,7 +2,16 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 export const STAFF_SYNTHETIC_EMAIL_DOMAIN = 'staff.aiufest.local';
 
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
+const supabaseUrl = (() => {
+  if (!rawUrl) return '';
+  try {
+    const parsed = new URL(rawUrl);
+    return `${parsed.protocol}//${parsed.host}`;
+  } catch {
+    return rawUrl.replace(/\/+$/, '').replace(/\/rest\/v1.*$/i, '');
+  }
+})();
 const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '';
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);

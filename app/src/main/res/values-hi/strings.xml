@@ -119,7 +119,7 @@
     <string name="empty_state_title">घोषणा होना बाकी है</string>
     <string name="error_state_title">अपडेट लोड नहीं हो सके</string>
     <string name="empty_results">कोई मेल खाती जानकारी नहीं मिली। फ़िल्टर हटाकर या दूसरा शब्द खोजकर देखें।</string>
-    <string name="to_be_announced">To be announced</string>
+    <string name="to_be_announced">घोषित किया जाना बाकी</string>
     <string name="schedule_publish_soon">दिन-वार समय-सारणी: घोषित किया जाना बाकी (To be announced)</string>
     <string name="venues_publish_soon">स्थल विवरण: घोषित किया जाना बाकी (To be announced)</string>
     <string name="notices_publish_soon">आधिकारिक सूचनाएँ: घोषित किया जाना बाकी (To be announced)</string>

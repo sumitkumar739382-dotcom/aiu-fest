@@ -1,45 +1,53 @@
 import type { Contingent, FestEvent, Notice, Venue } from '../types/fest';
+import { sampleData } from './officialContent';
+
+const bundledVenuesById = new Map(sampleData.venues.map((v) => [v.id, v]));
+const bundledEventsById = new Map(sampleData.events.map((e) => [e.id, e]));
 
 export function mapVenueRow(row: Record<string, any>): Venue {
+  const id = String(row.id || '');
+  const bundled = bundledVenuesById.get(id);
   return {
-    id: String(row.id || ''),
-    name: String(row.name || ''),
-    description: String(row.description || ''),
-    capacity: typeof row.capacity === 'number' ? row.capacity : 0,
-    facilities: Array.isArray(row.facilities) ? row.facilities.map(String) : [],
-    liveStatus: String(row.live_status || 'Open'),
-    lat: 0,
-    lng: 0,
-    mapX: 0,
-    mapY: 0,
-    howToReach: String(row.how_to_reach || ''),
-    mapsUrl: row.maps_url ? String(row.maps_url) : undefined,
-    directions: Array.isArray(row.directions) ? row.directions : [],
+    id,
+    name: String(row.name || bundled?.name || ''),
+    description: String(row.description || bundled?.description || ''),
+    capacity: typeof row.capacity === 'number' ? row.capacity : (bundled?.capacity ?? 0),
+    facilities: Array.isArray(row.facilities) && row.facilities.length > 0 ? row.facilities.map(String) : (bundled?.facilities ?? []),
+    liveStatus: String(row.live_status || bundled?.liveStatus || 'Open'),
+    lat: typeof row.lat === 'number' ? row.lat : (bundled?.lat ?? 0),
+    lng: typeof row.lng === 'number' ? row.lng : (bundled?.lng ?? 0),
+    mapX: typeof row.map_x === 'number' ? row.map_x : (bundled?.mapX ?? 0),
+    mapY: typeof row.map_y === 'number' ? row.map_y : (bundled?.mapY ?? 0),
+    howToReach: String(row.how_to_reach || bundled?.howToReach || ''),
+    mapsUrl: row.maps_url ? String(row.maps_url) : bundled?.mapsUrl,
+    directions: Array.isArray(row.directions) && row.directions.length > 0 ? row.directions : (bundled?.directions ?? []),
   };
 }
 
 export function mapEventRow(row: Record<string, any>): FestEvent {
+  const id = String(row.id || '');
+  const bundled = bundledEventsById.get(id);
   return {
-    id: String(row.id || ''),
-    title: String(row.title || ''),
-    hindiName: String(row.hindi_name || ''),
-    category: String(row.category || 'Music'),
-    description: String(row.description || ''),
-    rules: String(row.rules || ''),
-    judgingCriteria: String(row.judging_criteria || ''),
-    day: 0,
-    startTime: '',
-    venueId: '',
-    maxParticipants: Number(row.max_participants || 0),
-    maxAccompanists: Number(row.max_accompanists || 0),
-    maxTotal: Number(row.max_total || 0),
-    minMinutes: Number(row.min_minutes || 0),
-    maxMinutes: Number(row.max_minutes || 0),
-    durationMin: 0,
-    setupMinutes: Number(row.setup_minutes || 0),
-    entriesPerUniversity: Number(row.entries_per_university || 1),
-    coordinatorName: String(row.venue_coordinator_name || ''),
-    coordinatorPhone: String(row.venue_coordinator_phone || ''),
+    id,
+    title: String(row.title || bundled?.title || ''),
+    hindiName: String(row.hindi_name || bundled?.hindiName || ''),
+    category: String(row.category || bundled?.category || 'Music'),
+    description: String(row.description || bundled?.description || ''),
+    rules: String(row.rules || bundled?.rules || ''),
+    judgingCriteria: String(row.judging_criteria || bundled?.judgingCriteria || ''),
+    day: bundled?.day ?? 0,
+    startTime: bundled?.startTime ?? '',
+    venueId: bundled?.venueId ?? '',
+    maxParticipants: Number(row.max_participants ?? bundled?.maxParticipants ?? 0),
+    maxAccompanists: Number(row.max_accompanists ?? bundled?.maxAccompanists ?? 0),
+    maxTotal: Number(row.max_total ?? bundled?.maxTotal ?? 0),
+    minMinutes: Number(row.min_minutes ?? bundled?.minMinutes ?? 0),
+    maxMinutes: Number(row.max_minutes ?? bundled?.maxMinutes ?? 0),
+    durationMin: bundled?.durationMin ?? 0,
+    setupMinutes: Number(row.setup_minutes ?? bundled?.setupMinutes ?? 0),
+    entriesPerUniversity: Number(row.entries_per_university ?? bundled?.entriesPerUniversity ?? 1),
+    coordinatorName: String(row.venue_coordinator_name || bundled?.coordinatorName || ''),
+    coordinatorPhone: String(row.venue_coordinator_phone || bundled?.coordinatorPhone || ''),
   };
 }
 
