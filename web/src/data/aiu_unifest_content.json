@@ -1160,6 +1160,16 @@
     "name": "Prof. Abhimanyu Singh",
     "department": "Physical Education, Faculty of Arts",
     "responsibility": "Chairperson, Cultural Procession Committee"
+   },
+   {
+    "name": "Shri Nityanand Tiwari",
+    "department": "Dean of Students Office",
+    "responsibility": "Student Counsellor, Dean of Students Office"
+   },
+   {
+    "name": "Dr. Sanjeev Kumar Ranjan",
+    "department": "Dean of Students Office",
+    "responsibility": "Dean of Students Office"
    }
   ]
  },
@@ -1180,19 +1190,5 @@
    "name": "Raj Srivastava",
    "details": "M.Sc. Computer Science, 1st Year"
   }
- ],
- "committee": {
-  "coreCommittee": [
-   {
-    "name": "Shri Nityanand Tiwari",
-    "department": "Dean of Students Office",
-    "responsibility": "Student Counsellor, Dean of Students Office"
-   },
-   {
-    "name": "Dr. Sanjeev Kumar Ranjan",
-    "department": "Dean of Students Office",
-    "responsibility": "Dean of Students Office"
-   }
-  ]
- }
+ ]
 }
