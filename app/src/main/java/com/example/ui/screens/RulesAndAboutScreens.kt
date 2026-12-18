@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,6 +22,8 @@ import androidx.compose.material.icons.sharp.AccountBalance
 import androidx.compose.material.icons.sharp.Code
 import androidx.compose.material.icons.sharp.DirectionsWalk
 import androidx.compose.material.icons.sharp.Email
+import androidx.compose.material.icons.sharp.ExpandLess
+import androidx.compose.material.icons.sharp.ExpandMore
 import androidx.compose.material.icons.sharp.Gavel
 import androidx.compose.material.icons.sharp.Groups
 import androidx.compose.material.icons.sharp.Hotel
@@ -27,6 +32,7 @@ import androidx.compose.material.icons.sharp.MedicalServices
 import androidx.compose.material.icons.sharp.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +40,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -220,6 +232,7 @@ fun AboutFestivalScreen(
 ) {
     val context = LocalContext.current
     val fest = content.festival
+    var expandedCommittee by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {
@@ -316,6 +329,84 @@ fun AboutFestivalScreen(
                                 icon = Icons.Sharp.AccountBalance
                             )
                             Text(content.about.bhu, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+
+            if (content.festCommittees.isNotEmpty()) {
+                item {
+                    FestCard {
+                        Column(
+                            modifier = Modifier.padding(FestSpacing.md),
+                            verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                        ) {
+                            FestSectionHeader(
+                                title = "Festival Committees",
+                                icon = Icons.Sharp.Groups,
+                                trailing = "${content.festCommittees.size}"
+                            )
+                            content.festCommittees.forEach { committee ->
+                                val isExpanded = expandedCommittee == committee.name
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(FestDimens.CardShape)
+                                        .border(
+                                            1.dp,
+                                            MaterialTheme.colorScheme.outlineVariant,
+                                            FestDimens.CardShape
+                                        )
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = FestDimens.MinTouchTarget)
+                                            .clickable {
+                                                expandedCommittee = if (isExpanded) null else committee.name
+                                            }
+                                            .padding(horizontal = FestSpacing.sm, vertical = FestSpacing.xs),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = committee.name,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .padding(end = FestSpacing.xs)
+                                        )
+                                        Icon(
+                                            imageVector = if (isExpanded) Icons.Sharp.ExpandLess else Icons.Sharp.ExpandMore,
+                                            contentDescription = if (isExpanded) "Collapse" else "Expand"
+                                        )
+                                    }
+                                    AnimatedVisibility(visible = isExpanded) {
+                                        Column(
+                                            modifier = Modifier.padding(
+                                                start = FestSpacing.sm,
+                                                end = FestSpacing.sm,
+                                                bottom = FestSpacing.sm
+                                            ),
+                                            verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)
+                                        ) {
+                                            HorizontalDivider(modifier = Modifier.padding(bottom = FestSpacing.xxs))
+                                            InfoLine("Chairperson", committee.chairperson)
+                                            InfoLine("Co-chairperson", committee.coChairperson)
+                                            if (committee.members.isNotEmpty()) {
+                                                Text(
+                                                    text = "Members",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                BulletList(committee.members)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

@@ -3,6 +3,8 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Copy,
   ExternalLink,
@@ -350,6 +352,8 @@ export const RulesInfoPage: React.FC = () => {
 export const AboutFestivalPage: React.FC = () => {
   const { strings } = useFest();
   const fest = officialContent.festival;
+  const committees = officialContent.festCommittees || [];
+  const [openCommittee, setOpenCommittee] = useState<string | null>(null);
 
   return (
     <div className="stack-md">
@@ -387,6 +391,74 @@ export const AboutFestivalPage: React.FC = () => {
         <div className="fest-card fest-card-pad stack-sm">
           <SectionHeader title="Banaras Hindu University (BHU)" icon={<Building2 size={18} />} />
           <p style={{ margin: 0, lineHeight: 1.55 }}>{officialContent.about.bhu}</p>
+        </div>
+      )}
+
+      {committees.length > 0 && (
+        <div className="fest-card fest-card-pad stack-sm">
+          <SectionHeader title="Festival Committees" icon={<Users size={18} />} trailing={committees.length} />
+          <div className="stack-xs">
+            {committees.map((committee) => {
+              const isOpen = openCommittee === committee.name;
+              return (
+                <div
+                  key={committee.name}
+                  style={{
+                    border: '1px solid var(--outline-variant, #e2d5c3)',
+                    borderRadius: 10,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenCommittee(isOpen ? null : committee.name)}
+                    className="row-between"
+                    style={{
+                      width: '100%',
+                      background: isOpen ? 'var(--surface-variant, #f5ede0)' : 'transparent',
+                      border: 'none',
+                      padding: '12px 14px',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      color: 'inherit',
+                      fontWeight: 700,
+                      fontSize: '0.95rem',
+                    }}
+                  >
+                    <span style={{ paddingRight: 10 }}>{committee.name}</span>
+                    {isOpen ? <ChevronUp size={18} style={{ flexShrink: 0 }} /> : <ChevronDown size={18} style={{ flexShrink: 0 }} />}
+                  </button>
+                  {isOpen && (
+                    <div
+                      className="stack-xs"
+                      style={{
+                        padding: '10px 14px 12px',
+                        borderTop: '1px solid var(--outline-variant, #e2d5c3)',
+                      }}
+                    >
+                      <InfoLine label="Chairperson" value={committee.chairperson} />
+                      <InfoLine label="Co-chairperson" value={committee.coChairperson} />
+                      {committee.members.length > 0 && (
+                        <div>
+                          <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--primary)', marginBottom: 4 }}>
+                            Members
+                          </div>
+                          <ul style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 3 }}>
+                            {committee.members.map((memberName) => (
+                              <li key={memberName} style={{ fontSize: '0.92rem' }}>
+                                {memberName}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

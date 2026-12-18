@@ -134,6 +134,13 @@ data class OrganisingCommitteeInfo(
     val coreCommittee: List<CoreCommitteeMember> = emptyList()
 )
 
+data class FestCommittee(
+    val name: String = "",
+    val chairperson: String = "",
+    val coChairperson: String = "",
+    val members: List<String> = emptyList()
+)
+
 data class DeveloperTeamMember(
     val name: String = "",
     val details: String = ""
@@ -156,5 +163,6 @@ data class OfficialFestContent(
     val judgmentAndAppeals: List<String> = emptyList(),
     val about: AboutInfo = AboutInfo(),
     val organisingCommittee: OrganisingCommitteeInfo = OrganisingCommitteeInfo(),
+    val festCommittees: List<FestCommittee> = emptyList(),
     val developerTeam: List<DeveloperTeamMember> = emptyList()
 )

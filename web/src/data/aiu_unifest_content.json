@@ -1190,5 +1190,283 @@
    "name": "Raj Srivastava",
    "details": "M.Sc. Computer Science, 1st Year"
   }
+ ],
+ "festCommittees": [
+  {
+   "name": "BHU Team Selection Committee",
+   "chairperson": null,
+   "coChairperson": null,
+   "members": [
+    "Prof. Ranjan Kumar Singh",
+    "The Dean (Faculty of Performing Arts)",
+    "The Dean (Faculty of Visual Arts)",
+    "The Coordinator/Co-coordinator (Rangshala)",
+    "Prof. Ashutosh Mohan",
+    "Dr. D.K. Rai",
+    "Shri Nityanand Tiwari"
+   ]
+  },
+  {
+   "name": "Financial Management & Spot Purchase Committee",
+   "chairperson": null,
+   "coChairperson": null,
+   "members": [
+    "Prof. Ranjan Kumar Singh",
+    "Prof. Fate Bahadur Singh",
+    "Dr. M K Pandey",
+    "Dr. Sanjay Kumar",
+    "Dr. Bala Lakhendra"
+   ]
+  },
+  {
+   "name": "Technical Support and Registration Committee",
+   "chairperson": "Dr. Alok Kumar Pandey",
+   "coChairperson": null,
+   "members": [
+    "Coordinators nominee (Computer Center)",
+    "Dr. CSP Tripathi",
+    "Shri Nityanand Tiwari",
+    "Shri Sanjay Kumar",
+    "Shri Sanjeev Kr. Ranjan",
+    "Shri Shubhash Singh",
+    "Shri Nikhil Jain",
+    "Shri Sagar Yadav",
+    "Shri Vishal Kumar Giri",
+    "Ms. Preeti Patel"
+   ]
+  },
+  {
+   "name": "Accommodation Committee",
+   "chairperson": "Prof. Anchal Srivastava",
+   "coChairperson": "Prof. Gyan Prakash Mishra",
+   "members": [
+    "Prof. Ranjan Kumar Singh",
+    "Prof. Priyanka Gite",
+    "Dr. R.S. Mishra",
+    "Admin Warden (Birla A & C Hostel)",
+    "Admin Warden (SVBP Hostel)",
+    "Admin Warden (AND Hostel)",
+    "Admin Warden (RRMR Hostel)",
+    "Admin Warden (Bhabha Hostel)",
+    "Admin Warden (Pt. Brajnath Hostel)",
+    "Admin. Warden (New International Boys Hostel)",
+    "Admin. Warden (Moona Devi Hostel)",
+    "Admin. Warden (New PG Girls Hostel)",
+    "Admin. Warden (New International Girls Hostel)",
+    "Admin. Warden (New Ph.D. Girls Hostel)",
+    "Dr. Bala Lakhendra"
+   ]
+  },
+  {
+   "name": "Volunteer and Anchoring Screening Committee",
+   "chairperson": "Prof. Priyanka Gite",
+   "coChairperson": null,
+   "members": [
+    "Prof. Vivek Singh",
+    "Dr. Gitanjali Singh",
+    "Dr. P.S. Dwivedi",
+    "Dr. Uravashi Gahlout",
+    "Dr. Ishi Mohan",
+    "Dr. Afzal Ahmad",
+    "Dr. Neha Pandey",
+    "Shri Nityanand Tiwari"
+   ]
+  },
+  {
+   "name": "Security & Discipline Committee",
+   "chairperson": "Prof. Sandeep Pokharia",
+   "coChairperson": null,
+   "members": [
+    "All Dy. Chief Proctors & Proctors",
+    "All Admin. Wardens & Wardens"
+   ]
+  },
+  {
+   "name": "Media & Publicity Committee",
+   "chairperson": "Prof. Anurag Dave",
+   "coChairperson": null,
+   "members": [
+    "Dr. Rajesh Singh",
+    "Dr. Neha Pandey",
+    "Dr. Dhirendra Kumar Rai",
+    "Shri Chander Shekhar",
+    "Shri Biram Kr. Chaurasia",
+    "Shri Sanjeev Kr. Ranjan"
+   ]
+  },
+  {
+   "name": "Transportation Committee",
+   "chairperson": "Prof. Yogendra Pandey",
+   "coChairperson": null,
+   "members": [
+    "Dr. Arun Kumar Dubey",
+    "Dr. Shashi Shekhar",
+    "Shri Harish Shrivastava",
+    "Shri Sanjay Kumar",
+    "Shri Shubhash Singh",
+    "Shri Nikhil Jain"
+   ]
+  },
+  {
+   "name": "Food Management Committee",
+   "chairperson": "Dr. D. K Rai",
+   "coChairperson": null,
+   "members": [
+    "Dr. Kamlesh Singh",
+    "Dr. Satya Prakash",
+    "Dr. Lal Ji Pal",
+    "Dr. Sunil Meena",
+    "Dr. Kesari"
+   ]
+  },
+  {
+   "name": "Banner & Certificate Committee",
+   "chairperson": "Dr. Ashish Kumar Gupta",
+   "coChairperson": null,
+   "members": [
+    "Dr. Alok Kumar Pandey",
+    "Dr. Lalit Mohan Soni",
+    "Dr. Kanupriya",
+    "Shri Krishna Singh",
+    "Shri Nityanand Tiwari"
+   ]
+  },
+  {
+   "name": "Medical & First Aid Committee",
+   "chairperson": "Dr. Prithviraj Sen",
+   "coChairperson": null,
+   "members": [
+    "As recommended by CMO, USHCC"
+   ]
+  },
+  {
+   "name": "Venue 1 (Swatantrata Bhawan) – Inaugural / Valedictory / Drama / Folk Dance / Folk Orchestra",
+   "chairperson": "Prof. Seema Tiwari",
+   "coChairperson": null,
+   "members": [
+    "Prof. Madhu G Tapadia",
+    "Prof. P.K. Sharma",
+    "Dr. Madhumita Bhattacharya",
+    "Dr. Sunil Choudhary",
+    "Dr. Ratna Shankar Mishra",
+    "Dr. Arpita Chatterjee",
+    "Dr. Divya Bharti",
+    "Dr. Swapnil Singh",
+    "Dr. Sachin Tiwari",
+    "Dr. Archana Tiwari"
+   ]
+  },
+  {
+   "name": "Venue 2 (Pt. Onkar Nath Thakur Prekshagrih) – Music / Classical Dance",
+   "chairperson": "Prof. Sangeeta Pandit",
+   "coChairperson": null,
+   "members": [
+    "Prof. K.A. Chanchal",
+    "Prof. M.K. Singh",
+    "Dr. Gyanesh Chandra Pandey",
+    "Dr. Krishanand Singh",
+    "Dr. Sima Mishra",
+    "Dr. Vandana Srivastava",
+    "Dr. Somu Singh",
+    "Dr. Neha Pandey"
+   ]
+  },
+  {
+   "name": "Venue 3 (Faculty of Visual Arts) – Visual Arts Events",
+   "chairperson": "Prof. Jasminder Kaur",
+   "coChairperson": null,
+   "members": [
+    "Prof. Manish Arora",
+    "Prof. Amresh Kumar",
+    "Dr. Anindita Chakraborty",
+    "Dr. Ashish Gupta",
+    "Dr. Suresh Chandra Jangid",
+    "Dr. Rukmini Jaiswal",
+    "Dr. Neha Singh"
+   ]
+  },
+  {
+   "name": "Venue 4 (Seminar Hall, Science Complex) – Literary Events",
+   "chairperson": "Prof. A.D Singh",
+   "coChairperson": null,
+   "members": [
+    "Prof. Sruti Trivedi",
+    "Dr. Sudama Singh Yadav",
+    "Dr. Sudhakar Srivastava",
+    "Dr. Akhtar Ali",
+    "Dr. Shailendra Kr. Singh",
+    "Dr. Yogendra Pandey"
+   ]
+  },
+  {
+   "name": "Open-Air Theatre (OAT) Pandal Committee",
+   "chairperson": "Prof. Anuradha Singh",
+   "coChairperson": null,
+   "members": [
+    "Dr. Ratna Shankar Mishra",
+    "Dr. Ashish Pathak",
+    "Dr. Pawan Pandey",
+    "Dr. Binayak Dubey",
+    "Dr. Harish Kumar"
+   ]
+  },
+  {
+   "name": "Jury Appeal and Grievance Redressal Committee",
+   "chairperson": "Prof. S.N Sankhwar",
+   "coChairperson": null,
+   "members": [
+    "Observer (AIU)",
+    "Technical Observer (AIU)",
+    "Organizing Secretary (Dean of Students)",
+    "Jury Member (Opted by Observer AIU)",
+    "Jury Opted by Jury of Appeal"
+   ]
+  },
+  {
+   "name": "Sponsorship Committee",
+   "chairperson": "Prof. Amit Gautam",
+   "coChairperson": null,
+   "members": [
+    "Prof. Ashutosh Mohan",
+    "Prof. Lalit Mohan Aggarwal",
+    "Prof. Sunil Choudhary",
+    "Dr. Sanjay Kumar",
+    "Shri Nityanand Tiwari",
+    "Shri Sanjeev Kumar Ranjan"
+   ]
+  },
+  {
+   "name": "Women Safety Committee",
+   "chairperson": "Prof. Seema Tiwari",
+   "coChairperson": null,
+   "members": [
+    "Prof. Anuradha Singh",
+    "Dr. Divya Bharti",
+    "Dr. Swapnil Singh",
+    "Dr. Divya Rani",
+    "Dr. Swapna Meena",
+    "Dr. T. Onima Reddy",
+    "Ms. Preeti Patel"
+   ]
+  },
+  {
+   "name": "Cultural Procession Committee",
+   "chairperson": "Prof. Abhimanyu Singh",
+   "coChairperson": null,
+   "members": [
+    "Prof. P K Sharma",
+    "Prof. P. Dalai",
+    "Prof. Sanjay Sonkar",
+    "Prof. T. Onima Reddy",
+    "Dr. Arun Deshmukh",
+    "Dr. Mayank Pratap",
+    "Dr. Shailesh Kumar",
+    "Dr. Binayak Dubey",
+    "Dr. Abhishek Verma",
+    "Dr. Khursheed Ahmed",
+    "Dr. Rajiv Kumar Singh",
+    "Dr. Robin Singh"
+   ]
+  }
  ]
 }

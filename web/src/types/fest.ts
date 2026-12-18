@@ -361,6 +361,12 @@ export interface OfficialFestContent {
     members: Array<{ name: string; role: string }>;
     coreCommittee: Array<{ name: string; department: string; responsibility: string }>;
   };
+  festCommittees?: Array<{
+    name: string;
+    chairperson?: string | null;
+    coChairperson?: string | null;
+    members: string[];
+  }>;
   developerTeam?: Array<{ name: string; details?: string }>;
 }
 
