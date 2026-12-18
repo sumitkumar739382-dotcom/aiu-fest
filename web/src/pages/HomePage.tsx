@@ -22,6 +22,7 @@ import {
   Settings,
   ShieldAlert,
   ShieldCheck,
+  Wifi,
 } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatDay } from '../i18n/strings';
@@ -49,6 +50,7 @@ export const HomePage: React.FC = () => {
     .sort((a, b) => a.order - b.order);
   const [carouselIdx, setCarouselIdx] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
+  const [showWifiModal, setShowWifiModal] = useState(false);
 
   useEffect(() => {
     if (selectedGallery.length <= 1 || carouselPaused) return;
@@ -67,10 +69,19 @@ export const HomePage: React.FC = () => {
   const fest = officialContent.festival;
   const pillText = '06-10 January 2027';
 
-  const tiles = [
+  const tiles: Array<{
+    title: string;
+    sub: string;
+    icon: React.ComponentType<{ size?: number }>;
+    to: string;
+    badge?: number;
+    emergency?: boolean;
+    onClick?: () => void;
+  }> = [
     { title: strings.tile_events, sub: strings.tile_events_sub, icon: Calendar, to: '/events' },
     { title: strings.tile_venues, sub: strings.tile_venues_sub, icon: Compass, to: '/venues' },
     { title: 'Accommodation', sub: 'Hostels & Google Maps directions', icon: Landmark, to: '/accommodation' },
+    { title: 'BHU WiFi', sub: 'Campus WiFi ID & Password', icon: Wifi, to: '#wifi', onClick: () => setShowWifiModal(true) },
     { title: strings.tile_gallery, sub: strings.tile_gallery_sub, icon: Images, to: '/gallery' },
     { title: strings.tile_committee, sub: strings.tile_committee_sub, icon: IdCard, to: '/committee' },
     { title: strings.tile_rules_info, sub: strings.tile_rules_info_sub, icon: Gavel, to: '/rules-info' },
@@ -234,7 +245,7 @@ export const HomePage: React.FC = () => {
                 key={tile.title}
                 type="button"
                 className={`fest-card fest-card-clickable quick-tile ${tile.emergency ? 'emergency' : ''}`}
-                onClick={() => navigate(tile.to)}
+                onClick={() => (tile.onClick ? tile.onClick() : navigate(tile.to))}
               >
                 <div className="quick-tile-top">
                   <span className="quick-tile-icon">
@@ -352,6 +363,33 @@ export const HomePage: React.FC = () => {
           </div>
         )}
       </section>
+      {showWifiModal && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bhu-wifi-title"
+          onClick={() => setShowWifiModal(false)}
+        >
+          <div className="fest-card fest-card-pad modal-card stack-sm" onClick={(e) => e.stopPropagation()}>
+            <h3 id="bhu-wifi-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Wifi size={18} />
+              BHU WiFi Credentials
+            </h3>
+            <div className="stack-sm">
+              <div><strong>Username:</strong> 2525</div>
+              <div><strong>Password:</strong> 2525</div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowWifiModal(false)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
