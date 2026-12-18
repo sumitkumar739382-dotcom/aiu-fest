@@ -58,12 +58,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -71,6 +74,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -78,6 +82,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
@@ -419,11 +424,36 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                         },
                         ) { innerPadding ->
                         var showFooter by remember { mutableStateOf(true) }
+                        var headerHeightPx by remember { mutableIntStateOf(0) }
+                        var headerOffsetPx by remember { mutableFloatStateOf(0f) }
+                        LaunchedEffect(currentRoute) {
+                            headerOffsetPx = 0f
+                        }
                         val footerScrollConnection = remember {
                             object : NestedScrollConnection {
                                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                                     if (available.y < -4f) showFooter = false
                                     else if (available.y > 4f) showFooter = true
+                                    if (headerHeightPx > 0 && available.y < 0f && headerOffsetPx > -headerHeightPx) {
+                                        val oldOffset = headerOffsetPx
+                                        val newOffset = (oldOffset + available.y).coerceIn(-headerHeightPx.toFloat(), 0f)
+                                        headerOffsetPx = newOffset
+                                        return Offset(0f, newOffset - oldOffset)
+                                    }
+                                    return Offset.Zero
+                                }
+
+                                override fun onPostScroll(
+                                    consumed: Offset,
+                                    available: Offset,
+                                    source: NestedScrollSource
+                                ): Offset {
+                                    if (headerHeightPx > 0 && available.y > 0f && headerOffsetPx < 0f) {
+                                        val oldOffset = headerOffsetPx
+                                        val newOffset = (oldOffset + available.y).coerceIn(-headerHeightPx.toFloat(), 0f)
+                                        headerOffsetPx = newOffset
+                                        return Offset(0f, newOffset - oldOffset)
+                                    }
                                     return Offset.Zero
                                 }
                             }
@@ -445,7 +475,17 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                     }
                                 ),
                                 contentDescription = stringResource(R.string.app_name),
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clipToBounds()
+                                    .layout { measurable, constraints ->
+                                        val placeable = measurable.measure(constraints)
+                                        headerHeightPx = placeable.height
+                                        val visibleHeight = (placeable.height + headerOffsetPx.roundToInt()).coerceAtLeast(0)
+                                        layout(placeable.width, visibleHeight) {
+                                            placeable.placeRelative(0, headerOffsetPx.roundToInt())
+                                        }
+                                    },
                                 contentScale = ContentScale.FillWidth
                             )
                             Box(
