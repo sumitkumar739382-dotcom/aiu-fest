@@ -1,98 +1,75 @@
-# AIU Youth Fest — Banaras Hindu University, Varanasi
+# Kashi Yuva Mahotsav 2027 — AIU Youth Fest (BHU, Varanasi)
 
-Official Android application (Kotlin + Jetpack Compose + Firebase) for the **AIU National Youth Fest (Spandan)** hosted at **Banaras Hindu University (BHU), Varanasi**.
+Official Android (**Kotlin + Jetpack Compose**) and Web (**React + TypeScript + Vite**) applications for **AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST)** — **Kashi Yuva Mahotsav 2027 (काशी युवा महोत्सव)**, hosted at **Banaras Hindu University (BHU), Varanasi** (`6th–10th January 2027`), powered by **Supabase** and **Google Drive Apps Script**.
 
 ---
 
 ## Architecture & Features
 
 - **Public-First Access (Zero Sign-Up):** Participants, contingents, and visitors open straight to **Home**. No registration, login, or tracking profile is required for attendees.
-- **Namaste BHU Inspired Design:** Maroon (`#7A1F2B`), Saffron (`#E8751A`), and Cream (`#FBF4E6`) Material 3 palette with Light & Dark themes, bundled `Playfair Display` + `Plus Jakarta Sans` + `Noto Sans Devanagari` fonts, and **English / Hindi** runtime localization (`values/strings.xml`, `values-hi/strings.xml`).
-- **Adaptive Navigation:** Shared `NavigationBar` (phones) / `NavigationRail` (tablets) + Home Quick-Access Grid across **Home**, **Events**, **Venues**, **Notices** (with unread badge), and **Help**.
-- **Events & 30-Minute Reminders:** Category chips (`Music`, `Dance`, `Theatre`, `Literary`, `Fine Arts`), Day filters, search, rules, judging criteria, tap-to-call coordinator, live Program Schedule (`order`, `name`, `university`, `time slot`, `status`), and **Save to My Schedule** (`AlarmManager` + FCM topic `event_{id}`).
-- **Venues & Campus Map:** Capacity, live status badges (`Open`, `In Progress`, `Crowded`, `Closed`), facilities, interactive BHU campus map (`Singh Dwar` + venue pins), step-by-step directions, and **Get Directions on Google Maps** (`geo:` intent).
-- **Emergency & Contingents:** Tap-to-call campus medical, proctorial control room, helpdesk, and lost & found numbers, plus a searchable participating university contingents directory.
-- **Settings, About & Support:** My Schedule, Language, Theme, My Contingent, **About** (host university, version, organiser contact), **Privacy Policy**, and **Report a problem** (`mailto:`).
-- **Release Empty Mode:** Debug builds show bundled `sample_fest_data.json` fallback when offline/empty; release builds (`!BuildConfig.DEBUG`) show clean empty states (`"Schedule will be published soon."`) until live Firestore data is published.
-- **Minimum Supported Version Check:** Home checks `appConfig.minSupportedVersionCode` against `BuildConfig.VERSION_CODE` and shows an update banner when out of date.
+- **Kashi Brochure Design & Localization:** Deep Maroon (`#80181B`), Royal Indigo (`#233A7E`), Kashi Gold (`#D7B46B`), Vermilion (`#E85D22`), and Warm Parchment Cream (`#FBF4DC`) palette with Light & Dark themes, bundled `Playfair Display` + `Plus Jakarta Sans` + `Noto Sans Devanagari` fonts, **English / Hindi** runtime localization, and a **© Dean of Students, BHU** copyright dialog in the footer.
+- **Official Festival Brochure (PDF):** Bundled offline/web brochure ([Kashi_Yuva_Mahotsav_2027_Brochure.pdf](web/public/brochure/Kashi_Yuva_Mahotsav_2027_Brochure.pdf)) accessible directly from **Home** (**View Brochure** / **Download PDF**).
+- **Adaptive Navigation:** `FestDock` / `NavigationRail` on Android and responsive bottom dock / sidebar rail on Web across **Home**, **Events**, **Venues**, **Notices** (with unread badge), and **Help**.
+- **Events & 30-Minute Reminders:** 27 events across `Music`, `Dance`, `Theatre`, `Literary`, and `Fine Arts` with rules, judging criteria, day filters, live performer schedule, and **Save to My Schedule** (`AlarmManager` on Android).
+- **Venues & Brochure Campus Map:** 5 official BHU venues (`Swatantrata Bhawan`, `Pt. Onkar Nath Thakur Prekshagrih`, `Faculty Lounge, Faculty of Law`, `Faculty of Visual Arts`, `K N Udupa Auditorium`) with the BHU campus map from the brochure, verified Google Maps coordinates from brochure QR codes, campus gates, and travel routes.
+- **Accommodation & Official Messages:** 12 BHU hostels with photos and Google Maps links (`web/src/pages/AccommodationPage.tsx`, `AccommodationScreen.kt`), plus official messages from AIU & BHU dignitaries (`MessagesPage.tsx`, `MessagesScreen.kt`).
+- **Committee & Developer Team:** Ordered into **Key Office Bearers**, **Organising Committee Members**, **Core Committee**, and **Developer Team**.
+- **Day-Wise Gallery & Home Carousel:** Auto-scrolling Home carousel for selected featured photos and a Day 1–5 filterable **Gallery** backed by Supabase `gallery_images` + Google Drive (`scripts/google_drive_gallery_script.gs`), with stale-while-revalidate caching (`localStorage` / `SharedPreferences`), `sz=w800` thumbnails, and automatic day-wise file renaming (`Day_<day>_<yyyyMMdd_HHmmss>_<slug>.<ext>`).
+- **Lost & Found:** Publicly accessible **Lost & Found** tab on **Home** where anyone can upload photos with mandatory description and contact details (`tel:` tap-to-call) to the connected Google Drive folder. Public visitors only see **Lost** items; **Found** items are visible only to signed-in admins.
+- **BHU Emergency Contact Numbers:** Tap-to-call cards on both **Home** and **Help** for Chief Proctor Office BHU, B.H.U. Control Room, S.S.H. Emergency Ward, and Ambulance BHU, plus festival coordinator contacts and participating contingents directory.
 
 ---
 
 ## Staff Portal, Roles & Authentication
 
-Staff sign in discreetly from **Help** or **Settings → Staff Login** using **Firebase Email/Password** and their `@aiuBHU.internal` User ID (typing only the prefix before `@` auto-appends `@aiuBHU.internal`, case-insensitively):
+Staff sign in discreetly from **Help** or **Settings → Staff Login** using **Supabase Auth** (`@aiuBHU.internal` User ID; typing only the prefix before `@` auto-appends `@aiuBHU.internal`):
 
-- **ID Format Convention:**
-  - **BHU Organising Committee (`bhu`):** `name_position@aiuBHU.internal` (default role: `organiser`)
-  - **AIU & Visiting Officials (`official`):** `name_universityname@aiuBHU.internal` (default role: `official`)
-  - **KCC Development Team (`kcc`):** `name_kcc@aiuBHU.internal` (default role: `developer`)
-- **Authoritative Roles (`staff/{uid}.role` & custom claims — never inferred from ID text):**
-  - `official`: Read everything and **post notices** only (cannot edit/delete notices or other data).
-  - `organiser`: Manage events, performer schedules, venues & live statuses, notices, contingents, highlights, **CSV/XLSX Data Import + Undo**, and private **Participants** view.
-  - `developer`: Full superset + manage staff accounts/roles/disable state, view `auditLog`, toggle `maintenanceMode`, update `minSupportedVersionCode`, edit emergency contacts, and manage safeguards.
+- **Roles (`public.staff.role`):**
+  - `official`: Read everything and **post notices** only.
+  - `organiser`: Manage events, performer schedules, venues & live statuses, notices, contingents, gallery uploads/sync, **CSV/XLSX Data Import + Undo**, and private **Participants** view.
+  - `developer` / `super_admin`: Full superset + manage staff accounts/roles/disable state, configure Google Drive Web App URL (`app_config`), view `audit_log`, toggle `maintenanceMode`, and update `minSupportedVersionCode`.
 - **Security Safeguards:**
   - Forced **Set new password** screen on first login (`mustChangePassword == true`, minimum 8 characters).
   - 5 failed login attempts trigger a 15-minute client lockout; 12 hours of inactivity triggers automatic logout.
   - Disabled accounts are immediately signed out and blocked.
-  - Developers cannot demote, disable, or delete themselves; both client and `firestore.rules` (`staffMeta/developers`) refuse removing the **last active developer**.
-  - Passwords are never stored in Firestore, never logged, and never resettable from inside the app (`"Ask the dev team to run the reset script"`).
+  - Row-Level Security (RLS) in `supabase/migrations/0001_schema.sql` and RPC safeguards in `0002_staff_rpcs_and_grants.sql` prevent demoting/disabling self or the last active super admin/developer.
 
 ---
 
-## Offline Node.js Staff Scripts (`admin/` & `seed/`)
+## Google Drive Gallery & Lost & Found Setup
 
-Works completely offline on Firebase's **Spark (free) plan** without Cloud Functions:
+1. Open [script.google.com](https://script.google.com) → **New project** and paste [`scripts/google_drive_gallery_script.gs`](scripts/google_drive_gallery_script.gs).
+2. Optionally set `FOLDER_ID` (defaults to auto-creating `Kashi_Yuva_Mahotsav_Gallery` in Drive) and `ADMIN_READ_KEY` (to also enforce `Found` item secrecy at the Apps Script endpoint).
+3. Deploy as a **Web app** (**Execute as:** `Me`, **Who has access:** `Anyone`) and configure the `/exec` URL in **Admin → Gallery** (available to `developer` / `super_admin`).
+
+---
+
+## Web App & Vercel Deployment (`web/`)
 
 ```bash
-cd admin && npm install
-export GOOGLE_APPLICATION_CREDENTIALS=./admin/serviceAccountKey.json
-export FIRESTORE_DATABASE_ID=ai-studio-android-aiuyouth-3967d755-2e34-4566-ab7f-1cd97e331e18
-
-# 1. Seed the first developer + optional sample festival data
-node seed/seed_developer.js sumit_kcc "StrongTempPass#26" "Sumit Kumar (KCC)"
-
-# 2. Batch create staff from CSV (outputs 0600 temp credentials file to distribute & delete)
-node admin/create_staff.js admin/staff_sample.csv
-
-# 3. Reset a staff user's password to a new temporary password
-node admin/reset_password.js ananya_stagecoordinator
-
-# 4. Disable or re-enable a staff account (refuses disabling last active developer)
-node admin/disable_staff.js ananya_stagecoordinator
-node admin/disable_staff.js ananya_stagecoordinator --enable
+cd web
+npm install
+npm run dev    # Local Vite dev server
+npm run build  # TypeScript check + production bundle
 ```
 
----
-
-## FCM Push Topics (`AiuFirebaseMessagingService`)
-
-- `all` — General festival announcements (subscribed automatically on app start)
-- `alerts` — Urgent alerts & emergency updates (subscribed automatically on app start)
-- `contingent_{id}` — Targeted notices for users who set **My Contingent**
-- `event_{id}` — Targeted updates for users who saved an event to **My Schedule**
+- [`web/vercel.json`](web/vercel.json) configures SPA rewrites (`/(.*) -> /index.html`) for `BrowserRouter` routes.
+- Copy `web/.env.example` to `web/.env` if overriding Supabase or Google Drive defaults.
 
 ---
 
-## Version Bump Convention
+## Supabase & Staff Scripts (`supabase/`, `admin/`, `seed/`)
 
-`app/build.gradle.kts` automatically generates a new version on every APK/AAB build:
-- `versionCode`: monotonically increasing integer derived from build epoch seconds (`epochSeconds - 1_700_000_000`, so every build >1s apart increments automatically).
-- `versionName`: `1.0.<yyMMdd.HHmmss>` in IST (`Asia/Kolkata`), e.g. `1.0.261216.110530`.
-
-To override these for a formal Play Store release, pass `-PversionCode=<int> -PversionName=<semver>` (or set `VERSION_CODE` / `VERSION_NAME` environment variables, or fill the optional inputs in **Actions → Release build**).
-To require attendees to update from an older build, set `appConfig/maintenance.minSupportedVersionCode` in **Admin → Dev & Staff** to the target `versionCode`.
+- Schema, RLS policies, RPCs, and Edge Functions (`create-staff`, `delete-staff`, `reset-staff-password`, `send-notification`, `set-staff-disabled`, `update-staff-role`) live under `supabase/`.
+- Staff seeding & CLI helpers:
+  - `seed/seed_developer_supabase.mjs`
+  - `admin/supabase_create_staff.mjs`
 
 ---
 
 ## Running Tests & Builds
 
+- **Web Production Build:** `npm --prefix web run build`
 - **Admin Utility Tests:** `node --test admin/staff_utils.test.js`
-- **Firestore Security Rules Tests (with emulator):**
-  ```bash
-  FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 node --test firestore.test.js
-  ```
-- **Android Unit & Robolectric Tests:**
-  ```bash
-  gradle :app:testDebugUnitTest
-  ```
-- **Signed Release Build:** See [`DEPLOYMENT.md`](DEPLOYMENT.md) for Firebase setup, GitHub Secrets, and Play Store release instructions.
+- **Android Unit & Robolectric Tests:** `gradle :app:testDebugUnitTest`
+- **Deployment Guide:** See [`DEPLOYMENT.md`](DEPLOYMENT.md) for Supabase, GitHub Secrets, and release build instructions.
