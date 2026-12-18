@@ -127,6 +127,9 @@ export function getBundledSampleBundle(): SampleFestBundle {
     eventId: n.eventId ?? null,
     createdBy: n.createdBy || 'official',
     pinned: Boolean(n.pinned),
+    createdAt: (n as { createdAtMillis?: number }).createdAtMillis
+      ? new Date((n as { createdAtMillis?: number }).createdAtMillis as number)
+      : null,
   }));
 
   const contingents: Contingent[] = rawContingents.map((c) => ({
