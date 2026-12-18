@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MessageSquareQuote, User } from 'lucide-react';
 import { PageTopBar, SectionHeader } from '../components/CommonUI';
 import { OFFICIAL_MESSAGES } from '../data/official_messages';
 
 export const MessagesPage: React.FC = () => {
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   return (
     <div className="stack-md">
       <PageTopBar title="Official Messages" />
@@ -37,11 +43,22 @@ export const MessagesPage: React.FC = () => {
               </div>
             </div>
             <div className="stack-sm">
-              {msg.paragraphs.map((para, idx) => (
+              {(expandedIds[msg.id] ? msg.paragraphs : msg.paragraphs.slice(0, 1)).map((para, idx) => (
                 <p key={idx} style={{ margin: 0, lineHeight: 1.6 }}>
                   {para}
                 </p>
               ))}
+              {msg.paragraphs.length > 1 && (
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => toggleExpand(msg.id)}
+                  >
+                    {expandedIds[msg.id] ? 'Show less' : 'Read more'}
+                  </button>
+                </div>
+              )}
             </div>
           </article>
         ))}
