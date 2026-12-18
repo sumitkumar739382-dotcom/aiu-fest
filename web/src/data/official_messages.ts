@@ -4,6 +4,7 @@ export interface OfficialMessage {
   designation: string;
   organization: string;
   contactLines: string[];
+  photo?: string;
   paragraphs: string[];
 }
 
@@ -30,6 +31,7 @@ export const OFFICIAL_MESSAGES: OfficialMessage[] = [
     designation: 'President, AIU & Vice Chancellor, CSJM University, Kanpur (UP)',
     organization: 'Association of Indian Universities, AIU House, 16, Comrade Indrajit Gupta Marg (Kotla Marg), New Delhi-110 002',
     contactLines: [],
+    photo: '/images/dignitaries/vinay_kumar_pathak.jpg',
     paragraphs: [
       "AIU's Inter University Youth Festivals (UNIFESTs) serve as a vibrant platform for the expression of creativity, talent and innovation among our young minds. It is a time when the energy and enthusiasm of the youth take center stage, showcasing the incredible potential that resides within each one of you. This festival is not merely an event; it is a testament to the vitality and dynamism that characterize our young student's community. AIU has been annually organizing the Inter-University Youth Festivals (UNIFEST's) at the zonal and national levels, where a large number of students from member universities participate.",
       "It provides an opportunity to celebrate Bharat's rich cultural diversity, fostering a sense of unity and understanding among students from various backgrounds. The festival gives youth a platform to showcase their creative skills, encouraging appreciation and support for one another's unique abilities.",
@@ -43,6 +45,7 @@ export const OFFICIAL_MESSAGES: OfficialMessage[] = [
     designation: 'Secretary General, AIU (Former Vice Chancellor, BPS Women University, Haryana)',
     organization: 'Association of Indian Universities, AIU House, 16, Comrade Indrajit Gupta Marg (Kotla Marg), New Delhi-110 002',
     contactLines: [],
+    photo: '/images/dignitaries/pankaj_mittal.jpg',
     paragraphs: [
       "It gives me immense pleasure to congratulate Banaras Hindu University, Varanasi on being entrusted with the prestigious responsibility of hosting the AIU's 40th Inter-University North Central Zone Youth Festival, scheduled to be held from 6th to 10th January 2027.",
       'The Inter-University Youth Festival is a vibrant platform that celebrates the creativity, talent, cultural diversity, and artistic excellence of young minds from universities across the country. Such events play a significant role in fostering cultural exchange, promoting mutual understanding, and strengthening the spirit of unity, collaboration, and national integration among students.',
@@ -72,6 +75,7 @@ export const OFFICIAL_MESSAGES: OfficialMessage[] = [
     designation: 'Joint Secretary (Post-Doc. AIIMS, Ph.D Psy., LLM U.K., MBA IIM)',
     organization: 'Association of Indian Universities, AIU House, 16, Comrade Indrajit Gupta Marg (Kotla Marg), New Delhi-110 002',
     contactLines: [],
+    photo: '/images/dignitaries/alok_kumar_mishra.jpg',
     paragraphs: [
       "It gives me immense pleasure to extend my warm greetings to all participants of the AIU's 40th Inter-University North Central Zone Youth Festival (UNIFEST) 2026-27 to be hosted by Banaras Hindu University (BHU), Varanasi.",
       'UNIFEST celebrates the creativity, talent, and leadership of our youth while fostering cultural appreciation, teamwork, and national integration. It provides a vibrant platform for students to showcase their abilities, build friendships, and develop into confident and responsible citizens.',
@@ -88,6 +92,7 @@ export const OFFICIAL_MESSAGES: OfficialMessage[] = [
     designation: 'Head IT & Youth Affairs (Addl. Duties)',
     organization: 'Association of Indian Universities, AIU House, 16, Comrade Indrajit Gupta Marg (Kotla Marg), New Delhi-110 002',
     contactLines: [],
+    photo: '/images/dignitaries/shivam_dixit.jpg',
     paragraphs: [
       "It is a matter of great honour and pleasure to invite you on the occasion of the AIU's 40th Inter-University North Central Zone Youth Festival (UNIFEST) 2026-27, being hosted by Banaras Hindu University, Varanasi from 6th to 10th January 2027.",
       "UNIFEST reflects AIU's continued commitment to the holistic development of university students beyond academics. It provides a valuable platform for nurturing leadership, confidence, teamwork, discipline and a spirit of healthy competition. By bringing together students from diverse universities and backgrounds, the festival strengthens institutional bonds, promotes national integration and encourages young people to become responsible citizens and active contributors to nation-building.",

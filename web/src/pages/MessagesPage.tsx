@@ -23,10 +23,19 @@ export const MessagesPage: React.FC = () => {
         {OFFICIAL_MESSAGES.map((msg) => (
           <article key={msg.id} className="fest-card fest-card-pad stack-sm">
             <div className="row-center" style={{ gap: 14, alignItems: 'flex-start' }}>
-              <div className="dignitary-photo-placeholder" aria-label={`${msg.name} photo placeholder`}>
-                <User size={24} />
-                <span>Photo</span>
-              </div>
+              {msg.photo ? (
+                <img
+                  src={msg.photo}
+                  alt={msg.name}
+                  className="dignitary-photo"
+                  loading="lazy"
+                />
+              ) : (
+                <div className="dignitary-photo-placeholder" aria-label={`${msg.name} photo placeholder`}>
+                  <User size={24} />
+                  <span>Photo</span>
+                </div>
+              )}
               <div style={{ flex: 1 }}>
                 <h3 className="card-title" style={{ margin: 0 }}>{msg.name}</h3>
                 <p className="muted-text" style={{ margin: '4px 0 0', fontWeight: 600 }}>
