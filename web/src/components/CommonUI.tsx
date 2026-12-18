@@ -513,7 +513,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       <div className="main-column">
         <div className="official-page-header">
           <img
-            src="/images/official_header.svg"
+            src="/images/official_header.webp"
+            width={1728}
+            height={1152}
             alt="Banaras Hindu University & AIU Kashi Yuva Mahotsav 2027"
             className="official-header-img"
           />
