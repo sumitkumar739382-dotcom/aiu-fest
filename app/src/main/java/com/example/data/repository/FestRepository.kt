@@ -10,6 +10,7 @@ import com.example.data.model.EmergencyContact
 import com.example.data.model.FestEvent
 import com.example.data.model.GalleryItem
 import com.example.data.model.Highlight
+import com.example.data.model.LostAndFoundItem
 import com.example.data.model.Notice
 import com.example.data.model.Performer
 import com.example.data.model.StaffMember
@@ -742,10 +743,12 @@ class FestRepository(
         writeAuditLog("UPDATE_DRIVE_GALLERY_URL", "app_config/gallery_drive", if (cleanUrl.isNotEmpty()) "Configured Drive URL" else "Cleared Drive URL")
     }
 
-    suspend fun fetchDriveGalleryImages(webAppUrl: String): List<GalleryItem> = withContext(Dispatchers.IO) {
+    suspend fun fetchDriveGalleryImages(webAppUrl: String, category: String = "gallery"): List<GalleryItem> = withContext(Dispatchers.IO) {
         val url = webAppUrl.trim()
         if (url.isBlank()) return@withContext emptyList()
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+        val sep = if ('?' in url) "&" else "?"
+        val targetUrl = "$url${sep}category=${java.net.URLEncoder.encode(category, "UTF-8")}"
+        val conn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             instanceFollowRedirects = true
             connectTimeout = 15000
@@ -764,6 +767,8 @@ class FestRepository(
             buildList {
                 for (i in 0 until arr.length()) {
                     val obj = arr.getJSONObject(i)
+                    val itemCat = obj.optString("category", "gallery").lowercase()
+                    if (itemCat != category.lowercase()) continue
                     val fileId = obj.optString("fileId")
                     val imageUrl = obj.optString("imageUrl")
                     if (imageUrl.isBlank()) continue
@@ -784,6 +789,121 @@ class FestRepository(
         } finally {
             conn.disconnect()
         }
+    }
+
+    suspend fun fetchLostAndFoundItems(webAppUrl: String): List<LostAndFoundItem> = withContext(Dispatchers.IO) {
+        val url = webAppUrl.trim()
+        if (url.isBlank()) return@withContext emptyList()
+        val sep = if ('?' in url) "&" else "?"
+        val targetUrl = "$url${sep}category=lost_and_found"
+        val conn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            instanceFollowRedirects = true
+            connectTimeout = 15000
+            readTimeout = 20000
+        }
+        try {
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IllegalStateException("Drive fetch failed ($code)")
+            val root = JSONObject(body)
+            if (!root.optBoolean("ok", false)) {
+                throw IllegalStateException(root.optString("error", "Failed to load Lost & Found items"))
+            }
+            val arr = root.optJSONArray("images") ?: return@withContext emptyList()
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    if (obj.optString("category", "gallery").lowercase() != "lost_and_found") continue
+                    val imageUrl = obj.optString("imageUrl")
+                    if (imageUrl.isBlank()) continue
+                    add(
+                        LostAndFoundItem(
+                            fileId = obj.optString("fileId"),
+                            imageUrl = imageUrl,
+                            status = obj.optString("status", "Lost"),
+                            description = obj.optString("description", obj.optString("caption")),
+                            contactName = obj.optString("contactName"),
+                            contactPhone = obj.optString("contactPhone"),
+                            createdAt = obj.optString("createdAt")
+                        )
+                    )
+                }
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    suspend fun uploadLostAndFoundToDrive(
+        webAppUrl: String,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String,
+        status: String,
+        description: String,
+        contactName: String,
+        contactPhone: String
+    ): Result<LostAndFoundItem> = runCatching {
+        val url = webAppUrl.trim()
+        require(url.isNotBlank()) { "Google Drive Web App URL is not configured." }
+        val cleanDesc = description.trim()
+        val cleanName = contactName.trim()
+        val cleanPhone = contactPhone.trim()
+        require(cleanDesc.isNotBlank()) { "Description is mandatory." }
+        require(cleanName.isNotBlank() && cleanPhone.isNotBlank()) { "Contact name and phone/details are mandatory." }
+
+        val ext = fileName.substringAfterLast('.', "").lowercase().takeIf { it.length in 2..5 } ?: "jpg"
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+        }.format(java.util.Date())
+        val slug = cleanDesc.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_').take(40)
+        val driveFileName = "LostFound_${status}_${stamp}${if (slug.isNotEmpty()) "_$slug" else ""}.$ext"
+        val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+
+        val payload = JSONObject().apply {
+            put("category", "lost_and_found")
+            put("fileName", driveFileName)
+            put("mimeType", mimeType)
+            put("base64", base64)
+            put("status", status)
+            put("description", cleanDesc)
+            put("contactName", cleanName)
+            put("contactPhone", cleanPhone)
+            put("caption", cleanDesc)
+        }
+        val responseJson = withContext(Dispatchers.IO) {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                instanceFollowRedirects = true
+                doOutput = true
+                setRequestProperty("Content-Type", "text/plain;charset=utf-8")
+                connectTimeout = 20000
+                readTimeout = 45000
+            }
+            try {
+                conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("Upload failed ($code)")
+                JSONObject(body)
+            } finally {
+                conn.disconnect()
+            }
+        }
+        if (!responseJson.optBoolean("ok", false)) {
+            throw IllegalStateException(responseJson.optString("error", "Upload failed"))
+        }
+        LostAndFoundItem(
+            fileId = responseJson.optString("fileId"),
+            imageUrl = responseJson.optString("imageUrl"),
+            status = responseJson.optString("status", status),
+            description = responseJson.optString("description", cleanDesc),
+            contactName = responseJson.optString("contactName", cleanName),
+            contactPhone = responseJson.optString("contactPhone", cleanPhone)
+        )
     }
 
     suspend fun uploadGalleryImageToDrive(

@@ -337,6 +337,16 @@ data class GalleryItem(
     val order: Int = 0
 )
 
+data class LostAndFoundItem(
+    val fileId: String = "",
+    val imageUrl: String = "",
+    val status: String = "Lost",
+    val description: String = "",
+    val contactName: String = "",
+    val contactPhone: String = "",
+    val createdAt: String = ""
+)
+
 @IgnoreExtraProperties
 data class ImportBatchRecord(
     @DocumentId val id: String = "",

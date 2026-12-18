@@ -23,6 +23,7 @@ import com.example.data.model.EmergencyContact
 import com.example.data.model.FestEvent
 import com.example.data.model.GalleryItem
 import com.example.data.model.Highlight
+import com.example.data.model.LostAndFoundItem
 import com.example.data.model.ImportBatchRecord
 import com.example.data.model.Notice
 import com.example.data.model.OfficialFestContent
@@ -772,6 +773,54 @@ class FestViewModel(
         val driveUrl = driveGalleryUrl.value.trim()
         if (driveUrl.isBlank()) return emptyList()
         return runCatching { repository.fetchDriveGalleryImages(driveUrl) }.getOrDefault(emptyList())
+    }
+
+    suspend fun fetchLostAndFoundItems(): List<LostAndFoundItem> {
+        val driveUrl = driveGalleryUrl.value.trim()
+        if (driveUrl.isBlank()) return emptyList()
+        return repository.fetchLostAndFoundItems(driveUrl)
+    }
+
+    fun uploadLostAndFoundToDrive(
+        context: Context,
+        uri: Uri,
+        status: String,
+        description: String,
+        contactName: String,
+        contactPhone: String,
+        onUploaded: (LostAndFoundItem) -> Unit
+    ) {
+        viewModelScope.launch {
+            val driveUrl = driveGalleryUrl.value.trim()
+            if (driveUrl.isBlank()) {
+                _snackbarMessages.tryEmit("Google Drive Web App URL is not configured.")
+                return@launch
+            }
+            val fileName = resolveFileName(context, uri)
+            val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+            val bytes = withContext(Dispatchers.IO) {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }
+            if (bytes == null || bytes.isEmpty()) {
+                _snackbarMessages.tryEmit("Could not read selected image")
+                return@launch
+            }
+            repository.uploadLostAndFoundToDrive(
+                webAppUrl = driveUrl,
+                bytes = bytes,
+                fileName = fileName,
+                mimeType = mimeType,
+                status = status,
+                description = description,
+                contactName = contactName,
+                contactPhone = contactPhone
+            ).onSuccess { item ->
+                _snackbarMessages.tryEmit("Uploaded to Lost & Found")
+                onUploaded(item)
+            }.onFailure { err ->
+                _snackbarMessages.tryEmit(err.localizedMessage ?: "Upload failed")
+            }
+        }
     }
 
     // --- Data Import (Organiser & Developer only) ---

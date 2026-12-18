@@ -41,6 +41,7 @@ import androidx.compose.material.icons.sharp.Event
 import androidx.compose.material.icons.sharp.Gavel
 import androidx.compose.material.icons.sharp.Groups
 import androidx.compose.material.icons.sharp.Info
+import androidx.compose.material.icons.sharp.Inventory2
 import androidx.compose.material.icons.sharp.LocationOn
 import androidx.compose.material.icons.sharp.PhotoLibrary
 import androidx.compose.material.icons.sharp.Settings
@@ -135,6 +136,7 @@ fun HomeScreen(
     onNavigateToMessages: () -> Unit = {},
     galleryState: UiState<List<GalleryItem>> = UiState.Success(emptyList()),
     onNavigateToGallery: () -> Unit = {},
+    onNavigateToLostAndFound: () -> Unit = {},
     onShowMessage: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -168,6 +170,15 @@ fun HomeScreen(
                 icon = Icons.Sharp.PhotoLibrary,
                 testTag = "tile_gallery",
                 onClick = onNavigateToGallery
+            )
+        )
+        add(
+            QuickServiceTile(
+                title = "Lost & Found",
+                subtitle = "Report or find lost items with photos",
+                icon = Icons.Sharp.Inventory2,
+                testTag = "tile_lost_and_found",
+                onClick = onNavigateToLostAndFound
             )
         )
         if (false) {

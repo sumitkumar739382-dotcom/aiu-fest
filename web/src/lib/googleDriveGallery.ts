@@ -11,9 +11,14 @@ export interface DriveListImage {
   fileId: string;
   name: string;
   imageUrl: string;
+  category?: string;
   day: number;
   caption: string;
   featured: boolean;
+  status?: string;
+  description?: string;
+  contactName?: string;
+  contactPhone?: string;
   createdAt?: string;
 }
 
@@ -99,12 +104,18 @@ export async function uploadImageToGoogleDrive(
   };
 }
 
-export async function fetchImagesFromGoogleDrive(webAppUrl: string): Promise<DriveListImage[]> {
+export async function fetchImagesFromGoogleDrive(
+  webAppUrl: string,
+  category?: 'gallery' | 'lost_and_found',
+): Promise<DriveListImage[]> {
   const url = webAppUrl.trim();
   if (!url) {
     throw new Error('Google Drive Web App URL is not configured. Set it in Admin -> Gallery.');
   }
-  const res = await fetch(url);
+  const targetUrl = category
+    ? `${url}${url.includes('?') ? '&' : '?'}category=${encodeURIComponent(category)}`
+    : url;
+  const res = await fetch(targetUrl);
   const json = (await res.json()) as {
     ok?: boolean;
     error?: string;
@@ -113,5 +124,67 @@ export async function fetchImagesFromGoogleDrive(webAppUrl: string): Promise<Dri
   if (!res.ok || !json.ok) {
     throw new Error(json.error || 'Failed to fetch images from Google Drive');
   }
-  return json.images || [];
+  const list = json.images || [];
+  if (!category) return list;
+  return list.filter((item) => (item.category || 'gallery').toLowerCase() === category);
+}
+
+export async function uploadLostAndFoundToGoogleDrive(
+  webAppUrl: string,
+  file: File,
+  opts: { status: 'Lost' | 'Found'; description: string; contactName: string; contactPhone: string },
+): Promise<DriveListImage> {
+  const url = webAppUrl.trim();
+  if (!url) {
+    throw new Error('Google Drive Web App URL is not configured.');
+  }
+  const description = opts.description.trim();
+  const contactName = opts.contactName.trim();
+  const contactPhone = opts.contactPhone.trim();
+  if (!description) throw new Error('Description is mandatory.');
+  if (!contactName || !contactPhone) throw new Error('Contact name and phone/details are mandatory.');
+
+  const base64 = await readFileAsBase64(file);
+  const mimeType = file.type || 'image/jpeg';
+  const extMatch = file.name.match(/\.([a-zA-Z0-9]{2,5})$/);
+  const ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const slug = description.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+  const fileName = `LostFound_${opts.status}_${stamp}${slug ? `_${slug}` : ''}.${ext}`;
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      category: 'lost_and_found',
+      fileName,
+      mimeType,
+      base64,
+      status: opts.status,
+      description,
+      contactName,
+      contactPhone,
+      caption: description,
+    }),
+  });
+  const json = (await res.json()) as { ok?: boolean; error?: string } & Partial<DriveListImage>;
+  if (!res.ok || !json.ok || !json.imageUrl || !json.fileId) {
+    throw new Error(json.error || 'Upload failed');
+  }
+  return {
+    fileId: json.fileId,
+    name: json.name || fileName,
+    imageUrl: json.imageUrl,
+    category: 'lost_and_found',
+    day: 1,
+    caption: description,
+    featured: false,
+    status: json.status || opts.status,
+    description: json.description || description,
+    contactName: json.contactName || contactName,
+    contactPhone: json.contactPhone || contactPhone,
+    createdAt: new Date().toISOString(),
+  };
 }

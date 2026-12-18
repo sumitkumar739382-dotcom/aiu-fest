@@ -372,7 +372,7 @@ export const AdminPage: React.FC = () => {
                 onClick={() =>
                   runAction(async () => {
                     const { fetchImagesFromGoogleDrive } = await import('../lib/googleDriveGallery');
-                    const imgs = await fetchImagesFromGoogleDrive(driveGalleryUrl);
+                    const imgs = await fetchImagesFromGoogleDrive(driveGalleryUrl, 'gallery');
                     const existing = new Set(galleryState.data.map((g) => g.imageKey));
                     let added = 0;
                     for (const im of imgs) {

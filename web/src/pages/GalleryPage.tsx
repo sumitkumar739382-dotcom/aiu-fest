@@ -42,7 +42,7 @@ export const GalleryPage: React.FC = () => {
       return;
     }
     let cancelled = false;
-    fetchImagesFromGoogleDrive(driveGalleryUrl)
+    fetchImagesFromGoogleDrive(driveGalleryUrl, 'gallery')
       .then((imgs) => {
         if (cancelled) return;
         setDriveItems(

@@ -108,6 +108,7 @@ import com.example.ui.screens.EventsScreen
 import com.example.ui.screens.GalleryScreen
 import com.example.ui.screens.HelpScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.LostAndFoundScreen
 import com.example.ui.screens.MessagesScreen
 import com.example.ui.screens.NoticeDetailScreen
 import com.example.ui.screens.NoticesScreen
@@ -139,6 +140,7 @@ object FestRoutes {
     const val ACCOMMODATION = "accommodation"
     const val MESSAGES = "messages"
     const val GALLERY = "gallery"
+    const val LOST_AND_FOUND = "lost_and_found"
     const val STAFF_LOGIN = "staff_login"
     const val ADMIN = "admin"
 
@@ -527,6 +529,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onNavigateToMessages = { navController.navigate(FestRoutes.MESSAGES) },
                                         galleryState = galleryState,
                                         onNavigateToGallery = { navController.navigate(FestRoutes.GALLERY) },
+                                        onNavigateToLostAndFound = { navController.navigate(FestRoutes.LOST_AND_FOUND) },
                                         onShowMessage = viewModel::showMessage
                                     )
                                 }
@@ -676,6 +679,26 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onUploadToDrive = { uri, day, caption, featured ->
                                             viewModel.uploadGalleryImageToDrive(baseContext, uri, day, caption, featured)
                                         }
+                                    )
+                                }
+
+                                composable(FestRoutes.LOST_AND_FOUND) {
+                                    LostAndFoundScreen(
+                                        driveGalleryUrl = driveGalleryUrl,
+                                        onFetchItems = viewModel::fetchLostAndFoundItems,
+                                        onUploadItem = { uri, status, description, contactName, contactPhone, onDone ->
+                                            viewModel.uploadLostAndFoundToDrive(
+                                                context = baseContext,
+                                                uri = uri,
+                                                status = status,
+                                                description = description,
+                                                contactName = contactName,
+                                                contactPhone = contactPhone,
+                                                onUploaded = onDone
+                                            )
+                                        },
+                                        onBack = { navController.popBackStack() },
+                                        onShowMessage = viewModel::showMessage
                                     )
                                 }
 
