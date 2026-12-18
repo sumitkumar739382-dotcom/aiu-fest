@@ -70,6 +70,7 @@ export const HomePage: React.FC = () => {
   const tiles = [
     { title: strings.tile_events, sub: strings.tile_events_sub, icon: Calendar, to: '/events' },
     { title: strings.tile_venues, sub: strings.tile_venues_sub, icon: Compass, to: '/venues' },
+    { title: 'Accommodation', sub: 'Hostels & Google Maps directions', icon: Landmark, to: '/accommodation' },
     { title: strings.tile_gallery, sub: strings.tile_gallery_sub, icon: Images, to: '/gallery' },
     { title: strings.tile_committee, sub: strings.tile_committee_sub, icon: IdCard, to: '/committee' },
     { title: strings.tile_rules_info, sub: strings.tile_rules_info_sub, icon: Gavel, to: '/rules-info' },

@@ -95,6 +95,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.R
 import com.example.ui.screens.AboutFestivalScreen
+import com.example.ui.screens.AccommodationScreen
 import com.example.ui.screens.AdminPanelScreen
 import com.example.ui.screens.CommitteeScreen
 import com.example.ui.screens.EventDetailScreen
@@ -130,6 +131,7 @@ object FestRoutes {
     const val COMMITTEE = "committee"
     const val RULES_INFO = "rules_info"
     const val ABOUT = "about"
+    const val ACCOMMODATION = "accommodation"
     const val MESSAGES = "messages"
     const val GALLERY = "gallery"
     const val STAFF_LOGIN = "staff_login"
@@ -474,6 +476,7 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         onNavigateToCommittee = { navController.navigate(FestRoutes.COMMITTEE) },
                                         onNavigateToRulesInfo = { navController.navigate(FestRoutes.RULES_INFO) },
                                         onNavigateToAbout = { navController.navigate(FestRoutes.ABOUT) },
+                                        onNavigateToAccommodation = { navController.navigate(FestRoutes.ACCOMMODATION) },
                                         onNavigateToMessages = { navController.navigate(FestRoutes.MESSAGES) },
                                         galleryState = galleryState,
                                         onNavigateToGallery = { navController.navigate(FestRoutes.GALLERY) },
@@ -619,6 +622,9 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
 
                                 composable(FestRoutes.MESSAGES) {
                                     MessagesScreen(onBack = { navController.popBackStack() })
+                                }
+                                composable(FestRoutes.ACCOMMODATION) {
+                                    AccommodationScreen(onBack = { navController.popBackStack() })
                                 }
 
                                 composable(FestRoutes.SETTINGS) {

@@ -127,6 +127,7 @@ fun HomeScreen(
     onNavigateToCommittee: () -> Unit = {},
     onNavigateToRulesInfo: () -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
+    onNavigateToAccommodation: () -> Unit = {},
     onNavigateToMessages: () -> Unit = {},
     galleryState: UiState<List<GalleryItem>> = UiState.Success(emptyList()),
     onNavigateToGallery: () -> Unit = {},
@@ -201,6 +202,15 @@ fun HomeScreen(
                 icon = Icons.Sharp.Info,
                 testTag = "tile_about",
                 onClick = onNavigateToAbout
+            )
+        )
+        add(
+            QuickServiceTile(
+                title = "Accommodation",
+                subtitle = "Hostels & Google Maps directions",
+                icon = Icons.Sharp.AccountBalance,
+                testTag = "tile_accommodation",
+                onClick = onNavigateToAccommodation
             )
         )
         add(

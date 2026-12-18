@@ -394,12 +394,14 @@ fun VenueDetailScreen(
                             title = stringResource(R.string.campus_map_title),
                             icon = Icons.Sharp.Map
                         )
+                        if (false) {
                         BhuCampusMapWithPin(
                             focusedVenue = venue,
                             allVenues = allVenues,
                             onSelectVenue = { onSelectOtherVenue(it.id) },
                             showVenueChips = allVenues.size > 1
                         )
+                        }
                         if (resolvedHowToReach.isNotBlank()) {
                             Text(
                                 text = "${stringResource(R.string.how_to_reach_heading)}: $resolvedHowToReach",
