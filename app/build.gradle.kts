@@ -38,7 +38,7 @@ android {
   defaultConfig {
     applicationId = "com.aistudio.aiuyouthfest.bhuvns"
     minSdk = 23
-    targetSdk = 34
+    targetSdk = 36
     versionCode = resolvedVersionCode
     versionName = resolvedVersionName
 

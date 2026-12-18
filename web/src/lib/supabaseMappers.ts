@@ -35,6 +35,7 @@ export function mapEventRow(row: Record<string, any>): FestEvent {
     maxTotal: Number(row.max_total || 0),
     minMinutes: Number(row.min_minutes || 0),
     maxMinutes: Number(row.max_minutes || 0),
+    durationMin: 0,
     setupMinutes: Number(row.setup_minutes || 0),
     entriesPerUniversity: Number(row.entries_per_university || 1),
     coordinatorName: String(row.venue_coordinator_name || ''),

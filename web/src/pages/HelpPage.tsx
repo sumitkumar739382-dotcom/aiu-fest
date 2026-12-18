@@ -13,7 +13,6 @@ import {
   Settings,
   ShieldAlert,
   ShieldCheck,
-  Users,
 } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { officialContent } from '../lib/officialContent';

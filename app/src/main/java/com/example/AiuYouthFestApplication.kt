@@ -20,6 +20,7 @@ class AiuYouthFestApplication : Application() {
     }
 
     private fun installStartupCrashHandler() {
+        if (!BuildConfig.DEBUG) return
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             val trace = buildCrashReport(thread, throwable)

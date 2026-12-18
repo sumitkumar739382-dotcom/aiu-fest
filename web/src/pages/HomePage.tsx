@@ -22,7 +22,6 @@ import {
   Settings,
   ShieldAlert,
   ShieldCheck,
-  Users,
 } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatDay } from '../i18n/strings';

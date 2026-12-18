@@ -108,7 +108,7 @@ object EventReminderScheduler {
             pendingIntentFlags()
         )
 
-        val triggerAtMillis = computeReminderTimeMillis(event)
+        val triggerAtMillis = computeReminderTimeMillis(event) ?: return
         runCatching {
             alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
         }
@@ -126,12 +126,13 @@ object EventReminderScheduler {
         alarmManager.cancel(pendingIntent)
     }
 
-    private fun computeReminderTimeMillis(event: FestEvent): Long {
-        val now = Calendar.getInstance()
-        val target = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, (event.day - 1).coerceAtLeast(0))
-            set(Calendar.SECOND, 0)
+    private fun computeReminderTimeMillis(event: FestEvent): Long? {
+        if (event.day <= 0 || event.startTime.isBlank()) return null
+        val now = Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Kolkata"))
+        val target = Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Kolkata")).apply {
+            set(2027, Calendar.JANUARY, 6, 0, 0, 0)
             set(Calendar.MILLISECOND, 0)
+            add(Calendar.DAY_OF_YEAR, event.day - 1)
         }
         val parts = event.startTime.trim().split(" ", ":")
         if (parts.size >= 3) {
