@@ -547,6 +547,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-shell" style={dockStyle}>
+      <div className="status-bar-scrim" aria-hidden="true" />
       {isMainTab && (
         <aside className="nav-rail" aria-label="Primary navigation">
           <img
