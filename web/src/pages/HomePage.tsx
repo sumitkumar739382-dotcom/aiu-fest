@@ -187,7 +187,11 @@ export const HomePage: React.FC = () => {
             onMouseLeave={() => setCarouselPaused(false)}
           >
             <div className="gallery-slide" onClick={() => navigate('/gallery')}>
-              <img src={getDriveThumbnailUrl(resolveGalleryImage(activeSlide.imageKey), 1000)} alt={activeSlide.title} />
+              <img
+                src={getDriveThumbnailUrl(resolveGalleryImage(activeSlide.imageKey), 1000)}
+                alt={activeSlide.title}
+                onLoad={(e) => e.currentTarget.classList.add('loaded')}
+              />
               <div className="gallery-slide-scrim">
                 <span className="pill pill-saffron-solid">
                   {formatDay(prefs.languageCode, activeSlide.day)}

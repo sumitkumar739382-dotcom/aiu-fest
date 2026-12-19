@@ -469,8 +469,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const { prefs, strings, unreadNoticesCount, toastMessage } = useFest();
   const [showCopyright, setShowCopyright] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
+  const [dockHeight, setDockHeight] = useState<number | null>(null);
   const lastScrollY = useRef(0);
   const ticking = useRef(false);
+  const dockRef = useRef<HTMLDivElement | null>(null);
 
   const mainTabs = [
     { path: '/', label: strings.nav_home, icon: Home },
@@ -521,16 +523,30 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [isMainTab]);
 
-  const navOffsetStyle = isMainTab
-    ? ({
-        '--nav-offset': navHidden
-          ? 'env(safe-area-inset-bottom, 0px)'
-          : 'calc(var(--dock-height) + 34px + env(safe-area-inset-bottom, 0px))',
-      } as React.CSSProperties)
-    : undefined;
+  useEffect(() => {
+    const el = dockRef.current;
+    if (!isMainTab || !el) {
+      setDockHeight(null);
+      return;
+    }
+    const measure = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      if (h > 0) setDockHeight(h);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isMainTab]);
+
+  const dockStyle =
+    isMainTab && dockHeight !== null
+      ? ({ '--dock-height': `${dockHeight}px` } as React.CSSProperties)
+      : undefined;
 
   return (
-    <div className="app-shell" style={navOffsetStyle}>
+    <div className="app-shell" style={dockStyle}>
       {isMainTab && (
         <aside className="nav-rail" aria-label="Primary navigation">
           <img
@@ -638,7 +654,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       {isMainTab && (
-        <div className={`site-dock-wrapper ${navHidden ? 'hidden' : ''}`}>
+        <div ref={dockRef} className={`site-dock-wrapper ${navHidden ? 'hidden' : ''}`}>
           <div className="footer-copyright-bar mobile-dock-footer">
             <button
               type="button"
