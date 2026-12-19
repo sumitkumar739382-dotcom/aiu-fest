@@ -158,14 +158,11 @@ fun RemoteOrLocalGalleryImage(
 fun GalleryScreen(
     galleryState: UiState<List<GalleryItem>>,
     onBack: () -> Unit,
-    canUpload: Boolean = false,
     driveGalleryUrl: String = "",
-    onFetchDriveImages: suspend () -> List<GalleryItem> = { emptyList() },
-    onUploadToDrive: (uri: Uri, day: Int, caption: String, featured: Boolean) -> Unit = { _, _, _, _ -> }
+    onFetchDriveImages: suspend () -> List<GalleryItem> = { emptyList() }
 ) {
     var selectedDay by remember { mutableIntStateOf(0) }
     var lightboxItem by remember { mutableStateOf<GalleryItem?>(null) }
-    var showUploadDialog by remember { mutableStateOf(false) }
     var driveImages by remember { mutableStateOf<List<GalleryItem>>(emptyList()) }
 
     LaunchedEffect(driveGalleryUrl) {
@@ -186,19 +183,6 @@ fun GalleryScreen(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.back_cd)
                         )
-                    }
-                },
-                actions = {
-                    if (canUpload) {
-                        TextButton(onClick = { showUploadDialog = true }) {
-                            Icon(
-                                imageVector = Icons.Rounded.CloudUpload,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Upload to Drive")
-                        }
                     }
                 }
             )
@@ -387,17 +371,6 @@ fun GalleryScreen(
                 }
             }
         }
-    }
-
-    if (showUploadDialog) {
-        DriveGalleryUploadDialog(
-            driveUrlConfigured = driveGalleryUrl.isNotBlank(),
-            onDismiss = { showUploadDialog = false },
-            onUpload = { uri, day, caption, featured ->
-                onUploadToDrive(uri, day, caption, featured)
-                showUploadDialog = false
-            }
-        )
     }
 }
 

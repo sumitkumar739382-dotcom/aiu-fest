@@ -1,16 +1,24 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { PackageSearch, Phone, RefreshCw, Upload, User, X } from 'lucide-react';
+import { Check, PackageSearch, Phone, RefreshCw, Trash2, Upload, User, X } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import {
+  approve as approveDriveItem,
   fetchImagesFromGoogleDrive,
   getCachedDriveImages,
   getDriveThumbnailUrl,
+  listAdmin as listAdminDriveImages,
+  remove as removeDriveItem,
   setCachedDriveImages,
   uploadLostAndFoundToGoogleDrive,
   type DriveListImage,
 } from '../lib/googleDriveGallery';
 import { PageTopBar } from '../components/CommonUI';
 import { RoleGuard } from '../types/fest';
+
+function toSafeTelHref(phone: string): string {
+  const cleaned = phone.replace(/[^0-9+]/g, '');
+  return cleaned ? `tel:${cleaned}` : '';
+}
 
 export const LostAndFoundPage: React.FC = () => {
   const { driveGalleryUrl, staffSession, showMessage } = useFest();
@@ -22,6 +30,7 @@ export const LostAndFoundPage: React.FC = () => {
   const [error, setError] = useState('');
   const [filterStatus, setFilterStatus] = useState<'All' | 'Lost' | 'Found'>('All');
   const [lightboxItem, setLightboxItem] = useState<DriveListImage | null>(null);
+  const [busyId, setBusyId] = useState<string>('');
 
   const [showUpload, setShowUpload] = useState(false);
   const [status, setStatus] = useState<'Lost' | 'Found'>('Lost');
@@ -38,72 +47,107 @@ export const LostAndFoundPage: React.FC = () => {
       setItems([]);
       return;
     }
-    if (items.length === 0) setLoading(true);
+    setLoading(true);
     setError('');
     try {
-      const list = await fetchImagesFromGoogleDrive(driveGalleryUrl, 'lost_and_found');
+      const list = isAdmin
+        ? await listAdminDriveImages(driveGalleryUrl, 'lost_and_found')
+        : await fetchImagesFromGoogleDrive(driveGalleryUrl, 'lost_and_found');
       setItems(list);
-    } catch (err) {
-      if (items.length === 0) {
-        setError((err as Error).message || 'Could not load Lost & Found items.');
+      if (!isAdmin) {
+        setCachedDriveImages('lost_and_found', list);
       }
+    } catch (err) {
+      setError((err as Error).message || 'Could not load Lost & Found items.');
     } finally {
       setLoading(false);
     }
-  }, [driveGalleryUrl]);
+  }, [driveGalleryUrl, isAdmin]);
 
   useEffect(() => {
     void loadItems();
   }, [loadItems]);
 
+  const pendingItems = useMemo(
+    () => (isAdmin ? items.filter((it) => it.approved !== true) : []),
+    [items, isAdmin],
+  );
+
   const filtered = useMemo(() => {
-    const visible = isAdmin
-      ? items
+    const approvedList = isAdmin
+      ? items.filter((it) => it.approved === true)
       : items.filter((it) => (it.status || 'Lost').toLowerCase() !== 'found');
-    if (!isAdmin || filterStatus === 'All') return visible;
-    return visible.filter((it) => (it.status || 'Lost').toLowerCase() === filterStatus.toLowerCase());
+    if (!isAdmin || filterStatus === 'All') return approvedList;
+    return approvedList.filter((it) => (it.status || 'Lost').toLowerCase() === filterStatus.toLowerCase());
   }, [items, filterStatus, isAdmin]);
+
+  const handleApprove = async (fileId: string) => {
+    setBusyId(fileId);
+    try {
+      await approveDriveItem(driveGalleryUrl, fileId);
+      setItems((prev) => prev.map((it) => (it.fileId === fileId ? { ...it, approved: true } : it)));
+      showMessage('Report approved and published');
+    } catch (err) {
+      showMessage((err as Error).message || 'Could not approve report');
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handleDelete = async (fileId: string) => {
+    setBusyId(fileId);
+    try {
+      await removeDriveItem(driveGalleryUrl, fileId);
+      setItems((prev) => prev.filter((it) => it.fileId !== fileId));
+      if (lightboxItem?.fileId === fileId) setLightboxItem(null);
+      showMessage('Report deleted');
+    } catch (err) {
+      showMessage((err as Error).message || 'Could not delete report');
+    } finally {
+      setBusyId('');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
+    if (!driveGalleryUrl.trim()) {
+      setFormError('Lost & Found submission is currently unavailable.');
+      return;
+    }
     if (!file) {
       setFormError('Please select a photo.');
       return;
     }
-    if (!description.trim()) {
-      setFormError('Description is mandatory.');
+    if (!description.trim() || description.trim().length > 300) {
+      setFormError('Description is mandatory (max 300 characters).');
       return;
     }
-    if (!contactName.trim() || !contactPhone.trim()) {
-      setFormError('Contact person name and phone/details are mandatory.');
+    if (!contactName.trim() || contactName.trim().length > 60) {
+      setFormError('Contact person name is mandatory (max 60 characters).');
+      return;
+    }
+    if (!contactPhone.trim() || contactPhone.trim().length > 20 || !/^[0-9 +\-()]+$/.test(contactPhone.trim())) {
+      setFormError('Enter a valid phone number (max 20 characters).');
       return;
     }
     setUploading(true);
     try {
-      const created = await uploadLostAndFoundToGoogleDrive(driveGalleryUrl, file, {
+      await uploadLostAndFoundToGoogleDrive(driveGalleryUrl, file, {
         status,
         description,
         contactName,
         contactPhone,
       });
-      if (isAdmin || (created.status || 'Lost').toLowerCase() !== 'found') {
-        setItems((prev) => {
-          const next = [created, ...prev];
-          setCachedDriveImages('lost_and_found', next);
-          return next;
-        });
-      }
       setShowUpload(false);
       setFile(null);
       setDescription('');
       setContactName('');
       setContactPhone('');
-      showMessage(
-        !isAdmin && status === 'Found'
-          ? 'Found item reported! Only festival admins can view found items for verification.'
-          : 'Uploaded to Lost & Found',
-      );
+      showMessage('Thank you - your report will appear after organiser review.');
+      if (isAdmin) {
+        void loadItems();
+      }
     } catch (err) {
       setFormError((err as Error).message || 'Upload failed');
     } finally {
@@ -111,21 +155,117 @@ export const LostAndFoundPage: React.FC = () => {
     }
   };
 
+  const renderPhone = (phone: string, asButton = false) => {
+    if (!phone) return null;
+    if (isAdmin) {
+      const href = toSafeTelHref(phone);
+      if (href) {
+        return (
+          <a
+            href={href}
+            onClick={(e) => e.stopPropagation()}
+            className={asButton ? 'btn btn-primary' : 'row-center'}
+            style={asButton ? { alignSelf: 'flex-start' } : { gap: 6, color: 'var(--primary)', fontWeight: 600 }}
+          >
+            <Phone size={asButton ? 15 : 13} />
+            {asButton ? `Call ${phone}` : phone}
+          </a>
+        );
+      }
+    }
+    return (
+      <span className="row-center muted-text" style={{ gap: 6 }}>
+        <Phone size={13} />
+        {phone}
+      </span>
+    );
+  };
+
   return (
     <div className="stack-md">
       <div className="row-between" style={{ flexWrap: 'wrap', gap: 10 }}>
         <PageTopBar title="Lost & Found" />
         <div className="row-center" style={{ gap: 8 }}>
-          <button type="button" className="btn btn-outline" onClick={() => void loadItems()} disabled={loading}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => void loadItems()}
+            disabled={loading || !driveGalleryUrl.trim()}
+          >
             <RefreshCw size={15} />
             Refresh
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => setShowUpload(true)}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setShowUpload(true)}
+            disabled={!driveGalleryUrl.trim()}
+          >
             <Upload size={16} />
             Report / Upload Photo
           </button>
         </div>
       </div>
+
+      {!driveGalleryUrl.trim() ? (
+        <div className="fest-card fest-card-pad empty-state">
+          Lost &amp; Found is currently unavailable.
+        </div>
+      ) : null}
+
+      {isAdmin && pendingItems.length > 0 && (
+        <section className="stack-sm">
+          <h3 className="card-title" style={{ margin: 0 }}>
+            Pending review ({pendingItems.length})
+          </h3>
+          <div className="gallery-grid">
+            {pendingItems.map((item) => (
+              <article key={item.fileId} className="fest-card gallery-card">
+                <div className="gallery-card-media" onClick={() => setLightboxItem(item)}>
+                  <img src={getDriveThumbnailUrl(item.imageUrl, 800)} alt={item.description || item.name} loading="lazy" />
+                  <span className="pill gallery-day-badge pill-saffron-solid">
+                    Pending • {item.status || 'Lost'}
+                  </span>
+                </div>
+                <div className="fest-card-pad stack-xs">
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                    {item.description || item.caption || item.name}
+                  </div>
+                  {item.contactName && (
+                    <div className="muted-text row-center" style={{ gap: 6, fontSize: '0.84rem' }}>
+                      <User size={13} />
+                      {item.contactName}
+                    </div>
+                  )}
+                  {item.contactPhone && (
+                    <div style={{ fontSize: '0.84rem' }}>{renderPhone(item.contactPhone)}</div>
+                  )}
+                  <div className="row-center" style={{ gap: 8, marginTop: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={busyId === item.fileId}
+                      onClick={() => void handleApprove(item.fileId)}
+                    >
+                      <Check size={14} />
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={busyId === item.fileId}
+                      onClick={() => void handleDelete(item.fileId)}
+                    >
+                      <Trash2 size={14} />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {isAdmin && (
         <div className="chips-row">
@@ -173,25 +313,28 @@ export const LostAndFoundPage: React.FC = () => {
                   <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
                     {item.description || item.caption || item.name}
                   </div>
-                  {(item.contactName || item.contactPhone) && (
+                  {(isAdmin && item.contactName) || item.contactPhone ? (
                     <div className="muted-text" style={{ fontSize: '0.84rem', display: 'grid', gap: 2 }}>
-                      {item.contactName && (
+                      {isAdmin && item.contactName && (
                         <span className="row-center" style={{ gap: 6 }}>
                           <User size={13} />
                           {item.contactName}
                         </span>
                       )}
-                      {item.contactPhone && (
-                        <a
-                          href={`tel:${item.contactPhone}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="row-center"
-                          style={{ gap: 6, color: 'var(--primary)', fontWeight: 600 }}
-                        >
-                          <Phone size={13} />
-                          {item.contactPhone}
-                        </a>
-                      )}
+                      {item.contactPhone && renderPhone(item.contactPhone)}
+                    </div>
+                  ) : null}
+                  {isAdmin && (
+                    <div className="row-center" style={{ gap: 8, marginTop: 4 }} onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        disabled={busyId === item.fileId}
+                        onClick={() => void handleDelete(item.fileId)}
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
                     </div>
                   )}
                 </div>
@@ -219,17 +362,12 @@ export const LostAndFoundPage: React.FC = () => {
               <div style={{ fontWeight: 700, fontSize: '1.02rem' }}>
                 {lightboxItem.description || lightboxItem.caption}
               </div>
-              {lightboxItem.contactName && (
+              {isAdmin && lightboxItem.contactName && (
                 <div className="muted-text" style={{ fontSize: '0.88rem' }}>
                   Contact: {lightboxItem.contactName}
                 </div>
               )}
-              {lightboxItem.contactPhone && (
-                <a href={`tel:${lightboxItem.contactPhone}`} className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
-                  <Phone size={15} />
-                  Call {lightboxItem.contactPhone}
-                </a>
-              )}
+              {lightboxItem.contactPhone && renderPhone(lightboxItem.contactPhone, isAdmin)}
             </div>
           </div>
         </div>
@@ -265,10 +403,11 @@ export const LostAndFoundPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="field-label">Description (Mandatory) *</label>
+              <label className="field-label">Description (Mandatory, max 300 chars) *</label>
               <textarea
                 className="input-field"
                 rows={3}
+                maxLength={300}
                 placeholder="Describe the item, where it was lost/found, colour, etc."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -276,9 +415,10 @@ export const LostAndFoundPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="field-label">Contact Person Name (Mandatory) *</label>
+              <label className="field-label">Contact Person Name (Mandatory, max 60 chars) *</label>
               <input
                 className="input-field"
+                maxLength={60}
                 placeholder="Your full name"
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
@@ -286,10 +426,11 @@ export const LostAndFoundPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="field-label">Contact Phone / Details (Mandatory) *</label>
+              <label className="field-label">Contact Phone (Mandatory, max 20 chars) *</label>
               <input
                 className="input-field"
-                placeholder="Phone number or hostel/desk details"
+                maxLength={20}
+                placeholder="Phone number"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
                 required
@@ -307,7 +448,7 @@ export const LostAndFoundPage: React.FC = () => {
                 className="btn btn-primary"
                 disabled={uploading || !file || !description.trim() || !contactName.trim() || !contactPhone.trim()}
               >
-                {uploading ? 'Uploading to Drive…' : 'Upload Photo'}
+                {uploading ? 'Uploading…' : 'Submit Report'}
               </button>
             </div>
           </form>

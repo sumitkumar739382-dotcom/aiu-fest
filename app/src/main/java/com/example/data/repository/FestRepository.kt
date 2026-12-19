@@ -719,9 +719,8 @@ class FestRepository(
     }
 
     fun observeDriveGalleryUrl(): Flow<String> {
-        val defaultUrl = DEFAULT_DRIVE_GALLERY_URL
-        if (!SupabaseRestClient.isConfigured) return flow { emit(defaultUrl) }
-        var lastKnown = defaultUrl
+        if (!SupabaseRestClient.isConfigured) return flow { emit("") }
+        var lastKnown = ""
         return observeSupabasePolling {
             val row = SupabaseRestClient.fetchSingleOrThrow(
                 table = "app_config",
@@ -730,7 +729,7 @@ class FestRepository(
                 useAnonOnly = true
             )
             val valueMap = row?.get("value") as? Map<*, *>
-            val url = valueMap?.get("webAppUrl")?.toString().orEmpty().trim().ifBlank { defaultUrl }
+            val url = valueMap?.get("webAppUrl")?.toString().orEmpty().trim()
             lastKnown = url
             url
         }.catch { err ->
@@ -881,39 +880,32 @@ class FestRepository(
     suspend fun uploadLostAndFoundToDrive(
         webAppUrl: String,
         bytes: ByteArray,
-        fileName: String,
-        mimeType: String,
         status: String,
         description: String,
         contactName: String,
         contactPhone: String
     ): Result<LostAndFoundItem> = runCatching {
         val url = webAppUrl.trim()
-        require(url.isNotBlank()) { "Google Drive Web App URL is not configured." }
+        require(url.isNotBlank()) { "Lost & Found submission is currently unavailable." }
         val cleanDesc = description.trim()
         val cleanName = contactName.trim()
         val cleanPhone = contactPhone.trim()
-        require(cleanDesc.isNotBlank()) { "Description is mandatory." }
-        require(cleanName.isNotBlank() && cleanPhone.isNotBlank()) { "Contact name and phone/details are mandatory." }
+        require(cleanDesc.isNotBlank() && cleanDesc.length <= 300) { "Description must be 1 to 300 characters." }
+        require(cleanName.isNotBlank() && cleanName.length <= 60) { "Contact name must be 1 to 60 characters." }
+        require(cleanPhone.isNotBlank() && cleanPhone.length <= 20 && Regex("^[0-9 +\\-()]+$").matches(cleanPhone)) {
+            "Enter a valid contact phone number (max 20 characters)."
+        }
+        require(bytes.isNotEmpty() && bytes.size <= 2 * 1024 * 1024) { "Image must be under 2 MB." }
 
-        val ext = fileName.substringAfterLast('.', "").lowercase().takeIf { it.length in 2..5 } ?: "jpg"
-        val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).apply {
-            timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
-        }.format(java.util.Date())
-        val slug = cleanDesc.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_').take(40)
-        val driveFileName = "LostFound_${status}_${stamp}${if (slug.isNotEmpty()) "_$slug" else ""}.$ext"
         val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
         val payload = JSONObject().apply {
-            put("category", "lost_and_found")
-            put("fileName", driveFileName)
-            put("mimeType", mimeType)
-            put("base64", base64)
+            put("action", "submit_lost_found")
             put("status", status)
             put("description", cleanDesc)
             put("contactName", cleanName)
             put("contactPhone", cleanPhone)
-            put("caption", cleanDesc)
+            put("base64", base64)
         }
         val responseJson = withContext(Dispatchers.IO) {
             val conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -940,87 +932,12 @@ class FestRepository(
         }
         LostAndFoundItem(
             fileId = responseJson.optString("fileId"),
-            imageUrl = responseJson.optString("imageUrl"),
+            imageUrl = "",
             status = responseJson.optString("status", status),
-            description = responseJson.optString("description", cleanDesc),
-            contactName = responseJson.optString("contactName", cleanName),
-            contactPhone = responseJson.optString("contactPhone", cleanPhone)
+            description = cleanDesc,
+            contactName = "",
+            contactPhone = ""
         )
-    }
-
-    suspend fun uploadGalleryImageToDrive(
-        webAppUrl: String,
-        bytes: ByteArray,
-        fileName: String,
-        mimeType: String,
-        day: Int,
-        caption: String,
-        featured: Boolean
-    ): Result<Unit> = runCatching {
-        val url = webAppUrl.trim()
-        require(url.isNotBlank()) { "Google Drive Web App URL is not configured. Set it in Admin -> Gallery." }
-        val safeDay = day.coerceIn(1, 5)
-        val ext = fileName.substringAfterLast('.', "").lowercase().takeIf { it.length in 2..5 }
-            ?: when {
-                mimeType.contains("png", ignoreCase = true) -> "png"
-                mimeType.contains("webp", ignoreCase = true) -> "webp"
-                else -> "jpg"
-            }
-        val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).apply {
-            timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
-        }.format(java.util.Date())
-        val slug = caption.trim().lowercase()
-            .replace(Regex("[^a-z0-9]+"), "_")
-            .trim('_')
-            .take(40)
-        val dayWiseFileName = if (slug.isNotEmpty()) "Day_${safeDay}_${stamp}_${slug}.$ext" else "Day_${safeDay}_${stamp}.$ext"
-        val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-        val payload = JSONObject().apply {
-            put("fileName", dayWiseFileName)
-            put("mimeType", mimeType)
-            put("base64", base64)
-            put("day", safeDay)
-            put("caption", caption.trim())
-            put("featured", featured)
-        }
-        val responseJson = withContext(Dispatchers.IO) {
-            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                instanceFollowRedirects = true
-                doOutput = true
-                setRequestProperty("Content-Type", "text/plain;charset=utf-8")
-                connectTimeout = 20000
-                readTimeout = 45000
-            }
-            try {
-                conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
-                val code = conn.responseCode
-                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (code !in 200..299) throw IllegalStateException("Google Drive upload failed ($code)")
-                JSONObject(body)
-            } finally {
-                conn.disconnect()
-            }
-        }
-        if (!responseJson.optBoolean("ok", false)) {
-            throw IllegalStateException(responseJson.optString("error", "Google Drive upload failed"))
-        }
-        val fileId = responseJson.optString("fileId")
-        val imageUrl = responseJson.optString("imageUrl")
-        require(fileId.isNotBlank() && imageUrl.isNotBlank()) { "Invalid response from Google Drive script" }
-        val finalCaption = responseJson.optString("caption", caption.trim())
-        val finalDay = responseJson.optInt("day", day).coerceIn(1, 5)
-        val isFeatured = responseJson.optBoolean("featured", featured)
-        val insertBody = JSONObject().apply {
-            put("storage_path", "${if (isFeatured) "gdrive:featured:" else "gdrive:"}$fileId")
-            put("image_url", imageUrl)
-            put("day", finalDay)
-            if (finalCaption.isNotBlank()) put("caption", finalCaption)
-            put("position", 0)
-        }
-        SupabaseRestClient.insertRow("gallery_images", insertBody)
-        writeAuditLog("ADD_GALLERY_IMAGE", "gallery_images", finalCaption.ifBlank { imageUrl })
     }
 
     suspend fun syncDriveGalleryImages(webAppUrl: String): Result<Int> = runCatching {
@@ -1052,8 +969,6 @@ class FestRepository(
     }
 
     companion object {
-        const val DEFAULT_DRIVE_GALLERY_URL =
-            "https://script.google.com/macros/s/AKfycbw2NBJ1N4zywDC5E0DJuKJ31zG7Ty8ThakEPRoZULH7CHVfWwCxNWUOXzs82lfTb4WS/exec"
         private val LEGACY_SPANDAN_EVENT_ID_REGEX = Regex("^ev_[a-z_]+$")
         private val LEGACY_SPANDAN_VENUE_IDS = setOf(
             "amphitheatre",

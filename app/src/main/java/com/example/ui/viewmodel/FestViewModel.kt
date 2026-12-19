@@ -709,42 +709,6 @@ class FestViewModel(
         }
     }
 
-    fun uploadGalleryImageToDrive(
-        context: Context,
-        uri: Uri,
-        day: Int,
-        caption: String,
-        featured: Boolean
-    ) = requireOrganiserAction {
-        val driveUrl = driveGalleryUrl.value.trim()
-        if (driveUrl.isBlank()) {
-            _snackbarMessages.tryEmit("Google Drive Web App URL is not set. Configure it in Admin -> Gallery.")
-            return@requireOrganiserAction
-        }
-        val fileName = resolveFileName(context, uri)
-        val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
-        val bytes = withContext(Dispatchers.IO) {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-        }
-        if (bytes == null || bytes.isEmpty()) {
-            _snackbarMessages.tryEmit("Could not read selected image")
-            return@requireOrganiserAction
-        }
-        repository.uploadGalleryImageToDrive(
-            webAppUrl = driveUrl,
-            bytes = bytes,
-            fileName = fileName,
-            mimeType = mimeType,
-            day = day,
-            caption = caption,
-            featured = featured
-        ).onSuccess {
-            _snackbarMessages.tryEmit("Uploaded to Google Drive & added to Gallery")
-        }.onFailure { err ->
-            _snackbarMessages.tryEmit(err.localizedMessage ?: "Google Drive upload failed")
-        }
-    }
-
     fun syncGalleryFromDrive() = requireOrganiserAction {
         val driveUrl = driveGalleryUrl.value.trim()
         if (driveUrl.isBlank()) {
@@ -799,8 +763,6 @@ class FestViewModel(
                 _snackbarMessages.tryEmit("Google Drive Web App URL is not configured.")
                 return@launch
             }
-            val fileName = resolveFileName(context, uri)
-            val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
             val bytes = withContext(Dispatchers.IO) {
                 context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
             }
@@ -811,14 +773,12 @@ class FestViewModel(
             repository.uploadLostAndFoundToDrive(
                 webAppUrl = driveUrl,
                 bytes = bytes,
-                fileName = fileName,
-                mimeType = mimeType,
                 status = status,
                 description = description,
                 contactName = contactName,
                 contactPhone = contactPhone
             ).onSuccess { item ->
-                _snackbarMessages.tryEmit("Uploaded to Lost & Found")
+                _snackbarMessages.tryEmit("Thank you - your report will appear after organiser review.")
                 onUploaded(item)
             }.onFailure { err ->
                 _snackbarMessages.tryEmit(err.localizedMessage ?: "Upload failed")

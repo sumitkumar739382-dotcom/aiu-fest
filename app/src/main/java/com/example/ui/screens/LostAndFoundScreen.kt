@@ -72,7 +72,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun LostAndFoundScreen(
     driveGalleryUrl: String,
-    isAdmin: Boolean = false,
     initialCachedItems: List<LostAndFoundItem> = emptyList(),
     onFetchItems: suspend () -> List<LostAndFoundItem>,
     onUploadItem: (
@@ -86,17 +85,21 @@ fun LostAndFoundScreen(
     onBack: () -> Unit,
     onShowMessage: (String) -> Unit = {}
 ) {
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf(initialCachedItems) }
     var loading by remember { mutableStateOf(initialCachedItems.isEmpty()) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
-    var filterStatus by remember { mutableStateOf("All") }
     var lightboxItem by remember { mutableStateOf<LostAndFoundItem?>(null) }
     var showUploadDialog by remember { mutableStateOf(false) }
 
     fun reload() {
         scope.launch {
+            if (driveGalleryUrl.isBlank()) {
+                items = emptyList()
+                loading = false
+                errorMsg = null
+                return@launch
+            }
             if (items.isEmpty()) loading = true
             errorMsg = null
             runCatching { onFetchItems() }
@@ -110,10 +113,8 @@ fun LostAndFoundScreen(
         reload()
     }
 
-    val filtered = remember(items, filterStatus, isAdmin) {
-        val visible = if (isAdmin) items else items.filter { !it.status.equals("Found", ignoreCase = true) }
-        if (!isAdmin || filterStatus == "All") visible
-        else visible.filter { it.status.equals(filterStatus, ignoreCase = true) }
+    val filtered = remember(items) {
+        items.filter { !it.status.equals("Found", ignoreCase = true) }
     }
 
     Scaffold(
@@ -129,7 +130,10 @@ fun LostAndFoundScreen(
                     IconButton(onClick = { reload() }) {
                         Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
                     }
-                    TextButton(onClick = { showUploadDialog = true }) {
+                    TextButton(
+                        enabled = driveGalleryUrl.isNotBlank(),
+                        onClick = { showUploadDialog = true }
+                    ) {
                         Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Report")
@@ -145,17 +149,13 @@ fun LostAndFoundScreen(
             contentPadding = PaddingValues(FestSpacing.md),
             verticalArrangement = Arrangement.spacedBy(FestSpacing.md)
         ) {
-            if (isAdmin) {
+            if (driveGalleryUrl.isBlank()) {
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
-                        items(listOf("All", "Lost", "Found")) { tab ->
-                            FilterChip(
-                                selected = filterStatus == tab,
-                                onClick = { filterStatus = tab },
-                                label = { Text(tab) }
-                            )
-                        }
-                    }
+                    Text(
+                        text = "Lost & Found is currently unavailable.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
@@ -261,19 +261,13 @@ fun LostAndFoundScreen(
                                     }
                                 }
                                 if (item.contactPhone.isNotBlank()) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.clickable {
-                                            dialPhoneNumber(context, item.contactPhone, onError = onShowMessage)
-                                        }
-                                    ) {
-                                        Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
                                             text = item.contactPhone,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontWeight = FontWeight.SemiBold
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -335,13 +329,10 @@ fun LostAndFoundScreen(
                     }
                     if (active.contactPhone.isNotBlank()) {
                         Spacer(modifier = Modifier.height(FestSpacing.sm))
-                        Button(
-                            onClick = { dialPhoneNumber(context, active.contactPhone, onError = onShowMessage) },
-                            shape = FestDimens.PillShape
-                        ) {
-                            Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Call ${active.contactPhone}")
+                            Text(active.contactPhone, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -354,12 +345,8 @@ fun LostAndFoundScreen(
             driveUrlConfigured = driveGalleryUrl.isNotBlank(),
             onDismiss = { showUploadDialog = false },
             onUpload = { uri, status, description, contactName, contactPhone ->
-                onUploadItem(uri, status, description, contactName, contactPhone) { created ->
-                    if (isAdmin || !created.status.equals("Found", ignoreCase = true)) {
-                        items = listOf(created) + items
-                    } else {
-                        onShowMessage("Found item reported! Only festival admins can view found items.")
-                    }
+                onUploadItem(uri, status, description, contactName, contactPhone) { _ ->
+                    onShowMessage("Thank you - your report will appear after organiser review.")
                 }
                 showUploadDialog = false
             }
@@ -410,22 +397,22 @@ private fun LostAndFoundUploadDialog(
                 }
                 OutlinedTextField(
                     value = description,
-                    onValueChange = { description = it },
-                    label = { Text("Description (Mandatory) *") },
+                    onValueChange = { if (it.length <= 300) description = it },
+                    label = { Text("Description (max 300 chars) *") },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = contactName,
-                    onValueChange = { contactName = it },
-                    label = { Text("Contact Name (Mandatory) *") },
+                    onValueChange = { if (it.length <= 60) contactName = it },
+                    label = { Text("Contact Name (max 60 chars) *") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = contactPhone,
-                    onValueChange = { contactPhone = it },
-                    label = { Text("Contact Phone / Details (Mandatory) *") },
+                    onValueChange = { if (it.length <= 20) contactPhone = it },
+                    label = { Text("Contact Phone (max 20 chars) *") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )

@@ -142,7 +142,6 @@ fun AdminPanelScreen(
     galleryState: UiState<List<GalleryItem>> = UiState.Success(emptyList()),
     driveGalleryUrl: String = "",
     onSaveDriveDriveUrl: (String) -> Unit = {},
-    onUploadGalleryToDrive: (Uri, Int, String, Boolean) -> Unit = { _, _, _, _ -> },
     onSyncGalleryFromDrive: () -> Unit = {},
     onDeleteGalleryImage: (String) -> Unit = {}
 ) {
@@ -247,7 +246,6 @@ fun AdminPanelScreen(
     var resettingStaff by remember { mutableStateOf<StaffMember?>(null) }
     var deletingStaffConfirm by remember { mutableStateOf<StaffMember?>(null) }
     var showAddStaff by remember { mutableStateOf(false) }
-    var showGalleryUploadDialog by remember { mutableStateOf(false) }
     var driveUrlInput by remember { mutableStateOf("") }
     var showLogoutConfirmDialog by remember { mutableStateOf(false) }
 
@@ -610,9 +608,6 @@ fun AdminPanelScreen(
                                             ) {
                                                 Text("Save URL")
                                             }
-                                        }
-                                        Button(onClick = { showGalleryUploadDialog = true }) {
-                                            Text("Upload to Drive")
                                         }
                                     }
                                     OutlinedButton(
@@ -1022,17 +1017,6 @@ fun AdminPanelScreen(
                 ) {
                     Text("Delete")
                 }
-            }
-        )
-    }
-
-    if (showGalleryUploadDialog) {
-        DriveGalleryUploadDialog(
-            driveUrlConfigured = driveGalleryUrl.isNotBlank(),
-            onDismiss = { showGalleryUploadDialog = false },
-            onUpload = { uri, day, caption, featured ->
-                onUploadGalleryToDrive(uri, day, caption, featured)
-                showGalleryUploadDialog = false
             }
         )
     }

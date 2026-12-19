@@ -667,28 +667,17 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                 }
 
                                 composable(FestRoutes.GALLERY) {
-                                    val canUpload = (staffSession as? com.example.ui.viewmodel.StaffSessionState.Authenticated)?.let {
-                                        com.example.data.model.RoleGuard.canManageFestivalContent(it.role, it.staff.disabled)
-                                    } == true
                                     GalleryScreen(
                                         galleryState = galleryState,
                                         onBack = { navController.popBackStack() },
-                                        canUpload = canUpload,
                                         driveGalleryUrl = driveGalleryUrl,
-                                        onFetchDriveImages = viewModel::fetchDriveGalleryImages,
-                                        onUploadToDrive = { uri, day, caption, featured ->
-                                            viewModel.uploadGalleryImageToDrive(baseContext, uri, day, caption, featured)
-                                        }
+                                        onFetchDriveImages = viewModel::fetchDriveGalleryImages
                                     )
                                 }
 
                                 composable(FestRoutes.LOST_AND_FOUND) {
-                                    val isAdmin = (staffSession as? com.example.ui.viewmodel.StaffSessionState.Authenticated)?.let {
-                                        com.example.data.model.RoleGuard.canAccessAdmin(it.role, it.staff.disabled)
-                                    } == true
                                     LostAndFoundScreen(
                                         driveGalleryUrl = driveGalleryUrl,
-                                        isAdmin = isAdmin,
                                         initialCachedItems = viewModel.getCachedLostAndFoundItems(),
                                         onFetchItems = viewModel::fetchLostAndFoundItems,
                                         onUploadItem = { uri, status, description, contactName, contactPhone, onDone ->
@@ -812,9 +801,6 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                         galleryState = galleryState,
                                         driveGalleryUrl = driveGalleryUrl,
                                         onSaveDriveDriveUrl = viewModel::saveDriveGalleryUrl,
-                                        onUploadGalleryToDrive = { uri, day, caption, featured ->
-                                            viewModel.uploadGalleryImageToDrive(baseContext, uri, day, caption, featured)
-                                        },
                                         onSyncGalleryFromDrive = viewModel::syncGalleryFromDrive,
                                         onDeleteGalleryImage = viewModel::deleteGalleryImage
                                     )

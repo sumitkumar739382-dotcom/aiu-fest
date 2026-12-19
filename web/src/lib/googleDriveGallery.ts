@@ -1,3 +1,5 @@
+import { supabase } from './supabase';
+
 export interface DriveUploadResult {
   fileId: string;
   imageUrl: string;
@@ -15,6 +17,7 @@ export interface DriveListImage {
   day: number;
   caption: string;
   featured: boolean;
+  approved?: boolean;
   status?: string;
   description?: string;
   contactName?: string;
@@ -22,39 +25,72 @@ export interface DriveListImage {
   createdAt?: string;
 }
 
-function readFileAsBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = String(reader.result || '');
-      const comma = result.indexOf(',');
-      resolve(comma >= 0 ? result.slice(comma + 1) : result);
-    };
-    reader.onerror = () => reject(reader.error || new Error('Failed to read image file'));
-    reader.readAsDataURL(file);
-  });
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+const MAX_DIMENSION_PX = 1600;
+
+async function getStaffAccessToken(): Promise<string> {
+  if (!supabase) {
+    throw new Error('Unauthorized');
+  }
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token?.trim() || '';
+  if (!token) {
+    throw new Error('Unauthorized');
+  }
+  return token;
 }
 
-export function formatDayWiseFileName(originalName: string, mimeType: string, day: number, caption: string): string {
-  const safeDay = Math.min(5, Math.max(1, day || 1));
-  const extMatch = originalName.match(/\.([a-zA-Z0-9]{2,5})$/);
-  const ext = extMatch
-    ? extMatch[1].toLowerCase()
-    : mimeType.includes('png')
-      ? 'png'
-      : mimeType.includes('webp')
-        ? 'webp'
-        : 'jpg';
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-  const slug = caption
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 40);
-  return slug ? `Day_${safeDay}_${stamp}_${slug}.${ext}` : `Day_${safeDay}_${stamp}.${ext}`;
+export async function prepareImageForUpload(file: File): Promise<string> {
+  if (!file.type || !file.type.startsWith('image/')) {
+    throw new Error('Please choose a valid image file (JPEG, PNG, or WebP).');
+  }
+  const imgUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not read image file.'));
+      el.src = imgUrl;
+    });
+
+    const scale = Math.min(1, MAX_DIMENSION_PX / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Image processing unavailable in this browser.');
+    }
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error('Failed to encode image.'))),
+        'image/jpeg',
+        0.8,
+      );
+    });
+
+    if (blob.size > MAX_UPLOAD_BYTES) {
+      throw new Error('Image is still larger than 2 MB after compression. Please pick a smaller image.');
+    }
+
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const comma = result.indexOf(',');
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = () => reject(reader.error || new Error('Failed to read processed image.'));
+      reader.readAsDataURL(blob);
+    });
+  } finally {
+    URL.revokeObjectURL(imgUrl);
+  }
 }
 
 export async function uploadImageToGoogleDrive(
@@ -64,21 +100,20 @@ export async function uploadImageToGoogleDrive(
 ): Promise<DriveUploadResult> {
   const url = webAppUrl.trim();
   if (!url) {
-    throw new Error('Google Drive Web App URL is not configured. Set it in Admin -> Gallery.');
+    throw new Error('Google Drive feature is currently unavailable.');
   }
-  const base64 = await readFileAsBase64(file);
-  const mimeType = file.type || 'image/jpeg';
-  const dayWiseName = formatDayWiseFileName(file.name, mimeType, opts.day, opts.caption);
+  const token = await getStaffAccessToken();
+  const base64 = await prepareImageForUpload(file);
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
-      fileName: dayWiseName,
-      mimeType,
+      action: 'upload_gallery',
+      token,
       base64,
-      day: opts.day,
-      caption: opts.caption,
-      featured: opts.featured,
+      day: Math.min(5, Math.max(1, opts.day || 1)),
+      caption: opts.caption.trim().slice(0, 120),
+      featured: Boolean(opts.featured),
     }),
   });
   const json = (await res.json()) as {
@@ -92,7 +127,7 @@ export async function uploadImageToGoogleDrive(
     featured?: boolean;
   };
   if (!res.ok || !json.ok || !json.imageUrl || !json.fileId) {
-    throw new Error(json.error || 'Google Drive upload failed');
+    throw new Error(json.error === 'Unauthorized' ? 'Unauthorized: please sign in as festival staff.' : json.error || 'Google Drive upload failed');
   }
   return {
     fileId: json.fileId,
@@ -137,7 +172,7 @@ export async function fetchImagesFromGoogleDrive(
 ): Promise<DriveListImage[]> {
   const url = webAppUrl.trim();
   if (!url) {
-    throw new Error('Google Drive Web App URL is not configured. Set it in Admin -> Gallery.');
+    throw new Error('Google Drive feature is currently unavailable.');
   }
   const targetUrl = category
     ? `${url}${url.includes('?') ? '&' : '?'}category=${encodeURIComponent(category)}`
@@ -165,58 +200,111 @@ export async function uploadLostAndFoundToGoogleDrive(
   webAppUrl: string,
   file: File,
   opts: { status: 'Lost' | 'Found'; description: string; contactName: string; contactPhone: string },
-): Promise<DriveListImage> {
+): Promise<{ ok: true; pending: true; fileId: string }> {
   const url = webAppUrl.trim();
   if (!url) {
-    throw new Error('Google Drive Web App URL is not configured.');
+    throw new Error('Lost & Found submission is currently unavailable.');
   }
   const description = opts.description.trim();
   const contactName = opts.contactName.trim();
   const contactPhone = opts.contactPhone.trim();
-  if (!description) throw new Error('Description is mandatory.');
-  if (!contactName || !contactPhone) throw new Error('Contact name and phone/details are mandatory.');
+  if (!description || description.length > 300) {
+    throw new Error('Description is required (max 300 characters).');
+  }
+  if (!contactName || contactName.length > 60) {
+    throw new Error('Contact name is required (max 60 characters).');
+  }
+  if (!contactPhone || contactPhone.length > 20 || !/^[0-9 +\-()]+$/.test(contactPhone)) {
+    throw new Error('Enter a valid contact phone number (max 20 chars, digits/spaces/-/+()).');
+  }
 
-  const base64 = await readFileAsBase64(file);
-  const mimeType = file.type || 'image/jpeg';
-  const extMatch = file.name.match(/\.([a-zA-Z0-9]{2,5})$/);
-  const ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-  const slug = description.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
-  const fileName = `LostFound_${opts.status}_${stamp}${slug ? `_${slug}` : ''}.${ext}`;
-
+  const base64 = await prepareImageForUpload(file);
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
-      category: 'lost_and_found',
-      fileName,
-      mimeType,
-      base64,
+      action: 'submit_lost_found',
       status: opts.status,
       description,
       contactName,
       contactPhone,
-      caption: description,
+      base64,
     }),
   });
-  const json = (await res.json()) as { ok?: boolean; error?: string } & Partial<DriveListImage>;
-  if (!res.ok || !json.ok || !json.imageUrl || !json.fileId) {
+  const json = (await res.json()) as { ok?: boolean; error?: string; fileId?: string };
+  if (!res.ok || !json.ok || !json.fileId) {
     throw new Error(json.error || 'Upload failed');
   }
-  return {
-    fileId: json.fileId,
-    name: json.name || fileName,
-    imageUrl: json.imageUrl,
-    category: 'lost_and_found',
-    day: 1,
-    caption: description,
-    featured: false,
-    status: json.status || opts.status,
-    description: json.description || description,
-    contactName: json.contactName || contactName,
-    contactPhone: json.contactPhone || contactPhone,
-    createdAt: new Date().toISOString(),
+  return { ok: true, pending: true, fileId: json.fileId };
+}
+
+export async function listAdmin(
+  webAppUrl: string,
+  category?: 'gallery' | 'lost_and_found',
+): Promise<DriveListImage[]> {
+  const url = webAppUrl.trim();
+  if (!url) {
+    throw new Error('Google Drive feature is currently unavailable.');
+  }
+  const token = await getStaffAccessToken();
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'list_admin',
+      token,
+      category,
+    }),
+  });
+  const json = (await res.json()) as {
+    ok?: boolean;
+    error?: string;
+    images?: DriveListImage[];
   };
+  if (!res.ok || !json.ok) {
+    throw new Error(json.error === 'Unauthorized' ? 'Unauthorized: staff session required.' : json.error || 'Failed to load admin list');
+  }
+  return json.images || [];
+}
+
+export async function approve(webAppUrl: string, fileId: string): Promise<void> {
+  const url = webAppUrl.trim();
+  if (!url) {
+    throw new Error('Google Drive feature is currently unavailable.');
+  }
+  const token = await getStaffAccessToken();
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'approve',
+      token,
+      fileId,
+    }),
+  });
+  const json = (await res.json()) as { ok?: boolean; error?: string };
+  if (!res.ok || !json.ok) {
+    throw new Error(json.error === 'Unauthorized' ? 'Unauthorized: staff session required.' : json.error || 'Approve failed');
+  }
+}
+
+export async function remove(webAppUrl: string, fileId: string): Promise<void> {
+  const url = webAppUrl.trim();
+  if (!url) {
+    throw new Error('Google Drive feature is currently unavailable.');
+  }
+  const token = await getStaffAccessToken();
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'delete',
+      token,
+      fileId,
+    }),
+  });
+  const json = (await res.json()) as { ok?: boolean; error?: string };
+  if (!res.ok || !json.ok) {
+    throw new Error(json.error === 'Unauthorized' ? 'Unauthorized: staff session required.' : json.error || 'Delete failed');
+  }
 }
