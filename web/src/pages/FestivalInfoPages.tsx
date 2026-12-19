@@ -355,6 +355,47 @@ export const AboutFestivalPage: React.FC = () => {
   const fest = officialContent.festival;
   const committees = officialContent.festCommittees || [];
   const [openCommittee, setOpenCommittee] = useState<string | null>(null);
+  const [expandedAiu, setExpandedAiu] = useState(false);
+  const [expandedBhu, setExpandedBhu] = useState(false);
+
+  const renderExpandableAbout = (text: string, expanded: boolean, onToggle: () => void) => {
+    const blocks = text.split('\n\n').filter(Boolean);
+    const shown = expanded ? blocks : blocks.slice(0, 1);
+    return (
+      <div className="stack-sm">
+        {shown.map((block, idx) => {
+          const newlineIdx = block.indexOf('\n');
+          const hasSubheading =
+            newlineIdx > 0 &&
+            (block.startsWith('The Campus\n') || block.startsWith('Specific Achievements/Recognition\n'));
+          if (hasSubheading) {
+            const heading = block.slice(0, newlineIdx);
+            const body = block.slice(newlineIdx + 1);
+            return (
+              <div key={idx} className="stack-xs">
+                <h4 style={{ margin: 0, color: 'var(--primary)', fontWeight: 700, fontSize: '0.96rem' }}>
+                  {heading}
+                </h4>
+                <p style={{ margin: 0, lineHeight: 1.55 }}>{body}</p>
+              </div>
+            );
+          }
+          return (
+            <p key={idx} style={{ margin: 0, lineHeight: 1.55 }}>
+              {block}
+            </p>
+          );
+        })}
+        {blocks.length > 1 && (
+          <div>
+            <button type="button" className="btn btn-outline" onClick={onToggle}>
+              {expanded ? 'Show less' : 'Read more'}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="stack-md">
@@ -384,14 +425,14 @@ export const AboutFestivalPage: React.FC = () => {
       {officialContent.about.aiu && (
         <div className="fest-card fest-card-pad stack-sm">
           <SectionHeader title="Association of Indian Universities (AIU)" icon={<Building2 size={18} />} />
-          <p style={{ margin: 0, lineHeight: 1.55 }}>{officialContent.about.aiu}</p>
+          {renderExpandableAbout(officialContent.about.aiu, expandedAiu, () => setExpandedAiu((v) => !v))}
         </div>
       )}
 
       {officialContent.about.bhu && (
         <div className="fest-card fest-card-pad stack-sm">
           <SectionHeader title="Banaras Hindu University (BHU)" icon={<Building2 size={18} />} />
-          <p style={{ margin: 0, lineHeight: 1.55 }}>{officialContent.about.bhu}</p>
+          {renderExpandableAbout(officialContent.about.bhu, expandedBhu, () => setExpandedBhu((v) => !v))}
         </div>
       )}
 

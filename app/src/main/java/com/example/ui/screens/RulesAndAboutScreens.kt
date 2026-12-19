@@ -38,6 +38,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -233,6 +234,8 @@ fun AboutFestivalScreen(
     val context = LocalContext.current
     val fest = content.festival
     var expandedCommittee by rememberSaveable { mutableStateOf<String?>(null) }
+    var expandedAiu by rememberSaveable { mutableStateOf(false) }
+    var expandedBhu by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -311,7 +314,11 @@ fun AboutFestivalScreen(
                                 title = "Association of Indian Universities (AIU)",
                                 icon = Icons.Sharp.AccountBalance
                             )
-                            Text(content.about.aiu, style = MaterialTheme.typography.bodyMedium)
+                            ExpandableAboutText(
+                                text = content.about.aiu,
+                                expanded = expandedAiu,
+                                onToggle = { expandedAiu = !expandedAiu }
+                            )
                         }
                     }
                 }
@@ -328,7 +335,11 @@ fun AboutFestivalScreen(
                                 title = "Banaras Hindu University (BHU)",
                                 icon = Icons.Sharp.AccountBalance
                             )
-                            Text(content.about.bhu, style = MaterialTheme.typography.bodyMedium)
+                            ExpandableAboutText(
+                                text = content.about.bhu,
+                                expanded = expandedBhu,
+                                onToggle = { expandedBhu = !expandedBhu }
+                            )
                         }
                     }
                 }
@@ -432,6 +443,50 @@ fun AboutFestivalScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExpandableAboutText(
+    text: String,
+    expanded: Boolean,
+    onToggle: () -> Unit
+) {
+    val blocks = text.split("\n\n").filter { it.isNotBlank() }
+    val shown = if (expanded) blocks else blocks.take(1)
+    Column(verticalArrangement = Arrangement.spacedBy(FestSpacing.xs)) {
+        shown.forEach { block ->
+            val nl = block.indexOf('\n')
+            val hasHeading = nl > 0 && (
+                block.startsWith("The Campus\n") ||
+                    block.startsWith("Specific Achievements/Recognition\n")
+                )
+            if (hasHeading) {
+                Text(
+                    text = block.substring(0, nl),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = block.substring(nl + 1),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            } else {
+                Text(
+                    text = block,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+        if (blocks.size > 1) {
+            TextButton(onClick = onToggle) {
+                Text(
+                    text = if (expanded) "Show less" else "Read more",
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
