@@ -25,6 +25,7 @@ import {
   PageTopBar,
   SectionHeader,
 } from '../components/CommonUI';
+import { safeHttpsUrl } from '../lib/urlSafety';
 
 export const EventDetailPage: React.FC = () => {
   const { eventId = '' } = useParams();
@@ -241,12 +242,12 @@ export const EventDetailPage: React.FC = () => {
         </div>
         {venue && (venue.mapsUrl || venue.hasCoordinates !== false) ? (
           <a
-            href={
+            href={safeHttpsUrl(
               venue.mapsUrl ||
-              `https://www.google.com/maps/dir/?api=1&destination=${venue.lat},${venue.lng}&travelmode=walking`
-            }
+                `https://www.google.com/maps/dir/?api=1&destination=${venue.lat},${venue.lng}&travelmode=walking`,
+            )}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="btn btn-primary btn-full"
           >
             <Navigation size={16} />

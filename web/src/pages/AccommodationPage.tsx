@@ -1,6 +1,7 @@
 import React from 'react';
 import { Building2, Image as ImageIcon, Navigation } from 'lucide-react';
 import { PageTopBar, SectionHeader } from '../components/CommonUI';
+import { safeHttpsUrl } from '../lib/urlSafety';
 
 interface HostelItem {
   id: string;
@@ -130,7 +131,7 @@ export const AccommodationPage: React.FC = () => {
               Banaras Hindu University, Varanasi
             </div>
             <a
-              href={hostel.mapsUrl}
+              href={safeHttpsUrl(hostel.mapsUrl)}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary"

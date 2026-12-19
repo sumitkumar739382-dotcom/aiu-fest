@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { officialContent } from '../lib/officialContent';
+import { safeHttpsUrl } from '../lib/urlSafety';
 import { PageTopBar, SectionHeader } from '../components/CommonUI';
 
 function InfoLine({ label, value }: { label: string; value?: string | null }) {
@@ -193,18 +194,18 @@ export const RegistrationPage: React.FC = () => {
 
       <div className="grid-2">
         <a
-          href={officialContent.festival.registrationPortal}
+          href={safeHttpsUrl(officialContent.festival.registrationPortal)}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="btn btn-primary btn-full"
         >
           <ExternalLink size={16} />
           {strings.open_portal}
         </a>
         <a
-          href={officialContent.festival.registrationManual}
+          href={safeHttpsUrl(officialContent.festival.registrationManual)}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="btn btn-outline btn-full"
         >
           <FileText size={16} />

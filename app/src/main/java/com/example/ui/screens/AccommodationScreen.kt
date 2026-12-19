@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import android.content.Intent
-import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -47,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.FestCard
 import com.example.ui.components.FestSectionHeader
+import com.example.ui.components.openWebUrl
 import com.example.ui.theme.FestDimens
 import com.example.ui.theme.FestSpacing
 
@@ -128,7 +127,10 @@ private val HOSTELS = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccommodationScreen(onBack: () -> Unit) {
+fun AccommodationScreen(
+    onBack: () -> Unit,
+    onShowMessage: (String) -> Unit = {}
+) {
     val context = LocalContext.current
 
     Scaffold(
@@ -237,12 +239,7 @@ fun AccommodationScreen(onBack: () -> Unit) {
                         )
                         Button(
                             onClick = {
-                                runCatching {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(hostel.mapsUrl)).apply {
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    }
-                                    context.startActivity(intent)
-                                }
+                                openWebUrl(context, hostel.mapsUrl, onError = onShowMessage)
                             },
                             shape = FestDimens.PillShape,
                             colors = ButtonDefaults.buttonColors(

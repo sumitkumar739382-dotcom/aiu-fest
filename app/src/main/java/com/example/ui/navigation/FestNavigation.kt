@@ -700,7 +700,10 @@ fun AiuYouthFestApp(viewModel: FestViewModel) {
                                     MessagesScreen(onBack = { navController.popBackStack() })
                                 }
                                 composable(FestRoutes.ACCOMMODATION) {
-                                    AccommodationScreen(onBack = { navController.popBackStack() })
+                                    AccommodationScreen(
+                                        onBack = { navController.popBackStack() },
+                                        onShowMessage = viewModel::showMessage
+                                    )
                                 }
 
                                 composable(FestRoutes.SETTINGS) {

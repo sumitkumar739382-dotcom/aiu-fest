@@ -213,11 +213,13 @@ fun openWebUrl(
     onError: ((String) -> Unit)? = null
 ) {
     val cleanUrl = url.trim()
-    if (cleanUrl.isBlank()) {
+    val parsed = runCatching { Uri.parse(cleanUrl) }.getOrNull()
+    val scheme = parsed?.scheme?.lowercase()
+    if (cleanUrl.isBlank() || parsed == null || (scheme != "http" && scheme != "https")) {
         onError?.invoke(context.getString(R.string.browser_open_failed))
         return
     }
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(cleanUrl))
+    val intent = Intent(Intent.ACTION_VIEW, parsed)
     runCatching { context.startActivity(intent) }
         .onFailure { onError?.invoke(context.getString(R.string.browser_open_failed)) }
 }

@@ -4,6 +4,7 @@ import { Compass, Image, Navigation, User } from 'lucide-react';
 import { useFest } from '../context/FestContext';
 import { formatCapacity } from '../i18n/strings';
 import { getVenuePhotoUrl, officialContent } from '../lib/officialContent';
+import { safeHttpsUrl } from '../lib/urlSafety';
 import { LiveStatusBadge, PageTopBar, SectionHeader } from '../components/CommonUI';
 
 export const VenueDetailPage: React.FC = () => {
@@ -134,7 +135,7 @@ export const VenueDetailPage: React.FC = () => {
         )}
         {venue.mapsUrl ? (
           <a
-            href={venue.mapsUrl}
+            href={safeHttpsUrl(venue.mapsUrl)}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-primary btn-full"

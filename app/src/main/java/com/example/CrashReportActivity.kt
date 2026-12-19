@@ -24,10 +24,15 @@ class CrashReportActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val stackTrace = intent.getStringExtra(EXTRA_STACK_TRACE)
-            ?.takeIf { it.isNotBlank() }
-            ?: AiuYouthFestApplication.readCrashLog(this)
-            ?: "No crash trace details were recorded."
+        val showTrace = BuildConfig.DEBUG
+        val stackTrace = if (showTrace) {
+            intent.getStringExtra(EXTRA_STACK_TRACE)
+                ?.takeIf { it.isNotBlank() }
+                ?: AiuYouthFestApplication.readCrashLog(this)
+                ?: "No crash trace details were recorded."
+        } else {
+            ""
+        }
 
         val dp = { value: Int ->
             TypedValue.applyDimension(
@@ -48,7 +53,7 @@ class CrashReportActivity : ComponentActivity() {
         }
 
         val titleView = TextView(this).apply {
-            text = "Kashi Yuva Mahotsav — Startup Crash Report"
+            text = if (showTrace) "Kashi Yuva Mahotsav — Startup Crash Report" else "Something went wrong"
             setTextColor(Color.parseColor("#7A1F2B"))
             textSize = 20f
             setTypeface(Typeface.DEFAULT_BOLD)
@@ -56,32 +61,38 @@ class CrashReportActivity : ComponentActivity() {
         root.addView(titleView)
 
         val subtitleView = TextView(this).apply {
-            text = "The app hit an unexpected startup error. Copy or share this report with the BHU / KCC dev team, or tap Restart app."
+            text = if (showTrace) {
+                "The app hit an unexpected startup error. Copy or share this report with the BHU / KCC dev team, or tap Restart app."
+            } else {
+                "The app hit an unexpected error. Tap Restart app to continue."
+            }
             setTextColor(Color.parseColor("#3B2B2D"))
             textSize = 14f
             setPadding(0, dp(6), 0, dp(12))
         }
         root.addView(subtitleView)
 
-        val scrollView = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#FFFDF9"))
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            )
-        }
+        if (showTrace) {
+            val scrollView = ScrollView(this).apply {
+                setBackgroundColor(Color.parseColor("#FFFDF9"))
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    0,
+                    1f
+                )
+            }
 
-        val traceTextView = TextView(this).apply {
-            text = stackTrace
-            setTextColor(Color.parseColor("#1E1416"))
-            textSize = 12f
-            typeface = Typeface.MONOSPACE
-            setTextIsSelectable(true)
+            val traceTextView = TextView(this).apply {
+                text = stackTrace
+                setTextColor(Color.parseColor("#1E1416"))
+                textSize = 12f
+                typeface = Typeface.MONOSPACE
+                setTextIsSelectable(true)
+            }
+            scrollView.addView(traceTextView)
+            root.addView(scrollView)
         }
-        scrollView.addView(traceTextView)
-        root.addView(scrollView)
 
         val buttonRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -89,37 +100,42 @@ class CrashReportActivity : ComponentActivity() {
             setPadding(0, dp(14), 0, 0)
         }
 
-        val btnCopy = Button(this).apply {
-            text = "Copy"
-            minHeight = dp(48)
-            setOnClickListener {
-                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                clipboard?.setPrimaryClip(ClipData.newPlainText("Kashi Yuva Mahotsav Crash Trace", stackTrace))
-                Toast.makeText(this@CrashReportActivity, "Crash trace copied", Toast.LENGTH_SHORT).show()
+        if (showTrace) {
+            val btnCopy = Button(this).apply {
+                text = "Copy"
+                minHeight = dp(48)
+                setOnClickListener {
+                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("Kashi Yuva Mahotsav Crash Trace", stackTrace))
+                    Toast.makeText(this@CrashReportActivity, "Crash trace copied", Toast.LENGTH_SHORT).show()
+                }
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(8)
+                }
             }
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = dp(8)
-            }
-        }
 
-        val btnShare = Button(this).apply {
-            text = "Share"
-            minHeight = dp(48)
-            setOnClickListener {
-                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Kashi Yuva Mahotsav Crash Report")
-                    putExtra(Intent.EXTRA_TEXT, stackTrace)
+            val btnShare = Button(this).apply {
+                text = "Share"
+                minHeight = dp(48)
+                setOnClickListener {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "Kashi Yuva Mahotsav Crash Report")
+                        putExtra(Intent.EXTRA_TEXT, stackTrace)
+                    }
+                    runCatching {
+                        startActivity(Intent.createChooser(shareIntent, "Share Crash Report"))
+                    }.onFailure {
+                        Toast.makeText(this@CrashReportActivity, "No sharing app found", Toast.LENGTH_SHORT).show()
+                    }
                 }
-                runCatching {
-                    startActivity(Intent.createChooser(shareIntent, "Share Crash Report"))
-                }.onFailure {
-                    Toast.makeText(this@CrashReportActivity, "No sharing app found", Toast.LENGTH_SHORT).show()
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(8)
                 }
             }
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = dp(8)
-            }
+
+            buttonRow.addView(btnCopy)
+            buttonRow.addView(btnShare)
         }
 
         val btnRestart = Button(this).apply {
@@ -139,8 +155,6 @@ class CrashReportActivity : ComponentActivity() {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.2f)
         }
 
-        buttonRow.addView(btnCopy)
-        buttonRow.addView(btnShare)
         buttonRow.addView(btnRestart)
         root.addView(buttonRow)
 
