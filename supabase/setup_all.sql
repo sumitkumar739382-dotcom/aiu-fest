@@ -542,8 +542,8 @@ begin
     raise exception 'Invalid username: use 2+ letters, numbers, dot, underscore, or hyphen';
   end if;
 
-  if length(coalesce(p_password, '')) < 8 then
-    raise exception 'Password must be at least 8 characters';
+  if length(coalesce(p_password, '')) < 12 or p_password !~ '[A-Za-z]' or p_password !~ '[0-9]' then
+    raise exception 'Password must be at least 12 characters and contain at least one letter and one digit';
   end if;
 
   if p_role not in ('official', 'organiser', 'developer', 'super_admin') then
@@ -614,8 +614,8 @@ begin
     raise exception 'Use Change Password to update your own password';
   end if;
 
-  if length(coalesce(p_new_password, '')) < 8 then
-    raise exception 'Password must be at least 8 characters';
+  if length(coalesce(p_new_password, '')) < 12 or p_new_password !~ '[A-Za-z]' or p_new_password !~ '[0-9]' then
+    raise exception 'Password must be at least 12 characters and contain at least one letter and one digit';
   end if;
 
   select user_id into v_user_id

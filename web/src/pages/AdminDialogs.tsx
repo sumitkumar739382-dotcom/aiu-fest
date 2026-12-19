@@ -582,13 +582,13 @@ export const StaffEditorModal: React.FC<{
         </div>
         {!initial && (
           <div>
-            <label className="field-label">Password (min 8 characters) *</label>
+            <label className="field-label">Password (min 12 chars, letters &amp; digits) *</label>
             <input
               type="password"
               className="input-field"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
+              minLength={12}
               required
             />
           </div>
@@ -641,7 +641,10 @@ export const StaffEditorModal: React.FC<{
               saving ||
               userId.trim().length < 2 ||
               displayName.trim().length < 2 ||
-              (!initial && (onCreate ? password.length < 8 : !uid.trim())) ||
+              (!initial &&
+                (onCreate
+                  ? password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)
+                  : !uid.trim())) ||
               invalidSelf ||
               invalidLastDev
             }
@@ -663,9 +666,10 @@ export const ResetStaffPasswordModal: React.FC<{
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const tooShort = newPassword.length > 0 && newPassword.length < 8;
+  const validPassword = newPassword.length >= 12 && /[A-Za-z]/.test(newPassword) && /[0-9]/.test(newPassword);
+  const tooShort = newPassword.length > 0 && !validPassword;
   const mismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
-  const canSubmit = !saving && newPassword.length >= 8 && newPassword === confirmPassword;
+  const canSubmit = !saving && validPassword && newPassword === confirmPassword;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -686,18 +690,18 @@ export const ResetStaffPasswordModal: React.FC<{
           Account: <strong>{target.displayName}</strong> ({target.userId})
         </div>
         <div>
-          <label className="field-label">New Temporary Password (min 8 characters) *</label>
+          <label className="field-label">New Temporary Password (min 12 chars, letters &amp; digits) *</label>
           <input
             type="password"
             className="input-field"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            minLength={8}
+            minLength={12}
             required
           />
           {tooShort && (
             <div style={{ color: 'var(--alert-crimson)', fontSize: '0.78rem', marginTop: 3 }}>
-              Password must be at least 8 characters.
+              Password must be at least 12 characters and include at least one letter and one digit.
             </div>
           )}
         </div>
@@ -708,7 +712,7 @@ export const ResetStaffPasswordModal: React.FC<{
             className="input-field"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            minLength={8}
+            minLength={12}
             required
           />
           {mismatch && (

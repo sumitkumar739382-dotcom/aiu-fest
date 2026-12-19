@@ -5,6 +5,11 @@ const [userId, displayName, password, role = 'developer', venueId = null] = proc
 
 if (!userId || !displayName || !password) {
   console.error('Usage: node admin/supabase_create_staff.mjs <userId> <displayName> <password> [role] [venueId] [--dry-run]');
+  console.error('Password policy: at least 12 characters, containing at least one letter and one digit.');
+  process.exit(1);
+}
+if (password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+  console.error('Password must be at least 12 characters and contain at least one letter and one digit.');
   process.exit(1);
 }
 
