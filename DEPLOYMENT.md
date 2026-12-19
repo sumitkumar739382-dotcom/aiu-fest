@@ -12,15 +12,7 @@ SUPABASE_URL=https://YOUR_REF.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_KEY \
   node seed/seed_developer_supabase.mjs dev1 "Lead Developer" "ChangeMe123!"
 ```
 
-## 3. Deploy Edge Functions & Secrets
-```bash
-supabase login
-supabase link --project-ref YOUR_REF
-supabase secrets set FCM_SERVICE_ACCOUNT_JSON="$(cat path/to/fcm-service-account.json)"
-supabase functions deploy create-staff update-staff-role set-staff-disabled reset-staff-password delete-staff send-notification
-```
-
-## 4. Configure Web (Vercel) & Android
+## 3. Configure Web (Vercel) & Android
 - **Vercel Environment Variables**:
   - `VITE_SUPABASE_URL` = `https://YOUR_REF.supabase.co`
   - `VITE_SUPABASE_ANON_KEY` = `your-anon-key`
@@ -28,7 +20,7 @@ supabase functions deploy create-staff update-staff-role set-staff-disabled rese
   - `SUPABASE_URL` = `https://YOUR_REF.supabase.co`
   - `SUPABASE_ANON_KEY` = `your-anon-key`
 
-## 5. Pre-Event Checklist & Backups
+## 4. Pre-Event Checklist & Backups
 - Verify `gallery` Storage bucket is public-read and admin-write only.
 - Export database daily from **Database → Backups** (or `pg_dump`) during the festival.
 - Keep the project active (or upgrade to Pro) to avoid free-tier inactivity pausing.
