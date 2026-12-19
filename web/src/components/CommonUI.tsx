@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -468,6 +468,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const { prefs, strings, unreadNoticesCount, toastMessage } = useFest();
   const [showCopyright, setShowCopyright] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const lastScrollY = useRef(0);
+  const ticking = useRef(false);
 
   const mainTabs = [
     { path: '/', label: strings.nav_home, icon: Home },
@@ -480,8 +483,54 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const isMainTab = mainTabs.some((t) => t.path === location.pathname);
   const activeTab = mainTabs.find((t) => t.path === location.pathname);
 
+  useEffect(() => {
+    setNavHidden(false);
+    lastScrollY.current = window.scrollY || 0;
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isMainTab) {
+      setNavHidden(false);
+      return;
+    }
+    const update = () => {
+      ticking.current = false;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (y <= 10 || (maxScroll > 0 && y >= maxScroll - 24)) {
+        setNavHidden(false);
+        lastScrollY.current = y;
+        return;
+      }
+      const delta = y - lastScrollY.current;
+      if (delta > 10) {
+        setNavHidden(true);
+        lastScrollY.current = y;
+      } else if (delta < -10) {
+        setNavHidden(false);
+        lastScrollY.current = y;
+      }
+    };
+    const onScroll = () => {
+      if (!ticking.current) {
+        ticking.current = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isMainTab]);
+
+  const navOffsetStyle = isMainTab
+    ? ({
+        '--nav-offset': navHidden
+          ? 'env(safe-area-inset-bottom, 0px)'
+          : 'calc(var(--dock-height) + 34px + env(safe-area-inset-bottom, 0px))',
+      } as React.CSSProperties)
+    : undefined;
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" style={navOffsetStyle}>
       {isMainTab && (
         <aside className="nav-rail" aria-label="Primary navigation">
           <img
@@ -577,7 +626,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             {strings.app_name} • Banaras Hindu University • Association of Indian Universities
           </p>
         </footer>
-        <div className="footer-copyright-bar">
+        <div className="footer-copyright-bar desktop-only-footer">
           <button
             type="button"
             className="copyright-footer-btn"
@@ -589,26 +638,37 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       {isMainTab && (
-        <nav className="site-dock" aria-label="Mobile navigation">
-          {mainTabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = location.pathname === tab.path;
-            return (
-              <button
-                key={tab.path}
-                type="button"
-                className={`site-dock-btn ${active ? 'active' : ''}`}
-                onClick={() => navigate(tab.path)}
-              >
-                <span className="nav-icon-pill">
-                  <Icon size={20} />
-                  {tab.badge && tab.badge > 0 ? <span className="badge-dot">{tab.badge}</span> : null}
-                </span>
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+        <div className={`site-dock-wrapper ${navHidden ? 'hidden' : ''}`}>
+          <div className="footer-copyright-bar mobile-dock-footer">
+            <button
+              type="button"
+              className="copyright-footer-btn"
+              onClick={() => setShowCopyright(true)}
+            >
+              © Dean of Students, BHU
+            </button>
+          </div>
+          <nav className="site-dock" aria-label="Mobile navigation">
+            {mainTabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = location.pathname === tab.path;
+              return (
+                <button
+                  key={tab.path}
+                  type="button"
+                  className={`site-dock-btn ${active ? 'active' : ''}`}
+                  onClick={() => navigate(tab.path)}
+                >
+                  <span className="nav-icon-pill">
+                    <Icon size={20} />
+                    {tab.badge && tab.badge > 0 ? <span className="badge-dot">{tab.badge}</span> : null}
+                  </span>
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       )}
 
       {showCopyright && (
