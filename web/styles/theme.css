@@ -1528,3 +1528,85 @@ html, body {
   font-size: 0.72rem;
   font-weight: 600;
 }
+
+
+/* Pure HTML + CSS Static Enhancements */
+.css-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(20, 8, 10, 0.6);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.css-modal-backdrop:target {
+  display: flex;
+}
+.css-carousel-wrap {
+  display: block;
+  overflow: hidden;
+}
+.css-carousel-track {
+  display: flex;
+  width: 300%;
+  animation: kashiCarousel 12s infinite ease-in-out;
+}
+.css-carousel-wrap:hover .css-carousel-track {
+  animation-play-state: paused;
+}
+.css-carousel-slide {
+  width: 33.3333%;
+  flex-shrink: 0;
+}
+@keyframes kashiCarousel {
+  0%, 28% { transform: translateX(0%); }
+  33%, 61% { transform: translateX(-33.3333%); }
+  66%, 94% { transform: translateX(-66.6666%); }
+  100% { transform: translateX(0%); }
+}
+.css-filter-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+label.filter-chip {
+  cursor: pointer;
+}
+#ev-all:checked ~ .chips-row label[for="ev-all"],
+#ev-music:checked ~ .chips-row label[for="ev-music"],
+#ev-dance:checked ~ .chips-row label[for="ev-dance"],
+#ev-theatre:checked ~ .chips-row label[for="ev-theatre"],
+#ev-literary:checked ~ .chips-row label[for="ev-literary"],
+#ev-fine-arts:checked ~ .chips-row label[for="ev-fine-arts"],
+#gd-0:checked ~ .chips-row label[for="gd-0"],
+#gd-1:checked ~ .chips-row label[for="gd-1"],
+#gd-2:checked ~ .chips-row label[for="gd-2"],
+#gd-3:checked ~ .chips-row label[for="gd-3"],
+#gd-4:checked ~ .chips-row label[for="gd-4"],
+#gd-5:checked ~ .chips-row label[for="gd-5"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+#ev-music:checked ~ .events-list .event-card:not([data-cat="music"]),
+#ev-dance:checked ~ .events-list .event-card:not([data-cat="dance"]),
+#ev-theatre:checked ~ .events-list .event-card:not([data-cat="theatre"]),
+#ev-literary:checked ~ .events-list .event-card:not([data-cat="literary"]),
+#ev-fine-arts:checked ~ .events-list .event-card:not([data-cat="fine-arts"]) {
+  display: none;
+}
+#gd-1:checked ~ .gallery-grid .gallery-card:not([data-day="1"]),
+#gd-2:checked ~ .gallery-grid .gallery-card:not([data-day="2"]),
+#gd-3:checked ~ .gallery-grid .gallery-card:not([data-day="3"]),
+#gd-4:checked ~ .gallery-grid .gallery-card:not([data-day="4"]),
+#gd-5:checked ~ .gallery-grid .gallery-card:not([data-day="5"]) {
+  display: none;
+}
+.css-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.88rem;
+}
